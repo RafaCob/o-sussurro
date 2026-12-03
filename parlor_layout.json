@@ -1,0 +1,471 @@
+{
+  "grid": {
+    "tile_width": 128,
+    "tile_height": 64,
+    "wall_height": 128
+  },
+  "projection": "x=64*(u-v), y=32*(u+v)",
+  "canvas_origin": [
+    470,
+    208
+  ],
+  "canvas_size": [
+    960,
+    760
+  ],
+  "floor": [
+    {
+      "tile": "floor_mahogany_clean",
+      "u": 0,
+      "v": 0
+    },
+    {
+      "tile": "floor_mahogany_stained",
+      "u": 0,
+      "v": 1
+    },
+    {
+      "tile": "floor_mahogany_stained",
+      "u": 1,
+      "v": 0
+    },
+    {
+      "tile": "floor_mahogany_clean",
+      "u": 0,
+      "v": 2
+    },
+    {
+      "tile": "floor_mahogany_clean",
+      "u": 1,
+      "v": 1
+    },
+    {
+      "tile": "floor_mahogany_clean",
+      "u": 2,
+      "v": 0
+    },
+    {
+      "tile": "floor_mahogany_aged",
+      "u": 0,
+      "v": 3
+    },
+    {
+      "tile": "floor_mahogany_aged",
+      "u": 1,
+      "v": 2
+    },
+    {
+      "tile": "floor_mahogany_aged",
+      "u": 2,
+      "v": 1
+    },
+    {
+      "tile": "floor_mahogany_aged",
+      "u": 3,
+      "v": 0
+    },
+    {
+      "tile": "floor_mahogany_clean",
+      "u": 0,
+      "v": 4
+    },
+    {
+      "tile": "floor_mahogany_clean",
+      "u": 1,
+      "v": 3
+    },
+    {
+      "tile": "floor_mahogany_clean",
+      "u": 2,
+      "v": 2
+    },
+    {
+      "tile": "floor_mahogany_clean",
+      "u": 3,
+      "v": 1
+    },
+    {
+      "tile": "floor_mahogany_clean",
+      "u": 4,
+      "v": 0
+    },
+    {
+      "tile": "floor_mahogany_stained",
+      "u": 0,
+      "v": 5
+    },
+    {
+      "tile": "floor_mahogany_stained",
+      "u": 1,
+      "v": 4
+    },
+    {
+      "tile": "floor_mahogany_stained",
+      "u": 2,
+      "v": 3
+    },
+    {
+      "tile": "floor_mahogany_stained",
+      "u": 3,
+      "v": 2
+    },
+    {
+      "tile": "floor_mahogany_stained",
+      "u": 4,
+      "v": 1
+    },
+    {
+      "tile": "floor_mahogany_stained",
+      "u": 5,
+      "v": 0
+    },
+    {
+      "tile": "floor_mahogany_clean",
+      "u": 1,
+      "v": 5
+    },
+    {
+      "tile": "floor_mahogany_clean",
+      "u": 2,
+      "v": 4
+    },
+    {
+      "tile": "floor_mahogany_clean",
+      "u": 3,
+      "v": 3
+    },
+    {
+      "tile": "floor_mahogany_clean",
+      "u": 4,
+      "v": 2
+    },
+    {
+      "tile": "floor_mahogany_clean",
+      "u": 5,
+      "v": 1
+    },
+    {
+      "tile": "floor_mahogany_aged",
+      "u": 2,
+      "v": 5
+    },
+    {
+      "tile": "floor_mahogany_aged",
+      "u": 3,
+      "v": 4
+    },
+    {
+      "tile": "floor_mahogany_aged",
+      "u": 4,
+      "v": 3
+    },
+    {
+      "tile": "floor_mahogany_aged",
+      "u": 5,
+      "v": 2
+    },
+    {
+      "tile": "floor_mahogany_clean",
+      "u": 3,
+      "v": 5
+    },
+    {
+      "tile": "floor_mahogany_clean",
+      "u": 4,
+      "v": 4
+    },
+    {
+      "tile": "floor_mahogany_clean",
+      "u": 5,
+      "v": 3
+    },
+    {
+      "tile": "floor_mahogany_stained",
+      "u": 4,
+      "v": 5
+    },
+    {
+      "tile": "floor_mahogany_stained",
+      "u": 5,
+      "v": 4
+    },
+    {
+      "tile": "floor_mahogany_clean",
+      "u": 5,
+      "v": 5
+    }
+  ],
+  "walls": [
+    {
+      "tile": "wall_olive_u",
+      "u": 0,
+      "v": 0
+    },
+    {
+      "tile": "wall_olive_v",
+      "u": 0,
+      "v": 0
+    },
+    {
+      "tile": "wall_olive_u",
+      "u": 1,
+      "v": 0
+    },
+    {
+      "tile": "wall_olive_v",
+      "u": 0,
+      "v": 1
+    },
+    {
+      "tile": "wall_olive_u",
+      "u": 2,
+      "v": 0
+    },
+    {
+      "tile": "wall_olive_v",
+      "u": 0,
+      "v": 2
+    },
+    {
+      "tile": "wall_window_u",
+      "u": 3,
+      "v": 0
+    },
+    {
+      "tile": "wall_olive_v",
+      "u": 0,
+      "v": 3
+    },
+    {
+      "tile": "wall_olive_u",
+      "u": 4,
+      "v": 0
+    },
+    {
+      "tile": "wall_doorway_v",
+      "u": 0,
+      "v": 4
+    },
+    {
+      "tile": "wall_olive_u",
+      "u": 5,
+      "v": 0
+    },
+    {
+      "tile": "wall_olive_v",
+      "u": 0,
+      "v": 5
+    }
+  ],
+  "fixtures": [
+    {
+      "tile": "door_closed_v",
+      "u": 0,
+      "v": 4
+    },
+    {
+      "tile": "corner_pilaster",
+      "u": 0,
+      "v": 0
+    },
+    {
+      "tile": "foundation_edge_u",
+      "u": 0,
+      "v": 6
+    },
+    {
+      "tile": "foundation_edge_v",
+      "u": 6,
+      "v": 0
+    },
+    {
+      "tile": "foundation_edge_u",
+      "u": 1,
+      "v": 6
+    },
+    {
+      "tile": "foundation_edge_v",
+      "u": 6,
+      "v": 1
+    },
+    {
+      "tile": "foundation_edge_u",
+      "u": 2,
+      "v": 6
+    },
+    {
+      "tile": "foundation_edge_v",
+      "u": 6,
+      "v": 2
+    },
+    {
+      "tile": "foundation_edge_u",
+      "u": 3,
+      "v": 6
+    },
+    {
+      "tile": "foundation_edge_v",
+      "u": 6,
+      "v": 3
+    },
+    {
+      "tile": "foundation_edge_u",
+      "u": 4,
+      "v": 6
+    },
+    {
+      "tile": "foundation_edge_v",
+      "u": 6,
+      "v": 4
+    },
+    {
+      "tile": "foundation_edge_u",
+      "u": 5,
+      "v": 6
+    },
+    {
+      "tile": "foundation_edge_v",
+      "u": 6,
+      "v": 5
+    }
+  ],
+  "props": [
+    {
+      "file": "sprites/22_tattered_rug.png",
+      "u": 3.0,
+      "v": 3.2,
+      "display_width": 265,
+      "layer": 0,
+      "scale": 1.086066,
+      "screen_anchor": [
+        457,
+        406
+      ]
+    },
+    {
+      "file": "sprites/09_haunted_portrait.png",
+      "u": 1.2,
+      "v": 0.1,
+      "display_width": 55,
+      "lift": 66,
+      "scale": 0.37931,
+      "screen_anchor": [
+        540,
+        184
+      ]
+    },
+    {
+      "file": "sprites/12_crooked_bookcase.png",
+      "u": 1.0,
+      "v": 0.8,
+      "display_width": 95,
+      "scale": 0.620915,
+      "screen_anchor": [
+        483,
+        266
+      ]
+    },
+    {
+      "file": "sprites/11_grandfather_clock.png",
+      "u": 0.9,
+      "v": 2.3,
+      "display_width": 52,
+      "scale": 0.490566,
+      "screen_anchor": [
+        380,
+        310
+      ]
+    },
+    {
+      "file": "sprites/08_console_table.png",
+      "u": 3.0,
+      "v": 0.8,
+      "display_width": 120,
+      "scale": 0.666667,
+      "screen_anchor": [
+        611,
+        330
+      ]
+    },
+    {
+      "file": "sprites/06_burgundy_settee.png",
+      "u": 2.2,
+      "v": 2.3,
+      "display_width": 145,
+      "scale": 0.707317,
+      "screen_anchor": [
+        464,
+        352
+      ]
+    },
+    {
+      "file": "sprites/03_brass_candelabrum.png",
+      "u": 1.1,
+      "v": 4.5,
+      "display_width": 46,
+      "scale": 0.343284,
+      "screen_anchor": [
+        252,
+        387
+      ]
+    },
+    {
+      "file": "sprites/19_sheet_ghost.png",
+      "u": 4.7,
+      "v": 1.5,
+      "display_width": 67,
+      "lift": 20,
+      "scale": 0.387283,
+      "screen_anchor": [
+        675,
+        386
+      ]
+    },
+    {
+      "file": "sprites/07_oval_coffee_table.png",
+      "u": 3.3,
+      "v": 3.2,
+      "display_width": 115,
+      "scale": 0.625,
+      "screen_anchor": [
+        476,
+        416
+      ]
+    },
+    {
+      "file": "sprites/05_wingback_chair.png",
+      "u": 4.4,
+      "v": 3.0,
+      "display_width": 85,
+      "scale": 0.551948,
+      "screen_anchor": [
+        560,
+        445
+      ]
+    },
+    {
+      "file": "sprites/18_black_cat.png",
+      "u": 3.5,
+      "v": 4.8,
+      "display_width": 44,
+      "scale": 0.309859,
+      "screen_anchor": [
+        387,
+        474
+      ]
+    },
+    {
+      "file": "sprites/01_jack_o_lantern.png",
+      "u": 4.8,
+      "v": 4.6,
+      "display_width": 50,
+      "scale": 0.37594,
+      "screen_anchor": [
+        483,
+        509
+      ]
+    }
+  ],
+  "prop_pack": "halloween_haunted_parlor_sprites_v1.0",
+  "prop_note": "Prop \"file\" values refer to sprites/<file> in the separate free PtDesigns sprite pack named in prop_pack. Props are not included in this download."
+}
