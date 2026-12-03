@@ -60,7 +60,29 @@ footer button{flex:1;background:transparent;border:1px solid #3a4548;padding:10p
 <div class="overlay" id="overlay"><div class="modal"><h2 id="modal-title"></h2><div id="modal-content"></div><button class="close" id="modal-close">Fechar</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
+const SAVE_KEY='sussurro-save-v1';
 const state={room:'living',stage:'home',wife:true,seen:new Set(),journal:[],inventory:['Chave de casa','Caderno de anotações'],dialogue:0,returned:false};
+function saveState(){
+  try{
+    const data={room:state.room,stage:state.stage,wife:state.wife,seen:[...state.seen],journal:state.journal,inventory:state.inventory,dialogue:state.dialogue,returned:state.returned};
+    localStorage.setItem(SAVE_KEY,JSON.stringify(data));
+  }catch(e){console.warn('Não foi possível salvar o progresso neste navegador.',e)}
+}
+function loadState(){
+  try{
+    const raw=localStorage.getItem(SAVE_KEY);
+    if(!raw)return false;
+    const data=JSON.parse(raw);
+    if(!data||!['home','dinner','sound','search','missing'].includes(data.stage))return false;
+    state.room=data.room||'living';state.stage=data.stage;state.wife=data.wife!==false;
+    state.seen=new Set(Array.isArray(data.seen)?data.seen:[]);
+    state.journal=Array.isArray(data.journal)?data.journal:[];
+    state.inventory=Array.isArray(data.inventory)?data.inventory:['Chave de casa','Caderno de anotações'];
+    state.dialogue=Number.isFinite(data.dialogue)?data.dialogue:0;
+    state.returned=!!data.returned;
+    return true;
+  }catch(e){console.warn('O progresso salvo não pôde ser lido.',e);return false}
+}
 const entries={
 photo:'Uma fotografia do casamento. O sorriso dela parece capaz de aquecer até esta casa fria. No verso, a data e duas palavras: “Sempre juntos.”',
 birds:'Os binóculos repousam ao lado de um pequeno caderno. Há anotações sobre aves costeiras e desenhos cuidadosos de corujas. Ela costuma dizer que os pássaros encontram caminhos que nós sequer imaginamos.',
@@ -73,16 +95,28 @@ glass:'O copo está partido em pedaços. Não há sangue. Apenas água espalhada
 chair:'A cadeira está afastada da mesa, como se alguém tivesse se levantado às pressas — mas não há sinal de luta.'
 };
 function log(t){$('log').textContent=t}
-function addEntry(key){if(state.seen.has(key))return;state.seen.add(key);state.journal.push(entries[key]||key);$('journal-count').textContent='Diário: '+state.journal.length+' registros';log('Anotado no caderno.')}
+const journalTypes={photo:'Memória pessoal',birds:'Observação',book:'Memória pessoal',drawings:'Depoimento',owl:'Símbolo',lighthouse:'Local',salt:'Vestígio',glass:'Vestígio',chair:'Vestígio'};
+function addEntry(key){
+  if(state.seen.has(key))return;
+  state.seen.add(key);
+  state.journal.push({id:key,category:journalTypes[key]||'Observação',text:entries[key]||key});
+  $('journal-count').textContent='Diário: '+state.journal.length+' registros';
+  log('Anotado no caderno.');
+  saveState();
+}
 function modal(title,html){$('modal-title').textContent=title;$('modal-content').innerHTML=html;$('overlay').classList.add('show')}
 function closeModal(){$('overlay').classList.remove('show')}
 $('modal-close').onclick=closeModal;
-$('journal-btn').onclick=()=>modal('Caderno de investigação',state.journal.length?state.journal.map((x,i)=>'<p><b>Registro '+(i+1)+'</b><br>'+x+'</p>').join(''):'<p>As páginas ainda estão vazias. Observe a casa e registre o que encontrar.</p>');
+$('journal-btn').onclick=()=>modal('Caderno de investigação',state.journal.length?state.journal.map((x,i)=>{const item=typeof x==='string'?{category:'Registro',text:x}:x;return '<p><small style="color:#c9a66b">'+(item.category||'Registro')+'</small><br><b>Registro '+(i+1)+'</b><br>'+item.text+'</p>'}).join(''):'<p>As páginas ainda estão vazias. Observe a casa e registre o que encontrar.</p>');
 $('inventory-btn').onclick=()=>modal('Seus pertences','<p>'+state.inventory.join('<br>')+'</p><p>Você não é um homem de armas. Carrega apenas o que pode ser útil numa investigação.</p>');
 $('help-btn').onclick=()=>modal('Como jogar','<p>Toque nos objetos destacados para observá-los. Converse com sua esposa e explore a casa no seu próprio ritmo.</p><p>As lembranças pessoais são opcionais: podem aprofundar a história e oferecer contexto, mas não bloqueiam a progressão.</p><p>Não há joystick. Toda a exploração é feita por toques.</p>');
-function setScene(title,desc,note,spots){$('scene-title').textContent=title;$('description').textContent=desc;$('scene-note').textContent=note;$('hotspots').innerHTML='';spots.forEach(s=>{let b=document.createElement('button');b.className='hotspot';b.style.left=s.x;b.style.top=s.y;b.innerHTML=s.label+(s.sub?'<small>'+s.sub+'</small>':'');b.onclick=s.fn;$('hotspots').appendChild(b)});$('room-name').textContent=({living:'Sala de estar',kitchen:'Sala de jantar',bedroom:'Quarto do casal'})[state.room];$('wife').style.display=state.wife&&state.room!=='bedroom'?'block':'none';$('phase').textContent=state.stage==='home'?'Prólogo · Lar':state.stage==='dinner'?'Prólogo · Jantar':state.stage==='sound'?'Prólogo · O ruído':'Prólogo · Ausência';$('actions').innerHTML=''}
+function setScene(title,desc,note,spots){$('scene-title').textContent=title;$('description').textContent=desc;$('scene-note').textContent=note;$('hotspots').innerHTML='';spots.forEach(s=>{let b=document.createElement('button');b.className='hotspot';b.style.left=s.x;b.style.top=s.y;b.innerHTML=s.label+(s.sub?'<small>'+s.sub+'</small>':'');b.onclick=s.fn;$('hotspots').appendChild(b)});$('room-name').textContent=({living:'Sala de estar',kitchen:'Sala de jantar',bedroom:'Quarto do casal'})[state.room];$('wife').style.display=state.wife&&['home','dinner'].includes(state.stage)?'block':'none';
+$('phase').textContent=({home:'Prólogo · Lar',dinner:'Prólogo · Jantar',sound:'Prólogo · O ruído',search:'Prólogo · Investigação',missing:'Prólogo · Ausência'})[state.stage]||'Prólogo';
+$('actions').innerHTML='';
+saveState();
+}
 function action(label,fn){let b=document.createElement('button');b.className='action';b.textContent=label;b.onclick=fn;$('actions').appendChild(b)}
-function talk(){let lines=['Você demorou hoje. A fábrica não está pegando leve com você, está?','Fiz seu jantar favorito. Não é nada extraordinário, mas achei que você precisava de uma noite tranquila.','Meus alunos passaram a tarde desenhando pássaros. Um deles jurou ter visto uma coruja perto do porto — em plena luz do dia!','Lembra daquela vez no farol? Você disse que as gaivotas pareciam saber todos os segredos do mundo.'];let line=lines[state.dialogue%lines.length];state.dialogue++;modal('Sua esposa', '<p>Ela sorri, afastando uma mecha de cabelo do rosto.</p><p>“'+line+'”</p><p><i>Há uma familiaridade reconfortante no modo como ela fala.</i></p>');log('Você conversou com sua esposa.')}
+function talk(){let lines=['Você demorou hoje. A fábrica não está pegando leve com você, está?','Fiz seu jantar favorito. Não é nada extraordinário, mas achei que você precisava de uma noite tranquila.','Meus alunos passaram a tarde desenhando pássaros. Um deles jurou ter visto uma coruja perto do porto — em plena luz do dia!','Lembra daquela vez no farol? Você disse que as gaivotas pareciam saber todos os segredos do mundo.'];let line=lines[state.dialogue%lines.length];state.dialogue++;saveState();modal('Sua esposa', '<p>Ela sorri, afastando uma mecha de cabelo do rosto.</p><p>“'+line+'”</p><p><i>Há uma familiaridade reconfortante no modo como ela fala.</i></p>');log('Você conversou com sua esposa.')}
 function inspect(key,title,desc){addEntry(key);modal(title,'<p>'+desc+'</p>')}
 function home(){state.room='living';setScene('Uma noite como tantas outras','A chave gira na fechadura. Depois de mais um dia na fábrica, você finalmente está em casa. O cheiro de comida quente se mistura ao perfume familiar da madeira antiga.','A chuva tamborila nos vidros. O lar ainda parece seguro.',[
 {label:'Esposa',sub:'Conversar',x:'47%',y:'48%',fn:talk},
@@ -96,6 +130,16 @@ function startDinner(){state.stage='dinner';state.room='kitchen';$('clock').text
 function goBed(){state.room='bedroom';state.stage='sound';setScene('O quarto','A casa está quieta. Vocês se recolhem. O som da chuva parece mais distante agora. Você começa a adormecer quando um ruído seco vem de algum lugar do andar de baixo.','Um estalo. Depois, algo parecido com vidro tocando madeira.',[{label:'Levantar',sub:'Verificar o barulho',x:'38%',y:'72%',fn:investigate}]);action('Levantar para verificar',investigate)}
 function investigate(){state.room='living';state.stage='search';setScene('A casa durante a noite','Você atravessa o corredor no escuro. A casa parece diferente quando todos dormem. O ruído não se repete. Talvez tenha sido apenas o vento.','Você não encontra nada que explique o som. A inquietação, porém, permanece.',[{label:'Sala de jantar',x:'41%',y:'72%',fn:()=>{state.room='kitchen';setScene('Sala de jantar','A mesa está como vocês a deixaram. Um guardanapo caiu no chão.','O relógio marca uma hora tardia.',[{label:'Voltar ao quarto',x:'40%',y:'74%',fn:returnBedroom}])}},{label:'Voltar ao quarto',x:'40%',y:'50%',fn:returnBedroom}]);action('Voltar para o quarto',returnBedroom)}
 function returnBedroom(){state.room='bedroom';state.stage='missing';state.wife=false;state.returned=true;$('clock').textContent='MADRUGADA';setScene('O lado vazio da cama','Você retorna ao quarto. A cama está desfeita, mas sua esposa não está ali. Por um instante, pensa que ela foi até a cozinha. Então percebe a janela aberta. O ar cheira intensamente a água salgada.','Não há gritos. Não há passos. Apenas a chuva e o espaço onde ela deveria estar.',[{label:'Janela aberta',x:'69%',y:'21%',fn:()=>inspect('salt','O cheiro do mar',entries.salt)},{label:'Copo quebrado',x:'16%',y:'76%',fn:()=>inspect('glass','Fragmentos no chão',entries.glass)},{label:'Cadeira deslocada',x:'47%',y:'68%',fn:()=>inspect('chair','A cadeira',entries.chair)},{label:'Desenho de coruja',sub:'Lembrança pessoal',x:'12%',y:'26%',fn:()=>inspect('owl','Um símbolo conhecido',entries.owl)},{label:'Foto do farol',x:'75%',y:'58%',fn:()=>inspect('lighthouse','O farol',entries.lighthouse)}]);$('scene-note').textContent='Ela desapareceu. Nenhum sinal de arrombamento. Nenhuma explicação.';action('Examinar a janela',()=>inspect('salt','O cheiro do mar',entries.salt));action('Abrir o caderno',()=>$('journal-btn').click());action('Continuar investigando',()=>modal('Fim do prólogo','<p class="ending">A janela permanece aberta para a noite de Blackmoor. Em algum lugar além da chuva, o mar respira contra a costa.</p><p>Você não sabe o que aconteceu. Só sabe que precisa encontrá-la.</p><p><b>O Sussurro continuará…</b></p><p>As pistas que encontrou foram registradas no caderno. Você pode continuar examinando o quarto.</p>'))}
-home();
+function boot(){
+  const restored=loadState();
+  if(!restored){home();return}
+  $('journal-count').textContent='Diário: '+state.journal.length+' registros';
+  if(state.stage==='home')home();
+  else if(state.stage==='dinner')startDinner();
+  else if(state.stage==='sound')goBed();
+  else if(state.stage==='search')investigate();
+  else if(state.stage==='missing')returnBedroom();
+}
+boot();
 </script>
 </body></html>
