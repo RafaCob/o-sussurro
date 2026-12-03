@@ -31,15 +31,20 @@ main{padding:14px;display:flex;flex-direction:column;gap:12px;flex:1}
 .hotspot{position:absolute;border:1px solid #d6bd87aa;background:#11191dcc;color:#f0dfbd;padding:7px 9px;font-size:12px;letter-spacing:.04em;backdrop-filter:blur(3px);box-shadow:0 3px 12px #0008}
 .hotspot:active{background:#8d7045}.hotspot small{display:block;color:#c2b69f;font-size:10px;margin-top:2px}
 #scene-note{position:absolute;bottom:9px;left:10px;right:10px;text-align:center;color:#d0c7b7;font-size:11px;text-shadow:0 1px 4px #000;pointer-events:none}
-#player{left:50%;top:76%;bottom:auto;z-index:2;transform:translate(-50%,-100%);transition:left .42s ease,top .42s ease;pointer-events:none}
+#player{left:50%;top:76%;bottom:auto;z-index:4;transform:translate(-50%,-100%) scale(.38);transform-origin:50% 100%;transition:left .42s ease,top .42s ease;pointer-events:none}
+#scene.scene-composed #player{filter:drop-shadow(0 2px 2px #000b)}
 #player.walking{filter:drop-shadow(0 0 8px #c9a66b88)}
 #player .body{background:#252d32;border-color:#11191d}
 #player .head{background:#b58d70;border-color:#342720}
 #player .legs{background:#171e22;box-shadow:17px 0 #171e22}
-.hotspot{border:1px solid transparent;background:transparent;color:transparent;padding:0;width:46px;height:46px;backdrop-filter:none;box-shadow:none;transform:translate(-50%,-50%);border-radius:50%;font-size:0;letter-spacing:0}
+.hotspot{border:1px solid #d8c18d;background:rgba(13,20,23,.82);color:#f2e4c7;padding:0;width:34px;height:34px;backdrop-filter:blur(2px);box-shadow:0 2px 9px #000b;transform:translate(-50%,-50%);border-radius:50%;font-size:18px;display:grid;place-items:center;z-index:8}
+.hotspot:before{content:"•";line-height:1;color:#e6c98d}
 .hotspot small{display:none}
-.hotspot:after{content:"";position:absolute;width:8px;height:8px;left:50%;top:50%;transform:translate(-50%,-50%);border:1px solid #d7c49a;border-radius:50%;background:#d7c49a33;opacity:0;transition:opacity .15s,transform .15s}
-.hotspot:active:after,.hotspot:focus-visible:after,.hotspot.selected:after{opacity:1;transform:translate(-50%,-50%) scale(1.5);box-shadow:0 0 0 5px #d7c49a22,0 0 14px #d7c49a99}
+.hotspot:after{content:"";position:absolute;inset:-5px;border:1px solid #d7c49a;border-radius:50%;opacity:.55;transition:opacity .15s,transform .15s}
+.hotspot:active:after,.hotspot:focus-visible:after,.hotspot.selected:after{opacity:1;transform:scale(1.16);box-shadow:0 0 0 5px #d7c49a22,0 0 14px #d7c49a99}
+.hotspot.selected{background:#806640;color:#fff}
+.hotspot.selected:before{content:"⌖"}
+#scene.scene-composed .hotspot{background:rgba(9,15,18,.9);border-color:#e4c98f;color:#fff}
 .hotspot:focus{outline:none}
 .hotspot:focus-visible{outline:1px solid #d7c49a88;outline-offset:3px}
 .status{display:flex;gap:8px;flex-wrap:wrap}.pill{border:1px solid #394247;padding:6px 9px;color:#b9b5aa;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
@@ -148,8 +153,9 @@ $('inventory-btn').onclick=()=>modal('Seus pertences','<p>'+state.inventory.join
 $('help-btn').onclick=()=>modal('Como jogar','<p>Toque em áreas livres do cenário para orientar o deslocamento do protagonista. Ao tocar em um objeto ou pessoa interativa, ele se aproxima e você realiza a ação disponível.</p><p>Os pontos interativos não ficam marcados o tempo todo: um pequeno sinal aparece quando você toca ou seleciona um deles.</p><p>As lembranças pessoais são opcionais e podem aprofundar a história, mas não bloqueiam a progressão. Não há joystick; tudo funciona por toques.</p>');
 function movePlayer(x,y){
   const player=$('player');
-  const px=Math.max(7,Math.min(93,x));
-  const py=Math.max(48,Math.min(91,y));
+  /* Limites provisórios da área caminhável */
+  const px=Math.max(13,Math.min(87,x));
+  const py=Math.max(59,Math.min(87,y));
   player.style.left=px+'%';player.style.top=py+'%';
   player.classList.add('walking');
   clearTimeout(player._walkTimer);
