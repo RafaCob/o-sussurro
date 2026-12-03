@@ -52,6 +52,21 @@ footer button{flex:1;background:transparent;border:1px solid #3a4548;padding:10p
 .overlay{position:fixed;inset:0;background:#050809eF;z-index:5;display:none;align-items:center;justify-content:center;padding:20px}.overlay.show{display:flex}.modal{width:min(100%,520px);max-height:80svh;overflow:auto;background:#171e21;border:1px solid #786849;padding:22px;box-shadow:0 15px 60px #000}.modal h2{font-weight:normal;color:#d8bd8a;margin:0 0 12px}.modal p{line-height:1.6;color:#d4d0c7}.close{margin-top:14px;background:#303a3b;border:1px solid #65706b;padding:10px 16px}
 .ending{color:#d8c6a5;font-style:italic}
 @media(min-width:700px){main{padding:20px}#scene{height:470px}.hotspot{font-size:13px}}
+
+/* Primeira composição com os assets reais: sala de estar de Blackmoor */
+#scene{aspect-ratio:960/760;height:auto;min-height:280px;max-height:none;background:#11191d;overflow:hidden}
+.room-art{display:none;position:absolute;inset:0;z-index:-1;background:#172126}
+.room-art .architecture{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;image-rendering:pixelated}
+.room-art .prop{position:absolute;z-index:1;height:auto;max-width:none;object-fit:contain;image-rendering:pixelated;transform:translate(-50%,-100%);filter:drop-shadow(0 3px 3px #0008)}
+#scene.scene-composed .room-art{display:block}
+#scene.scene-composed:before{z-index:0;background:linear-gradient(180deg,rgba(5,10,13,.16),rgba(5,9,12,.04) 48%,rgba(5,8,10,.3)),radial-gradient(ellipse at 50% 40%,transparent 30%,rgba(4,8,11,.42) 100%)}
+#scene.scene-composed:after{z-index:5;opacity:.12}
+#scene.scene-composed .window,#scene.scene-composed .lamp,#scene.scene-composed .floor,#scene.scene-composed .rug,#scene.scene-composed .furniture{display:none}
+#scene.scene-composed .room-label{z-index:6;background:#101619a8;padding:5px 8px}
+#scene.scene-composed #player,#scene.scene-composed #wife{z-index:3}
+#scene.scene-composed #hotspots{z-index:7}
+@media(max-width:420px){#scene{min-height:280px}}
+
 </style>
 </head>
 <body>
@@ -59,7 +74,17 @@ footer button{flex:1;background:transparent;border:1px solid #3a4548;padding:10p
 <header><div><div class="brand">O Sussurro de Cthulhu</div><div class="chapter">BLACKMOOR · INGLATERRA · 1926</div></div><div class="chapter" id="clock">NOITE</div></header>
 <main>
 <div class="status"><span class="pill" id="phase">Prólogo · Lar</span><span class="pill">Investigação</span><span class="pill" id="journal-count">Diário: 0 registros</span></div>
-<section id="scene" aria-label="Cena explorável">
+<section id="scene" aria-label="Cena explorável">\n<div class="room-art" aria-hidden="true">
+<img class="architecture" src="https://raw.githubusercontent.com/RafaCob/o-sussurro/main/assets/interiors/gothic-foundations/examples/parlor_empty_room.png" alt="">
+<img class="prop" style="left:47.6%;top:53.4%;width:27.6%" src="https://raw.githubusercontent.com/RafaCob/o-sussurro/main/assets/interiors/haunted-parlor/sprites/22_tattered_rug.png" alt="">
+<img class="prop" style="left:50.3%;top:35%;width:9.9%" src="https://raw.githubusercontent.com/RafaCob/o-sussurro/main/assets/interiors/haunted-parlor/sprites/12_crooked_bookcase.png" alt="">
+<img class="prop" style="left:39.6%;top:40.8%;width:5.4%" src="https://raw.githubusercontent.com/RafaCob/o-sussurro/main/assets/interiors/haunted-parlor/sprites/11_grandfather_clock.png" alt="">
+<img class="prop" style="left:63.6%;top:43.4%;width:12.5%" src="https://raw.githubusercontent.com/RafaCob/o-sussurro/main/assets/interiors/haunted-parlor/sprites/08_console_table.png" alt="">
+<img class="prop" style="left:48.3%;top:46.3%;width:15.1%" src="https://raw.githubusercontent.com/RafaCob/o-sussurro/main/assets/interiors/haunted-parlor/sprites/06_burgundy_settee.png" alt="">
+<img class="prop" style="left:49.6%;top:54.7%;width:12%" src="https://raw.githubusercontent.com/RafaCob/o-sussurro/main/assets/interiors/haunted-parlor/sprites/07_oval_coffee_table.png" alt="">
+<img class="prop" style="left:58.3%;top:58.6%;width:8.9%" src="https://raw.githubusercontent.com/RafaCob/o-sussurro/main/assets/interiors/haunted-parlor/sprites/05_wingback_chair.png" alt="">
+<img class="prop" style="left:26.3%;top:50.9%;width:4.8%" src="https://raw.githubusercontent.com/RafaCob/o-sussurro/main/assets/interiors/haunted-parlor/sprites/03_brass_candelabrum.png" alt="">
+</div>
 <div class="room-label" id="room-name">Sala de estar</div><div class="window"></div><div class="lamp"></div><div class="floor"></div><div class="rug"></div><div class="furniture desk"></div><div class="furniture sofa"></div><div class="figure" id="wife"><div class="head"></div><div class="body"></div><div class="legs"></div></div><div class="figure player" id="player" aria-hidden="true"><div class="head"></div><div class="body"></div><div class="legs"></div></div>
 <div id="hotspots"></div><div id="scene-note">A chuva tamborila nos vidros. O lar ainda parece seguro.</div>
 </section>
@@ -135,7 +160,7 @@ $('scene').addEventListener('click',e=>{
   const r=$('scene').getBoundingClientRect();
   movePlayer(((e.clientX-r.left)/r.width)*100,((e.clientY-r.top)/r.height)*100);
 });
-function setScene(title,desc,note,spots){$('scene-title').textContent=title;$('description').textContent=desc;$('scene-note').textContent=note;$('hotspots').innerHTML='';spots.forEach(s=>{let b=document.createElement('button');b.className='hotspot';b.style.left=s.x;b.style.top=s.y;b.setAttribute('aria-label',s.label+(s.sub?' — '+s.sub:''));b.title=s.label;b.onclick=()=>{const r=$('scene').getBoundingClientRect();const x=b.getBoundingClientRect();movePlayer(((x.left+x.width/2-r.left)/r.width)*100,((x.top+x.height/2-r.top)/r.height)*100);$('hotspots').querySelectorAll('.selected').forEach(el=>el.classList.remove('selected'));b.classList.add('selected');$('scene-note').textContent='Você se aproxima: '+s.label+'.';setTimeout(s.fn,260)};$('hotspots').appendChild(b)});$('room-name').textContent=({living:'Sala de estar',kitchen:'Sala de jantar',bedroom:'Quarto do casal'})[state.room];$('wife').style.display=state.wife&&['home','dinner'].includes(state.stage)?'block':'none';
+function setScene(title,desc,note,spots){$('scene').classList.toggle('scene-composed',state.room==='living');$('scene-title').textContent=title;$('description').textContent=desc;$('scene-note').textContent=note;$('hotspots').innerHTML='';spots.forEach(s=>{let b=document.createElement('button');b.className='hotspot';b.style.left=s.x;b.style.top=s.y;b.setAttribute('aria-label',s.label+(s.sub?' — '+s.sub:''));b.title=s.label;b.onclick=()=>{const r=$('scene').getBoundingClientRect();const x=b.getBoundingClientRect();movePlayer(((x.left+x.width/2-r.left)/r.width)*100,((x.top+x.height/2-r.top)/r.height)*100);$('hotspots').querySelectorAll('.selected').forEach(el=>el.classList.remove('selected'));b.classList.add('selected');$('scene-note').textContent='Você se aproxima: '+s.label+'.';setTimeout(s.fn,260)};$('hotspots').appendChild(b)});$('room-name').textContent=({living:'Sala de estar',kitchen:'Sala de jantar',bedroom:'Quarto do casal'})[state.room];$('wife').style.display=state.wife&&['home','dinner'].includes(state.stage)?'block':'none';
 $('phase').textContent=({home:'Prólogo · Lar',dinner:'Prólogo · Jantar',sound:'Prólogo · O ruído',search:'Prólogo · Investigação',missing:'Prólogo · Ausência'})[state.stage]||'Prólogo';
 $('actions').innerHTML='';
 saveState();
