@@ -58,38 +58,65 @@ function interact(o){if(o.door){if(o.to){changeRoom(o.to,o.id);return}say("DETET
 say("DETETIVE",o.text);if(o.id==="letter"&&!state.flags.letterRead){state.flags.letterRead=true;addJournal(o.title,o.text);state.inventory.push({name:"Bilhete da esposa",description:"Um lembrete carinhoso sobre o livro de leitura para a aula de amanhã."});save()}if(o.id==="portrait")addJournal(o.title,o.text);if(o.id==="clock")addJournal(o.title,o.text)}
 function changeRoom(to,from){state.room=to;const p=state.player;p.x=to==="living"?840:to==="hall"?to==="bedroom"?170:780:170;p.y=to==="living"?300:300;p.path=[];p.moving=false;$("location-label").textContent=room[to].name;showToast(room[to].name);save()}
 canvas.addEventListener("pointerdown",e=>{if(state.panel||state.dialogue)return;const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;const o=nearestObject(x,y);if(o){const p=state.player;if(Math.hypot(p.x-o.x,p.y-o.y)<100)interact(o);else moveTo(o.x+(p.x<o.x?-48:48),o.y+30,o);return}state.pendingObject=null;moveTo(x,y)});
+const spriteFiles={
+ settee:"06_burgundy_settee.png",chair:"05_wingback_chair.png",table:"07_oval_coffee_table.png",
+ bookcase:"12_crooked_bookcase.png",portrait:"09_haunted_portrait.png",clock:"11_grandfather_clock.png",
+ rug:"22_tattered_rug.png",candelabrum:"03_brass_candelabrum.png",fireplaceScreen:"24_fireplace_screen.png"
+};
+const sprites={};
+for(const [key,file] of Object.entries(spriteFiles)){
+ const img=new Image();img.src="assets/interiors/haunted-parlor/sprites/"+file;sprites[key]=img;
+}
+const furniture=[
+ {key:"clock",x:300,y:300,w:64,lift:112},
+ {key:"portrait",x:480,y:190,w:66,lift:0},
+ {key:"bookcase",x:812,y:340,w:105,lift:0},
+ {key:"settee",x:450,y:392,w:190,lift:0},
+ {key:"chair",x:650,y:425,w:94,lift:0},
+ {key:"table",x:690,y:445,w:158,lift:0},
+ {key:"rug",x:570,y:490,w:245,lift:0},
+ {key:"candelabrum",x:300,y:465,w:48,lift:0},
+ {key:"fireplaceScreen",x:194,y:305,w:92,lift:0}
+];
+function drawSprite(item){
+ const img=sprites[item.key];if(!img||!img.complete||!img.naturalWidth)return false;
+ const h=item.w*img.naturalHeight/img.naturalWidth;
+ ctx.drawImage(img,item.x-item.w/2,item.y-h+8-item.lift,item.w,h);
+ return true;
+}
+function drawFurniture(behind){
+ furniture.filter(item=>(item.y<state.player.y)===behind).forEach(drawSprite);
+}
 function drawRoom(){
  const r=room[state.room];ctx.clearRect(0,0,W,H);
- const grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,"#25302e");grad.addColorStop(.43,"#39413a");grad.addColorStop(1,"#171d1b");ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
- // back wall and panelling
- ctx.fillStyle="#343b35";ctx.fillRect(70,65,820,245);
- for(let x=82;x<890;x+=102){ctx.fillStyle="#41473e";ctx.fillRect(x,78,3,220);ctx.strokeStyle="#222a26";ctx.lineWidth=2;ctx.strokeRect(x+7,91,82,176)}
- ctx.fillStyle="#6a5946";ctx.fillRect(70,302,820,13);ctx.fillStyle="#211f1b";ctx.fillRect(70,315,820,4);
- // framed wallpaper pattern
- for(let x=90;x<880;x+=34)for(let y=95;y<290;y+=34){ctx.fillStyle="#59604f33";ctx.fillRect(x,y,2,2)}
- // floor perspective
- ctx.fillStyle=r.floor;ctx.beginPath();ctx.moveTo(70,316);ctx.lineTo(890,316);ctx.lineTo(960,540);ctx.lineTo(0,540);ctx.closePath();ctx.fill();
- ctx.strokeStyle="#2a2822";ctx.lineWidth=2;for(let y=340;y<540;y+=32){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(960,y);ctx.stroke()}for(let x=-200;x<1200;x+=110){ctx.beginPath();ctx.moveTo(480+(x-480)*.32,316);ctx.lineTo(x,540);ctx.stroke()}
- // window and rainy glass
- ctx.fillStyle="#171f20";ctx.fillRect(600,90,145,150);ctx.fillStyle="#344b50";ctx.fillRect(608,98,129,134);ctx.fillStyle="#71808433";ctx.fillRect(608,98,129,134);ctx.strokeStyle="#75664e";ctx.lineWidth=9;ctx.strokeRect(600,90,145,150);ctx.fillRect(670,94,5,140);ctx.fillRect(605,160,135,5);
- for(let i=0;i<24;i++){const x=610+(i*37)%124,y=100+(i*53)%125;ctx.strokeStyle="#a5b6b344";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-4,y+13);ctx.stroke()}
- // fireplace
+ const grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,"#1b292b");grad.addColorStop(.43,"#35423e");grad.addColorStop(1,"#171d1b");ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+ // Parede verde-oliva envelhecida, com lambris e molduras discretas.
+ ctx.fillStyle="#3d463d";ctx.fillRect(70,65,820,245);
+ for(let x=82;x<890;x+=102){
+   ctx.fillStyle="#4b5145";ctx.fillRect(x,78,3,220);
+   ctx.strokeStyle="#28332e";ctx.lineWidth=3;ctx.strokeRect(x+7,91,82,176);
+   ctx.strokeStyle="#68705d";ctx.lineWidth=1;ctx.strokeRect(x+11,95,74,168);
+ }
+ ctx.fillStyle="#756149";ctx.fillRect(70,302,820,13);ctx.fillStyle="#211f1b";ctx.fillRect(70,315,820,4);
+ for(let x=90;x<880;x+=34)for(let y=95;y<290;y+=34){ctx.fillStyle="#b6a47a18";ctx.fillRect(x,y,2,2)}
+ // Assoalho escuro de madeira, com perspectiva e marcas de uso.
+ ctx.fillStyle="#514033";ctx.beginPath();ctx.moveTo(70,316);ctx.lineTo(890,316);ctx.lineTo(960,540);ctx.lineTo(0,540);ctx.closePath();ctx.fill();
+ ctx.save();ctx.beginPath();ctx.moveTo(70,316);ctx.lineTo(890,316);ctx.lineTo(960,540);ctx.lineTo(0,540);ctx.closePath();ctx.clip();
+ for(let y=340;y<540;y+=32){ctx.strokeStyle="#211d19";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(960,y);ctx.stroke()}
+ for(let x=-200;x<1200;x+=110){ctx.strokeStyle="#30251e";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(480+(x-480)*.32,316);ctx.lineTo(x,540);ctx.stroke()}
+ ctx.restore();
+ // Janela chuvosa.
+ ctx.fillStyle="#171f20";ctx.fillRect(600,90,145,150);ctx.fillStyle="#263e45";ctx.fillRect(608,98,129,134);ctx.fillStyle="#71808422";ctx.fillRect(608,98,129,134);ctx.strokeStyle="#75664e";ctx.lineWidth=9;ctx.strokeRect(600,90,145,150);ctx.fillRect(670,94,5,140);ctx.fillRect(605,160,135,5);
+ for(let i=0;i<30;i++){const x=610+(i*37)%124,y=100+(i*53)%125;ctx.strokeStyle="#a5b6b355";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-4,y+13);ctx.stroke()}
+ // Lareira: estrutura original, combinada com os objetos pintados do pacote.
  ctx.fillStyle="#65513c";ctx.fillRect(125,170,140,140);ctx.fillStyle="#201b18";ctx.fillRect(147,205,96,93);ctx.fillStyle="#9b6841";ctx.fillRect(130,164,130,12);ctx.fillRect(130,300,130,10);
  ctx.fillStyle="#b66d38";ctx.beginPath();ctx.moveTo(175,288);ctx.quadraticCurveTo(160,254,190,225);ctx.quadraticCurveTo(190,254,211,234);ctx.quadraticCurveTo(234,271,207,290);ctx.fill();ctx.fillStyle="#e6b66b";ctx.beginPath();ctx.moveTo(191,289);ctx.quadraticCurveTo(181,263,203,248);ctx.quadraticCurveTo(198,272,215,279);ctx.fill();
- // furniture
- drawSofa(360,325);drawTable(690,375);drawBookcase(790,250);
- // picture
- ctx.fillStyle="#9d8059";ctx.fillRect(425,105,100,85);ctx.fillStyle="#1e2928";ctx.fillRect(433,113,84,69);ctx.fillStyle="#b69b74";ctx.fillRect(445,122,25,50);ctx.fillRect(479,122,25,50);ctx.fillStyle="#d4c2a2";ctx.fillRect(452,130,10,10);ctx.fillRect(486,130,10,10);
- // door
+ // Porta e luz ambiente.
  ctx.fillStyle="#251e18";ctx.fillRect(835,205,65,112);ctx.fillStyle="#624b35";ctx.fillRect(841,211,53,101);ctx.strokeStyle="#a28a62";ctx.strokeRect(849,220,37,80);ctx.fillStyle="#c3a46a";ctx.beginPath();ctx.arc(883,267,3,0,Math.PI*2);ctx.fill();
- // area shadow and ambient
- const glow=ctx.createRadialGradient(195,265,15,195,265,300);glow.addColorStop(0,"#d59a4a22");glow.addColorStop(1,"#d59a4a00");ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
- // object hotspots only when near or hovered equivalent
+ const glow=ctx.createRadialGradient(195,265,15,195,265,310);glow.addColorStop(0,"#d59a4a2b");glow.addColorStop(1,"#d59a4a00");ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+ // Os pontos de interação continuam independentes da arte decorativa.
  r.objects.forEach(o=>{const d=Math.hypot(state.player.x-o.x,state.player.y-o.y);if(d<118){ctx.fillStyle="#e0c99e";ctx.font="12px Georgia";ctx.textAlign="center";ctx.shadowColor="#000";ctx.shadowBlur=5;ctx.fillText(o.label,o.x,o.y-o.r-8);ctx.shadowBlur=0}});
 }
-function drawSofa(x,y){ctx.fillStyle="#241f1e";ctx.fillRect(x,y,235,65);ctx.fillStyle="#62413d";ctx.fillRect(x+7,y-34,221,57);ctx.fillStyle="#79504a";ctx.fillRect(x+18,y-28,92,42);ctx.fillRect(x+119,y-28,94,42);ctx.fillStyle="#3b2928";ctx.fillRect(x-2,y+20,15,49);ctx.fillRect(x+224,y+20,15,49);ctx.fillStyle="#9c7959";ctx.fillRect(x+8,y+62,9,15);ctx.fillRect(x+218,y+62,9,15)}
-function drawTable(x,y){ctx.fillStyle="#30251c";ctx.beginPath();ctx.ellipse(x,y,78,34,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#72563b";ctx.beginPath();ctx.ellipse(x,y-5,78,32,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#3e3025";ctx.fillRect(x-5,y+12,10,46);ctx.fillStyle="#bba57e";ctx.fillRect(x-18,y-12,36,4)}
-function drawBookcase(x,y){ctx.fillStyle="#35271e";ctx.fillRect(x,y,85,135);ctx.fillStyle="#76563b";ctx.fillRect(x-4,y-5,93,8);for(let i=0;i<3;i++){ctx.fillStyle="#9a7852";ctx.fillRect(x+4,y+36+i*38,77,4)}for(let i=0;i<6;i++){ctx.fillStyle=["#6b5140","#8b7655","#46534c","#744a43"][i%4];ctx.fillRect(x+8+i*11,y+8,8,27);ctx.fillRect(x+8+(i%5)*12,y+48,8,25)}}
 function drawPlayer(dt){
  const p=state.player;
  if(p.moving&&p.path.length){let target=p.path[0],dx=target.x-p.x,dy=target.y-p.y,d=Math.hypot(dx,dy),step=p.speed*dt;if(d<=step+1){p.x=target.x;p.y=target.y;p.path.shift()}else{p.x+=dx/d*step;p.y+=dy/d*step}p.moving=p.path.length>0;if(!p.moving&&state.pendingObject){const targetObject=state.pendingObject;state.pendingObject=null;interact(targetObject)}p.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?"east":"west"):(dy>0?"south":"north")}
@@ -99,7 +126,7 @@ function drawPlayer(dt){
  // provisional silhouette until approved detective sheet is supplied
  ctx.fillStyle="#252d2c";ctx.fillRect(-8,-31,16,22);ctx.fillStyle="#4d5149";ctx.fillRect(-7,-37,14,10);ctx.fillStyle="#171b1a";ctx.fillRect(-8,-9,6,10);ctx.fillRect(2,-9,6,10);ctx.fillStyle="#b49a73";ctx.fillRect(-5,-34,10,5);ctx.fillStyle="#31261f";ctx.fillRect(-8,-39,16,4);ctx.restore();
 }
-function render(t){const dt=Math.min(.04,(t-state.lastTime)/1000||0);state.lastTime=t;drawRoom();drawPlayer(dt);requestAnimationFrame(render)}
+function render(t){const dt=Math.min(.04,(t-state.lastTime)/1000||0);state.lastTime=t;drawRoom();drawFurniture(true);drawPlayer(dt);drawFurniture(false);requestAnimationFrame(render)}
 function save(){const data={room:state.room,player:{x:state.player.x,y:state.player.y},journal:state.journal,inventory:state.inventory,flags:state.flags};try{localStorage.setItem("osussurro-save",JSON.stringify(data))}catch(e){showToast("NÃO FOI POSSÍVEL SALVAR NESTE NAVEGADOR")}}
 function load(){try{const d=JSON.parse(localStorage.getItem("osussurro-save"));if(!d)return;if(room[d.room]){state.room=d.room;state.player.x=d.player?.x??480;state.player.y=d.player?.y??420;state.journal=d.journal??[];state.inventory=d.inventory??[];state.flags={...state.flags,...d.flags};$("location-label").textContent=room[state.room].name}}catch(e){console.warn("Save inválido; iniciando novo jogo.",e)}}
 load();
