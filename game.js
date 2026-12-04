@@ -22,8 +22,13 @@ const state={
 const rooms={
  living:{
   name:"A CASA · SALA DE ESTAR",
-  walk:{x:105,y:245,w:760,h:280},
-  obstacles:[{x:350,y:330,w:245,h:82},{x:145,y:285,w:140,h:50},{x:790,y:260,w:75,h:85}],
+  walk:{x:70,y:316,w:820,h:224},
+  walkablePolygon:[{x:70,y:316},{x:890,y:316},{x:960,y:540},{x:0,y:540}],
+  colliders:[
+   {id:"sofa_collision",type:"furniture",x:350,y:330,w:245,h:82,blocksMovement:true},
+   {id:"fireplace_collision",type:"furniture",x:145,y:285,w:140,h:50,blocksMovement:true},
+   {id:"bookcase_collision",type:"furniture",x:790,y:260,w:75,h:85,blocksMovement:true}
+  ],
   objects:[
    {id:"wife",x:650,y:365,r:48,label:"Sua esposa"},
    {id:"fire",x:190,y:205,r:42,label:"Lareira"},
@@ -38,8 +43,12 @@ const rooms={
  },
  hall:{
   name:"A CASA · CORREDOR",
-  walk:{x:230,y:215,w:500,h:300},
-  obstacles:[{x:300,y:220,w:110,h:65},{x:555,y:220,w:110,h:65}],
+  walk:{x:230,y:316,w:500,h:204},
+  walkablePolygon:[{x:230,y:316},{x:730,y:316},{x:790,y:540},{x:170,y:540}],
+  colliders:[
+   {id:"hall_left_furniture",type:"furniture",x:300,y:220,w:110,h:65,blocksMovement:true},
+   {id:"hall_right_furniture",type:"furniture",x:555,y:220,w:110,h:65,blocksMovement:true}
+  ],
   objects:[
    {id:"bedroomDoor",x:700,y:300,r:52,label:"Quarto"},
    {id:"livingDoor",x:260,y:300,r:48,label:"Sala de estar"},
@@ -48,8 +57,12 @@ const rooms={
  },
  bedroom:{
   name:"A CASA · QUARTO DO CASAL",
-  walk:{x:115,y:245,w:745,h:275},
-  obstacles:[{x:350,y:280,w:270,h:135},{x:145,y:275,w:115,h:85}],
+  walk:{x:115,y:316,w:745,h:224},
+  walkablePolygon:[{x:115,y:316},{x:860,y:316},{x:930,y:540},{x:45,y:540}],
+  colliders:[
+   {id:"bed_collision",type:"furniture",x:350,y:280,w:270,h:135,blocksMovement:true},
+   {id:"bedside_collision",type:"furniture",x:145,y:275,w:115,h:85,blocksMovement:true}
+  ],
   objects:[
    {id:"bed",x:485,y:390,r:58,label:"Cama"},
    {id:"window",x:760,y:180,r:42,label:"Janela"},
@@ -59,6 +72,19 @@ const rooms={
   ]
  }
 };
+// Metadados funcionais dos hotspots: arte, colisão e interação são sistemas independentes.
+const hotspotTypes={
+ wife:"character",fire:"environment",photoSummer:"wall_object",photoWedding:"wall_object",
+ photoSchool:"wall_object",clock:"wall_object",letter:"surface_object",dinner:"furniture",
+ hallDoor:"door",bedroomDoor:"door",livingDoor:"door",bedroomHall:"door",bed:"furniture",
+ noise:"clue",window:"wall_object",trace:"floor_clue",symbol:"wall_object"
+};
+Object.values(rooms).forEach(room=>room.objects.forEach(o=>{
+ o.type=hotspotTypes[o.id]||"interactive_object";
+ o.interactive=true;
+ o.blocksMovement=false;
+ o.approach=o.approach||{mode:o.type==="wall_object"?"floor_front":"nearest_walkable",radius:Math.max(64,o.r+30)};
+}));
 
 function addJournal(title,text){
  if(!state.journal.some(x=>x.title===title)){
@@ -107,9 +133,39 @@ document.querySelectorAll(".hud-button").forEach(b=>b.addEventListener("click",(
  const n=b.dataset.panel;if(state.panel===n)closePanel();else{closePanel();openPanel(n)}
 }));
 
-function insideWalk(x,y){const a=rooms[state.room].walk;return x>=a.x&&x<=a.x+a.w&&y>=a.y&&y<=a.y+a.h}
-function blocked(x,y){return rooms[state.room].obstacles.some(o=>x>o.x-13&&x<o.x+o.w+13&&y>o.y-10&&y<o.y+o.h+7)}
-function walkable(x,y){return insideWalk(x,y)&&!blocked(x,y)}
+// O ponto de referência do personagem é o centro dos pés. A área caminhável é um polígono independente da arte.
+function pointInPolygon(x,y,polygon){
+ let inside=false;
+ for(let i=0,j=polygon.length-1;i<polygon.length;j=i++){
+  const a=polygon[i],b=polygon[j];
+  const crosses=((a.y>y)!==(b.y>y))&&(x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x);
+  if(crosses)inside=!inside;
+ }
+ return inside;
+}
+function insideWalk(x,y){
+ const room=rooms[state.room],a=room.walk;
+ if(x<a.x+10||x>a.x+a.w-10||y<a.y+10||y>a.y+a.h-10)return false;
+ return !room.walkablePolygon||pointInPolygon(x,y,room.walkablePolygon);
+}
+function blocked(x,y){
+ return rooms[state.room].colliders.some(o=>o.blocksMovement&&
+  x>o.x-14&&x<o.x+o.w+14&&y>o.y-11&&y<o.y+o.h+8);
+}
+function walkable(x,y){return x>=10&&x<=W-10&&y>=10&&y<=H-10&&insideWalk(x,y)&&!blocked(x,y)}
+function clampToWalkable(x,y){
+ const room=rooms[state.room],a=room.walk;
+ let px=Math.max(a.x+12,Math.min(a.x+a.w-12,x));
+ let py=Math.max(a.y+12,Math.min(a.y+a.h-12,y));
+ if(walkable(px,py))return{x:px,y:py};
+ for(let radius=1;radius<18;radius++){
+  for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){
+   const nx=px+dx*CELL,ny=py+dy*CELL;
+   if(walkable(nx,ny))return{x:nx,y:ny};
+  }
+ }
+ return{x:480,y:430};
+}
 function cell(x,y){return{x:Math.max(0,Math.min(GRID_W-1,Math.floor(x/CELL))),y:Math.max(0,Math.min(GRID_H-1,Math.floor(y/CELL)))}}
 function center(c){return{x:c.x*CELL+CELL/2,y:c.y*CELL+CELL/2}}
 function findPath(sx,sy,ex,ey){
@@ -152,12 +208,12 @@ function findPath(sx,sy,ex,ey){
 function approachPoint(o){
  // Objetos de parede usam um ponto de aproximação no piso, nunca a coordenada visual do objeto.
  const floor=rooms[state.room].walk;
- const radius=Math.max(64,o.r+30);
+ const radius=o.approach?.radius??Math.max(64,o.r+30);
  const candidates=[];
  for(let i=0;i<32;i++){
   const a=i*Math.PI/16;
   const x=Math.max(floor.x+18,Math.min(floor.x+floor.w-18,o.x+Math.cos(a)*radius));
-  const y=Math.max(floor.y+18,Math.min(floor.y+floor.h-18,o.y+Math.sin(a)*radius));
+  const y=Math.max(floor.y+12,Math.min(floor.y+floor.h-12,o.y+Math.sin(a)*radius));
   if(!walkable(x,y))continue;
   const route=findPath(state.player.x,state.player.y,x,y);
   const distance=Math.hypot(x-state.player.x,y-state.player.y);
@@ -169,7 +225,7 @@ function approachPoint(o){
  // Último recurso: procurar uma célula caminhável próxima, em vez de enviar o personagem contra a parede.
  for(let r=1;r<12;r++){
   for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){
-   const px=o.x+x*CELL,py=Math.max(floor.y+18,Math.min(floor.y+floor.h-18,o.y+y*CELL));
+   const px=o.x+x*CELL,py=Math.max(floor.y+12,Math.min(floor.y+floor.h-12,o.y+y*CELL));
    if(walkable(px,py)){
     const route=findPath(state.player.x,state.player.y,px,py);
     if(route.length||Math.hypot(px-state.player.x,py-state.player.y)<=34)return{x:px,y:py,route};
@@ -180,7 +236,9 @@ function approachPoint(o){
 }
 function moveTo(x,y,pending=null){
  if(!walkable(x,y)){showToast("NÃO HÁ ESPAÇO PARA PASSAR");return}
- const p=state.player;p.path=findPath(p.x,p.y,x,y);p.moving=p.path.length>0;state.pendingObject=pending;
+ const p=state.player,route=findPath(p.x,p.y,x,y);
+ if(!route.length&&Math.hypot(p.x-x,p.y-y)>28){showToast("NÃO HÁ UM CAMINHO LIVRE ATÉ AÍ");return}
+ p.path=route;p.moving=p.path.length>0;state.pendingObject=pending;
  if(!p.moving&&pending){interact(pending);state.pendingObject=null}
 }
 function nearestObject(x,y){
@@ -192,6 +250,7 @@ function changeRoom(to){
  if(to==="living"){p.x=820;p.y=390}
  if(to==="hall"){p.x=480;p.y=430}
  if(to==="bedroom"){p.x=180;p.y=400}
+ const safe=clampToWalkable(p.x,p.y);p.x=safe.x;p.y=safe.y;
  $("location-label").textContent=rooms[to].name;save();
  if(to==="bedroom"&&state.story.soundChecked&&!state.story.disappearanceSeen)revealDisappearance();
 }
@@ -479,19 +538,26 @@ const spriteFiles={
 };
 const sprites={};
 for(const [key,file] of Object.entries(spriteFiles)){const img=new Image();img.src="assets/interiors/haunted-parlor/sprites/"+file;sprites[key]=img}
+// Entidades visuais da sala. A colisão é declarada separadamente em rooms.living.colliders.
 const furniture=[
- {key:"clock",x:300,y:300,w:64,lift:112},{key:"portrait",x:475,y:190,w:66,lift:0},
- {key:"bookcase",x:812,y:340,w:105,lift:0},{key:"settee",x:450,y:392,w:190,lift:0},
- {key:"chair",x:650,y:425,w:94,lift:0},{key:"table",x:690,y:455,w:158,lift:0},
- {key:"rug",x:570,y:490,w:245,lift:0},{key:"candelabrum",x:300,y:465,w:48,lift:0},
- {key:"fireplaceScreen",x:194,y:305,w:92,lift:0}
+ {id:"clock_sprite",type:"wall_prop",key:"clock",x:300,y:300,w:64,lift:112,depthLayer:"wall"},
+ {id:"portrait_sprite",type:"wall_prop",key:"portrait",x:475,y:190,w:66,lift:0,depthLayer:"wall"},
+ {id:"bookcase_sprite",type:"furniture",key:"bookcase",x:812,y:340,w:105,lift:0,depthLayer:"foreground"},
+ {id:"settee_sprite",type:"furniture",key:"settee",x:450,y:392,w:190,lift:0,depthLayer:"foreground"},
+ {id:"chair_sprite",type:"furniture",key:"chair",x:650,y:425,w:94,lift:0,depthLayer:"foreground"},
+ {id:"table_sprite",type:"furniture",key:"table",x:690,y:455,w:158,lift:0,depthLayer:"foreground"},
+ {id:"rug_sprite",type:"floor_decor",key:"rug",x:570,y:490,w:245,lift:0,depthLayer:"floor"},
+ {id:"candelabrum_sprite",type:"prop",key:"candelabrum",x:300,y:465,w:48,lift:0,depthLayer:"foreground"},
+ {id:"fireplace_screen_sprite",type:"furniture",key:"fireplaceScreen",x:194,y:305,w:92,lift:0,depthLayer:"foreground"}
 ];
 function drawSprite(item){
  const img=sprites[item.key];if(!img||!img.complete||!img.naturalWidth)return;
  const h=item.w*img.naturalHeight/img.naturalWidth;
  ctx.drawImage(img,item.x-item.w/2,item.y-h+8-item.lift,item.w,h);
 }
-function drawFurniture(behind){furniture.filter(item=>(item.y<state.player.y)===behind).forEach(drawSprite)}
+function drawFurniture(behind){
+ furniture.filter(item=>(item.depthLayer==="wall"||item.depthLayer==="floor")?behind:(item.y<state.player.y)===behind).forEach(drawSprite)
+}
 function drawFrame(x,y,w,h,kind){
  ctx.fillStyle="#8a704d";ctx.fillRect(x-w/2,y-h,w,h);ctx.fillStyle="#1c2928";ctx.fillRect(x-w/2+5,y-h+5,w-10,h-10);
  if(kind==="summer"){ctx.fillStyle="#647b72";ctx.fillRect(x-w/2+8,y-h+8,w-16,h-16);ctx.fillStyle="#c7a67a";ctx.beginPath();ctx.arc(x,y-h/2,8,0,Math.PI*2);ctx.fill()}
@@ -542,7 +608,8 @@ function drawPlayer(dt){
   if(!p.moving&&state.pendingObject){const targetObject=state.pendingObject;state.pendingObject=null;interact(targetObject)}
   p.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?"east":"west"):(dy>0?"south":"north");
  }
- const depth=Math.max(.78,Math.min(1.08,.78+(p.y-250)/1250));
+ if(!walkable(p.x,p.y)){const safe=clampToWalkable(p.x,p.y);p.x=safe.x;p.y=safe.y;p.path=[];p.moving=false;state.pendingObject=null}
+ const depth=Math.max(.78,Math.min(1.08,.78+(p.y-330)/900));
  ctx.save();ctx.translate(p.x,p.y);ctx.scale(depth,depth);
  ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(0,0,14,5,0,0,Math.PI*2);ctx.fill();
  ctx.fillStyle="#252d2c";ctx.fillRect(-8,-31,16,22);ctx.fillStyle="#4d5149";ctx.fillRect(-7,-37,14,10);
@@ -585,7 +652,8 @@ function load(){
    localStorage.removeItem("osussurro-save");
    return false;
   }
-  state.player.x=d.player?.x??480;state.player.y=d.player?.y??430;
+  const safe=clampToWalkable(d.player?.x??480,d.player?.y??430);
+  state.player.x=safe.x;state.player.y=safe.y;
   state.journal=d.journal??[];state.inventory=d.inventory??[];
   state.story={...freshStory(),...(d.story??{}),photos:{...freshStory().photos,...(d.story?.photos??{})}};
   $("location-label").textContent=rooms[state.room].name;
