@@ -419,20 +419,20 @@ function startNight(){
  ],()=>{
   state.story.slept=true;state.story.stage="noise";
   addJournal("O ruído da madrugada","Um barulho vindo do corredor despertou você. Sua esposa ainda estava ao seu lado quando você se levantou.");
-  save();showToast("INVESTIGUE O BARULHO NO CORREDOR");
+  save();showToast("INVESTIGUE A PORTA AO FUNDO DO CORREDOR");
  });
 }
 function investigateNoise(){
  if(state.story.stage!=="noise"){say("DETETIVE","O corredor está quieto.");return}
  sequence([
-  ["DETETIVE","Veio daqui. Perto da porta da frente."],
+  ["DETETIVE","Veio da porta ao fundo do corredor. As portas laterais dão para a sala e para o nosso quarto."],
   ["DETETIVE","A tranca está no lugar. Não parece que alguém entrou."],
   ["DETETIVE","Talvez tenha sido o vento. Esta casa estala quando a temperatura cai."],
   ["DETETIVE","É melhor voltar. Não quero acordá-la por nada."]
  ],()=>{
   state.story.soundChecked=true;state.story.stage="return";
   addJournal("A porta da frente","A porta está trancada por dentro. Não há sinal evidente de arrombamento, embora o ruído tenha vindo daquela direção.");
-  save();showToast("VOLTE AO QUARTO");
+  save();showToast("VOLTE AO QUARTO · SAÍDA À DIREITA");
  });
 }
 function revealDisappearance(){
@@ -629,6 +629,7 @@ function drawHall(){
  for(let y=350;y<540;y+=38){ctx.strokeStyle="#382c25";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(330,y);ctx.lineTo(630,y);ctx.stroke()}
  ctx.restore();
  // Porta da frente, central e iluminada por uma fresta fria.
+ ctx.fillStyle="#d8c49a";ctx.font="bold 12px Arial";ctx.textAlign="center";ctx.fillText("PORTA DA FRENTE",480,105);
  ctx.fillStyle="#171c1b";ctx.fillRect(420,115,120,190);
  ctx.fillStyle="#594632";ctx.fillRect(430,125,100,180);
  ctx.strokeStyle="#a58a60";ctx.lineWidth=5;ctx.strokeRect(430,125,100,180);
