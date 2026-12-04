@@ -50,9 +50,9 @@ const rooms={
    {id:"hall_right_furniture",type:"furniture",x:555,y:220,w:110,h:65,blocksMovement:true}
   ],
   objects:[
-   {id:"bedroomDoor",type:"door",x:700,y:300,r:52,label:"Quarto"},
-   {id:"livingDoor",type:"door",x:260,y:300,r:48,label:"Sala de estar"},
-   {id:"noise",type:"clue",x:480,y:420,r:62,label:"Um ruído junto à porta"}
+   {id:"bedroomDoor",type:"door",x:700,y:300,r:52,label:"Quarto",hitRadius:62},
+   {id:"livingDoor",type:"door",x:260,y:300,r:48,label:"Sala de estar",hitRadius:62},
+   {id:"noise",type:"clue",x:480,y:275,r:62,label:"Porta da frente · investigar o ruído",hitRadius:76}
   ]
  },
  bedroom:{
@@ -65,9 +65,9 @@ const rooms={
   ],
   objects:[
    {id:"bed",type:"furniture",x:485,y:390,r:58,label:"Cama"},
-   {id:"window",type:"wall_object",x:760,y:180,r:42,label:"Janela"},
-   {id:"trace",type:"floor_clue",x:675,y:455,r:35,label:"Rastro no chão"},
-   {id:"symbol",type:"wall_object",x:590,y:250,r:32,label:"Símbolo na parede"},
+   {id:"window",type:"wall_object",x:760,y:180,r:42,label:"Janela",hitRadius:72},
+   {id:"trace",type:"floor_clue",x:675,y:455,r:35,label:"Rastro no chão",hitRadius:78},
+   {id:"symbol",type:"wall_object",x:590,y:250,r:32,label:"Símbolo na parede",hitRadius:76},
    {id:"bedroomHall",type:"door",x:130,y:300,r:48,label:"Corredor"}
   ]
  }
@@ -235,8 +235,9 @@ function moveTo(x,y,pending=null){
  if(!p.moving&&pending){interact(pending);state.pendingObject=null}
 }
 function nearestObject(x,y){
+ // O alvo de toque é maior que o desenho: essencial em telas pequenas e para pistas discretas.
  return rooms[state.room].objects.map(o=>({...o,d:Math.hypot(x-o.x,y-o.y)}))
-  .filter(o=>o.d<Math.max(30,o.r*.88)).sort((a,b)=>a.d-b.d)[0];
+  .filter(o=>o.d<Math.max(o.hitRadius??0, o.r+18, 42)).sort((a,b)=>a.d-b.d)[0];
 }
 function changeRoom(to){
  state.room=to;const p=state.player;p.path=[];p.moving=false;state.pendingObject=null;
@@ -438,16 +439,20 @@ function revealDisappearance(){
  if(state.story.disappearanceSeen)return;
  state.story.disappearanceSeen=true;state.story.stage="missing";
  sequence([
+  ["NARRAÇÃO","Você atravessa o corredor depressa, mas tenta não fazer barulho. A casa continua mergulhada no silêncio."],
+  ["DETETIVE","Querida? Já voltei."],
   ["DETETIVE","...Não."],
-  ["DETETIVE","A cama está vazia."],
+  ["DETETIVE","O lado dela está vazio."],
+  ["DETETIVE","O lençol está amarrotado. Ela estava aqui há pouco..."],
   ["DETETIVE","Querida?"],
-  ["DETETIVE","A janela... estava fechada quando fomos dormir."],
-  ["DETETIVE","Não. Não, não, não."],
-  ["NARRAÇÃO","O ar frio entra no quarto. A cortina se move, embora a chuva pareça ter diminuído."],
-  ["DETETIVE","Onde você está?"]
+  ["DETETIVE","A janela. Eu me lembro de ter fechado a janela."],
+  ["DETETIVE","Não há ninguém no corredor. A porta da frente continua trancada."],
+  ["NARRAÇÃO","Uma corrente de ar frio atravessa o quarto. A cortina se ergue devagar diante da janela aberta."],
+  ["DETETIVE","Não... Onde você está?"],
+  ["NARRAÇÃO","Pela primeira vez naquela noite, o silêncio da casa parece responder."]
  ],()=>{
-  addJournal("O desaparecimento","Ao voltar ao quarto, você encontrou a cama vazia e a janela aberta. Sua esposa desapareceu. O ar está úmido e frio.");
-  save();showToast("EXAMINE O QUARTO");
+  addJournal("O desaparecimento","Depois de investigar o ruído junto à porta da frente, você voltou ao quarto. A cama estava vazia, a janela aberta e sua esposa havia desaparecido. A porta da frente permanecia trancada.");
+  save();showToast("EXAMINE AS TRÊS PISTAS NO QUARTO");
  });
 }
 function inspectWindow(){
@@ -570,27 +575,76 @@ function drawWife(){
 }
 function drawBedroom(){
  if(state.room!=="bedroom")return;
- ctx.fillStyle="#342d2a";ctx.fillRect(330,295,300,120);
- ctx.fillStyle="#795c48";ctx.fillRect(350,275,270,115);
- ctx.fillStyle="#c0b39a";ctx.fillRect(365,282,95,36);ctx.fillRect(485,282,110,36);
+ // Parede, piso e mobiliário têm silhuetas separadas para que as pistas não se confundam com a cama.
+ ctx.fillStyle="#302c29";ctx.fillRect(70,65,820,245);
+ ctx.fillStyle="#51483d";ctx.fillRect(70,302,820,13);
+ ctx.fillStyle="#514033";ctx.beginPath();ctx.moveTo(115,316);ctx.lineTo(860,316);ctx.lineTo(930,540);ctx.lineTo(45,540);ctx.closePath();ctx.fill();
+ ctx.save();ctx.beginPath();ctx.moveTo(115,316);ctx.lineTo(860,316);ctx.lineTo(930,540);ctx.lineTo(45,540);ctx.closePath();ctx.clip();
+ for(let y=342;y<540;y+=34){ctx.strokeStyle="#2a211d";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(960,y);ctx.stroke()}
+ for(let x=-100;x<1100;x+=115){ctx.strokeStyle="#392b24";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(480+(x-480)*.3,316);ctx.lineTo(x,540);ctx.stroke()}
+ ctx.restore();
+ // Cama e mesa de cabeceira: volumes baixos e contrastados, sem cobrir os pontos investigáveis.
+ ctx.fillStyle="#251e1b";ctx.fillRect(330,305,310,118);
+ ctx.fillStyle="#795c48";ctx.fillRect(350,280,270,112);
+ ctx.fillStyle="#c0b39a";ctx.fillRect(365,287,95,34);ctx.fillRect(485,287,110,34);
  ctx.fillStyle="#51423b";ctx.fillRect(350,365,270,26);
  ctx.fillStyle="#6b5140";ctx.fillRect(140,270,110,90);ctx.fillStyle="#927656";ctx.fillRect(145,265,100,12);
+ // Antes do desaparecimento, a esposa permanece visivelmente deitada. Ao voltar, a cama fica vazia.
+ if(!state.story.disappearanceSeen&&state.story.slept){
+  ctx.fillStyle="#342b28";ctx.beginPath();ctx.ellipse(505,344,54,23,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#bda17e";ctx.beginPath();ctx.arc(555,333,12,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#49362f";ctx.beginPath();ctx.arc(555,328,13,Math.PI,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#c6b49a";ctx.fillRect(470,327,75,27);
+ }
+ // Janela: moldura aberta, folhas afastadas e luz fria entrando.
  if(state.story.disappearanceSeen){
-  ctx.fillStyle="#111a1d";ctx.fillRect(730,100,65,125);ctx.fillStyle="#a8a18d";ctx.fillRect(720,100,10,130);
-  ctx.strokeStyle="#b6a47a";ctx.lineWidth=3;ctx.strokeRect(715,90,90,150);
-  ctx.fillStyle="#87918b55";ctx.beginPath();ctx.moveTo(760,240);ctx.lineTo(760,280);ctx.lineTo(710,310);ctx.lineTo(785,310);ctx.fill();
+  ctx.fillStyle="#101a20";ctx.fillRect(730,100,65,125);
+  ctx.fillStyle="#9aa69e";ctx.fillRect(715,95,9,135);ctx.fillRect(800,95,9,135);
+  ctx.strokeStyle="#b6a47a";ctx.lineWidth=4;ctx.strokeRect(715,90,90,150);
   ctx.strokeStyle="#a8b8b477";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(590,250);ctx.lineTo(610,235);ctx.lineTo(625,252);ctx.lineTo(610,268);ctx.closePath();ctx.stroke();
-  ctx.fillStyle="#7d9b9b55";ctx.beginPath();ctx.ellipse(675,455,42,8,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#7d9b9b88";ctx.beginPath();ctx.ellipse(675,455,48,12,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle="#a9c4c0aa";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(635,455);ctx.quadraticCurveTo(655,440,675,455);ctx.quadraticCurveTo(700,470,720,450);ctx.stroke();
  }else{
   ctx.fillStyle="#3d302a";ctx.fillRect(715,90,90,145);ctx.strokeStyle="#8b775b";ctx.lineWidth=6;ctx.strokeRect(715,90,90,145);
+ }
+ // Após a descoberta, pistas recebem pequenos sinais visuais que ajudam a localizar os alvos de toque.
+ if(state.story.disappearanceSeen){
+  [[760,180],[590,250],[675,455]].forEach(([x,y])=>{
+   ctx.strokeStyle="#d8c18b99";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,17,0,Math.PI*2);ctx.stroke();
+   ctx.fillStyle="#e2c98f";ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fill();
+  });
  }
 }
 function drawHall(){
  if(state.room!=="hall")return;
- ctx.fillStyle="#292c29";ctx.fillRect(245,150,470,170);
- ctx.fillStyle="#514638";ctx.fillRect(425,165,110,160);ctx.fillStyle="#735a40";ctx.fillRect(435,175,90,145);
- ctx.fillStyle="#b99a61";ctx.beginPath();ctx.arc(510,245,4,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="#25201b";ctx.fillRect(270,200,65,125);ctx.fillStyle="#634d39";ctx.fillRect(276,206,53,113);
+ // Corredor em perspectiva: a porta da frente fica ao fundo; sala e quarto são saídas laterais.
+ ctx.fillStyle="#252b28";ctx.fillRect(0,0,W,H);
+ ctx.fillStyle="#3d4038";ctx.fillRect(70,55,820,260);
+ ctx.fillStyle="#211f1b";ctx.fillRect(70,300,820,18);
+ ctx.fillStyle="#514033";ctx.beginPath();ctx.moveTo(230,316);ctx.lineTo(730,316);ctx.lineTo(790,540);ctx.lineTo(170,540);ctx.closePath();ctx.fill();
+ ctx.save();ctx.beginPath();ctx.moveTo(230,316);ctx.lineTo(730,316);ctx.lineTo(790,540);ctx.lineTo(170,540);ctx.closePath();ctx.clip();
+ // Passadeira central conduz o olhar até a porta da frente.
+ ctx.fillStyle="#59463a";ctx.beginPath();ctx.moveTo(405,318);ctx.lineTo(555,318);ctx.lineTo(625,540);ctx.lineTo(335,540);ctx.closePath();ctx.fill();
+ ctx.strokeStyle="#9a805b";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(420,320);ctx.lineTo(355,540);ctx.moveTo(540,320);ctx.lineTo(605,540);ctx.stroke();
+ for(let y=350;y<540;y+=38){ctx.strokeStyle="#382c25";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(330,y);ctx.lineTo(630,y);ctx.stroke()}
+ ctx.restore();
+ // Porta da frente, central e iluminada por uma fresta fria.
+ ctx.fillStyle="#171c1b";ctx.fillRect(420,115,120,190);
+ ctx.fillStyle="#594632";ctx.fillRect(430,125,100,180);
+ ctx.strokeStyle="#a58a60";ctx.lineWidth=5;ctx.strokeRect(430,125,100,180);
+ ctx.strokeStyle="#806747";ctx.lineWidth=2;ctx.strokeRect(440,138,80,72);ctx.strokeRect(440,220,80,70);
+ ctx.fillStyle="#d1b77e";ctx.beginPath();ctx.arc(510,220,4,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#8fa6a2";ctx.fillRect(525,145,3,140);
+ // Saída esquerda: sala de estar.
+ ctx.fillStyle="#171c1b";ctx.fillRect(90,175,150,145);ctx.fillStyle="#67533d";ctx.fillRect(105,185,120,135);
+ ctx.strokeStyle="#a58a60";ctx.lineWidth=4;ctx.strokeRect(105,185,120,135);
+ ctx.fillStyle="#d8c49a";ctx.font="bold 13px Arial";ctx.textAlign="center";ctx.fillText("SALA",165,165);
+ // Saída direita: quarto do casal.
+ ctx.fillStyle="#171c1b";ctx.fillRect(720,175,150,145);ctx.fillStyle="#67533d";ctx.fillRect(735,185,120,135);
+ ctx.strokeStyle="#a58a60";ctx.lineWidth=4;ctx.strokeRect(735,185,120,135);
+ ctx.fillStyle="#d8c49a";ctx.fillText("QUARTO",795,165);
+ // Luz e sombras reforçam a profundidade e o eixo para a porta da frente.
+ const pool=ctx.createRadialGradient(480,300,10,480,300,250);pool.addColorStop(0,"#d0b17a20");pool.addColorStop(1,"#d0b17a00");ctx.fillStyle=pool;ctx.fillRect(0,0,W,H);
 }
 function drawPlayer(dt){
  const p=state.player;
