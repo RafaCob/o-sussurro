@@ -3,7 +3,7 @@
 const canvas=document.getElementById("game-canvas"),ctx=canvas.getContext("2d");
 const W=960,H=540,CELL=20,GRID_W=48,GRID_H=27;
 const $=id=>document.getElementById(id);
-const state={room:"living",player:{x:480,y:420,tx:480,ty:420,speed:112,dir:"south",moving:false,path:[]},panel:null,dialogue:null,dialogueQueue:[],journal:[],inventory:[],flags:{wifeMet:false,letterRead:false},toastTimer:0,lastTime:0,noise:0};
+const state={room:"living",player:{x:480,y:420,tx:480,ty:420,speed:112,dir:"south",moving:false,path:[]},panel:null,dialogue:null,dialogueQueue:[],journal:[],inventory:[],flags:{wifeMet:false,letterRead:false},toastTimer:0,lastTime:0,noise:0,pendingObject:null};
 const room={
 living:{name:"A CASA · SALA DE ESTAR",floor:"#51483d",walk:{x:120,y:250,w:720,h:250},obstacles:[{x:360,y:330,w:240,h:80},{x:160,y:265,w:125,h:72},{x:700,y:260,w:105,h:80}],objects:[
 {id:"fire",x:190,y:205,r:42,label:"Lareira",title:"O fogo ainda está aceso",text:"As últimas brasas mantêm a sala aquecida. O cheiro de lenha é familiar. Por um instante, a chuva lá fora parece distante."},
@@ -52,12 +52,12 @@ function findPath(sx,sy,ex,ey){
  const tentative=(gScore.get(ck)??1e9)+(dx&&dy?1.414:1);if(tentative<(gScore.get(nk)??1e9)){came.set(nk,cur);gScore.set(nk,tentative);fScore.set(nk,tentative+Math.hypot(n.x-g.x,n.y-g.y));if(!open.some(q=>key(q)===nk))open.push(n)}
  }}return []
 }
-function moveTo(x,y){if(!walkable(x,y)){showToast("NÃO HÁ ESPAÇO PARA PASSAR");return}const p=state.player;p.path=findPath(p.x,p.y,x,y);p.moving=p.path.length>0;if(p.moving){p.tx=x;p.ty=y}}
+function moveTo(x,y,pending=null){if(!walkable(x,y)){showToast("NÃO HÁ ESPAÇO PARA PASSAR");return}const p=state.player;p.path=findPath(p.x,p.y,x,y);p.moving=p.path.length>0;state.pendingObject=pending;if(p.moving){p.tx=x;p.ty=y}else if(pending){interact(pending);state.pendingObject=null}}
 function nearestObject(x,y){return room[state.room].objects.map(o=>({...o,d:Math.hypot(x-o.x,y-o.y)})).filter(o=>o.d<Math.max(31,o.r*.9)).sort((a,b)=>a.d-b.d)[0]}
 function interact(o){if(o.door){if(o.to){changeRoom(o.to,o.id);return}say("DETETIVE",o.text);return}
 say("DETETIVE",o.text);if(o.id==="letter"&&!state.flags.letterRead){state.flags.letterRead=true;addJournal(o.title,o.text);state.inventory.push({name:"Bilhete da esposa",description:"Um lembrete carinhoso sobre o livro de leitura para a aula de amanhã."});save()}if(o.id==="portrait")addJournal(o.title,o.text);if(o.id==="clock")addJournal(o.title,o.text)}
 function changeRoom(to,from){state.room=to;const p=state.player;p.x=to==="living"?840:to==="hall"?to==="bedroom"?170:780:170;p.y=to==="living"?300:300;p.path=[];p.moving=false;$("location-label").textContent=room[to].name;showToast(room[to].name);save()}
-canvas.addEventListener("pointerdown",e=>{if(state.panel||state.dialogue)return;const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;const o=nearestObject(x,y);if(o){const p=state.player;if(Math.hypot(p.x-o.x,p.y-o.y)<100)interact(o);else moveTo(o.x+(p.x<o.x?-48:48),o.y+30);return}moveTo(x,y)});
+canvas.addEventListener("pointerdown",e=>{if(state.panel||state.dialogue)return;const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;const o=nearestObject(x,y);if(o){const p=state.player;if(Math.hypot(p.x-o.x,p.y-o.y)<100)interact(o);else moveTo(o.x+(p.x<o.x?-48:48),o.y+30,o);return}state.pendingObject=null;moveTo(x,y)});
 function drawRoom(){
  const r=room[state.room];ctx.clearRect(0,0,W,H);
  const grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,"#25302e");grad.addColorStop(.43,"#39413a");grad.addColorStop(1,"#171d1b");ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
@@ -85,14 +85,14 @@ function drawRoom(){
  // area shadow and ambient
  const glow=ctx.createRadialGradient(195,265,15,195,265,300);glow.addColorStop(0,"#d59a4a22");glow.addColorStop(1,"#d59a4a00");ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
  // object hotspots only when near or hovered equivalent
- r.objects.forEach(o=>{ctx.fillStyle="#d8bb7b";ctx.font="12px Georgia";ctx.textAlign="center";ctx.fillText(o.label,o.x,o.y-o.r-8)});
+ r.objects.forEach(o=>{const d=Math.hypot(state.player.x-o.x,state.player.y-o.y);if(d<118){ctx.fillStyle="#e0c99e";ctx.font="12px Georgia";ctx.textAlign="center";ctx.shadowColor="#000";ctx.shadowBlur=5;ctx.fillText(o.label,o.x,o.y-o.r-8);ctx.shadowBlur=0}});
 }
 function drawSofa(x,y){ctx.fillStyle="#241f1e";ctx.fillRect(x,y,235,65);ctx.fillStyle="#62413d";ctx.fillRect(x+7,y-34,221,57);ctx.fillStyle="#79504a";ctx.fillRect(x+18,y-28,92,42);ctx.fillRect(x+119,y-28,94,42);ctx.fillStyle="#3b2928";ctx.fillRect(x-2,y+20,15,49);ctx.fillRect(x+224,y+20,15,49);ctx.fillStyle="#9c7959";ctx.fillRect(x+8,y+62,9,15);ctx.fillRect(x+218,y+62,9,15)}
 function drawTable(x,y){ctx.fillStyle="#30251c";ctx.beginPath();ctx.ellipse(x,y,78,34,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#72563b";ctx.beginPath();ctx.ellipse(x,y-5,78,32,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#3e3025";ctx.fillRect(x-5,y+12,10,46);ctx.fillStyle="#bba57e";ctx.fillRect(x-18,y-12,36,4)}
 function drawBookcase(x,y){ctx.fillStyle="#35271e";ctx.fillRect(x,y,85,135);ctx.fillStyle="#76563b";ctx.fillRect(x-4,y-5,93,8);for(let i=0;i<3;i++){ctx.fillStyle="#9a7852";ctx.fillRect(x+4,y+36+i*38,77,4)}for(let i=0;i<6;i++){ctx.fillStyle=["#6b5140","#8b7655","#46534c","#744a43"][i%4];ctx.fillRect(x+8+i*11,y+8,8,27);ctx.fillRect(x+8+(i%5)*12,y+48,8,25)}}
 function drawPlayer(dt){
  const p=state.player;
- if(p.moving&&p.path.length){let target=p.path[0],dx=target.x-p.x,dy=target.y-p.y,d=Math.hypot(dx,dy),step=p.speed*dt;if(d<=step+1){p.x=target.x;p.y=target.y;p.path.shift()}else{p.x+=dx/d*step;p.y+=dy/d*step}p.moving=p.path.length>0;p.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?"east":"west"):(dy>0?"south":"north")}
+ if(p.moving&&p.path.length){let target=p.path[0],dx=target.x-p.x,dy=target.y-p.y,d=Math.hypot(dx,dy),step=p.speed*dt;if(d<=step+1){p.x=target.x;p.y=target.y;p.path.shift()}else{p.x+=dx/d*step;p.y+=dy/d*step}p.moving=p.path.length>0;if(!p.moving&&state.pendingObject){const targetObject=state.pendingObject;state.pendingObject=null;interact(targetObject)}p.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?"east":"west"):(dy>0?"south":"north")}
  const depth=Math.max(.78,Math.min(1.08,.78+(p.y-250)/1250)),w=20*depth,h=38*depth;
  ctx.save();ctx.translate(p.x,p.y);ctx.scale(depth,depth);
  ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(0,0,14,5,0,0,Math.PI*2);ctx.fill();
