@@ -46,7 +46,8 @@ As colisões são retângulos independentes do PNG. Isso é intencional: transpa
 ```
 
 - `x` e `y` indicam onde o jogador toca para selecionar o objeto.
-- `r` define o raio da área clicável.
+- `r` define o raio visual/base da área clicável.
+- `hitRadius` (opcional) amplia o alvo de toque sem alterar o desenho; use valores maiores para pistas pequenas ou em telas sensíveis ao toque.
 - `label` é o nome mostrado quando o personagem se aproxima.
 - `type` classifica o elemento: `wall_object`, `furniture`, `door`, `clue`, `floor_clue`, entre outros.
 - `approach` determina como o sistema procura um ponto caminhável para o personagem se aproximar.
@@ -61,6 +62,12 @@ Camadas:
 - `wall`: desenhada atrás do personagem.
 - `floor`: decoração do piso, atrás do personagem.
 - `foreground`: móvel desenhado conforme a posição vertical do personagem.
+
+## Corredor e quarto do prólogo
+
+O corredor usa uma leitura em perspectiva com três referências claras: a porta da frente ao fundo, a sala à esquerda e o quarto à direita. O hotspot `noise` fica sobre a porta da frente; o objetivo depois da inspeção é retornar pela saída do quarto.
+
+No quarto, as pistas `window`, `trace` e `symbol` têm alvos de toque ampliados por `hitRadius`. A cama permanece como obstáculo físico independente. Depois que o desaparecimento é revelado, os três pontos recebem marcadores visuais discretos. Antes disso, a esposa aparece deitada na cama durante a etapa noturna.
 
 ## Limites e proteção
 
