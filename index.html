@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111a1b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>O Sussurro — Blackmoor, 1926</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main id="game-shell" aria-label="O Sussurro">
+    <section id="rotate-screen" aria-live="polite">
+      <div class="rotate-mark">↻</div>
+      <p>O Sussurro foi feito para ser vivido na horizontal.</p>
+      <span>Gire seu iPhone para continuar.</span>
+    </section>
+    <section id="game-frame">
+      <canvas id="game-canvas" width="960" height="540" aria-label="Sala de estar da casa em Blackmoor. Toque no chão para caminhar e nos objetos para investigar."></canvas>
+      <div class="film-grain" aria-hidden="true"></div>
+      <header class="scene-heading">
+        <span class="chapter-kicker">PRÓLOGO · 1926</span>
+        <span id="location-label">A CASA · SALA DE ESTAR</span>
+      </header>
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      <section id="dialogue" class="dialogue hidden" aria-live="polite">
+        <div class="dialogue-rule"></div>
+        <div class="speaker" id="speaker">DETETIVE</div>
+        <p id="dialogue-text"></p>
+        <button id="dialogue-next" class="text-button">CONTINUAR <span>›</span></button>
+      </section>
+      <nav class="game-controls" aria-label="Menu do jogo">
+        <button class="hud-button" data-panel="journal" aria-label="Caderno" title="Caderno"><span>▤</span><small>CADERNO</small></button>
+        <button class="hud-button" data-panel="inventory" aria-label="Inventário" title="Inventário"><span>◇</span><small>BOLSO</small></button>
+        <button class="hud-button" data-panel="menu" aria-label="Menu" title="Menu"><span>Ⅱ</span><small>MENU</small></button>
+      </nav>
+      <aside id="panel" class="panel hidden" aria-modal="true" role="dialog" aria-labelledby="panel-title">
+        <div class="panel-top"><span class="panel-eyebrow">BLACKMOOR · 1926</span><button id="panel-close" aria-label="Fechar painel">×</button></div>
+        <h2 id="panel-title">Caderno</h2>
+        <div id="panel-content"></div>
+      </aside>
+      <div class="interaction-hint" id="interaction-hint">TOQUE NO CHÃO PARA CAMINHAR</div>
+      <div class="vignette" aria-hidden="true"></div>
+    </section>
+  </main>
+</body>
+</html>
