@@ -72,6 +72,46 @@ footer button{flex:1;background:transparent;border:1px solid #3a4548;padding:10p
 #scene.scene-composed #hotspots{z-index:7}
 @media(max-width:420px){#scene{min-height:280px}}
 
+
+/* Direção de interface: exploração isométrica, leitura limpa e foco no ambiente */
+#app{max-width:1120px;background:#0b1013}
+header{background:rgba(12,18,21,.96);padding:12px 16px}
+main{gap:9px;padding:10px}
+#scene{width:100%;height:56svh;min-height:350px;max-height:650px;border:1px solid #596064;box-shadow:0 8px 28px #0008}
+#scene.scene-composed{background:#101619}
+.room-label{background:rgba(8,13,16,.68);padding:6px 9px;z-index:6}
+#scene-note{left:12px;right:12px;bottom:10px;background:rgba(7,12,14,.68);padding:8px 10px;border:1px solid #ffffff18;font-size:12px}
+.panel{background:linear-gradient(145deg,rgba(25,33,37,.97),rgba(12,18,21,.98));border-color:#465156}
+.panel h2{font-size:18px}
+.panel p{font-size:14px}
+#scene+.panel{padding:12px 15px}
+.status{gap:6px}
+.pill{background:#11191d;border-color:#465156}
+.hotspot{width:38px;height:38px;cursor:pointer}
+.hotspot:before{content:"◆";font-size:11px;color:#e6c98d}
+.hotspot:after{inset:-7px;border-style:dashed}
+.hotspot.selected:before{content:"⌖";font-size:17px}
+#player{transition:left .27s cubic-bezier(.2,.72,.25,1),top .27s cubic-bezier(.2,.72,.25,1)}
+#player.walking{filter:drop-shadow(0 0 7px #d5b77b99)}
+#hotspots{pointer-events:none}
+#hotspots .hotspot{pointer-events:auto}
+.actions .action{min-height:42px}
+footer{position:sticky;bottom:0;z-index:12;background:rgba(10,15,18,.97);padding-bottom:max(12px,env(safe-area-inset-bottom))}
+footer button{min-height:42px;background:#151e22}
+@media(max-width:600px){
+  main{padding:8px}
+  #scene{height:52svh;min-height:320px;max-height:560px}
+  .panel{padding:11px}
+  .panel p{font-size:13px;line-height:1.48}
+  .hotspot{width:40px;height:40px}
+  footer{gap:5px;padding-left:8px;padding-right:8px}
+  footer button{font-size:11px;padding:9px 3px}
+}
+@media(min-width:800px){
+  #scene{height:min(62svh,650px)}
+  main{padding:16px}
+}
+
 </style>
 </head>
 <body>
@@ -150,16 +190,47 @@ function closeModal(){$('overlay').classList.remove('show')}
 $('modal-close').onclick=closeModal;
 $('journal-btn').onclick=()=>modal('Caderno de investigação',state.journal.length?state.journal.map((x,i)=>{const item=typeof x==='string'?{category:'Registro',text:x}:x;return '<p><small style="color:#c9a66b">'+(item.category||'Registro')+'</small><br><b>Registro '+(i+1)+'</b><br>'+item.text+'</p>'}).join(''):'<p>As páginas ainda estão vazias. Observe a casa e registre o que encontrar.</p>');
 $('inventory-btn').onclick=()=>modal('Seus pertences','<p>'+state.inventory.join('<br>')+'</p><p>Você não é um homem de armas. Carrega apenas o que pode ser útil numa investigação.</p>');
-$('help-btn').onclick=()=>modal('Como jogar','<p>Toque em áreas livres do cenário para orientar o deslocamento do protagonista. Ao tocar em um objeto ou pessoa interativa, ele se aproxima e você realiza a ação disponível.</p><p>Os pontos interativos não ficam marcados o tempo todo: um pequeno sinal aparece quando você toca ou seleciona um deles.</p><p>As lembranças pessoais são opcionais e podem aprofundar a história, mas não bloqueiam a progressão. Não há joystick; tudo funciona por toques.</p>');
+$('help-btn').onclick=()=>modal('Como jogar','<p><b>Exploração:</b> toque no chão para caminhar. O protagonista permanece nas áreas acessíveis do cenário; paredes, móveis e zonas fora do piso não devem funcionar como caminhos.</p><p><b>Interação:</b> toque nos marcadores para se aproximar e examinar pessoas, objetos e passagens. Cada ambiente deve comunicar visualmente o que pode ser investigado.</p><p><b>Investigação:</b> documentos, lembranças e vestígios são registrados no caderno. As pistas pessoais são opcionais; a história principal não deve exigir que o jogador encontre todas elas.</p><p><b>Tom do jogo:</b> observação, dedução e atmosfera vêm antes de combate. No prólogo, não há combate nem ameaças explícitas.</p>');
+function pointInPolygon(point,polygon){
+  let inside=false;
+  for(let i=0,j=polygon.length-1;i<polygon.length;j=i++){
+    const xi=polygon[i][0],yi=polygon[i][1],xj=polygon[j][0],yj=polygon[j][1];
+    const crosses=((yi>point[1])!==(yj>point[1]))&&(point[0]<(xj-xi)*(point[1]-yi)/(yj-yi||.00001)+xi);
+    if(crosses)inside=!inside;
+  }
+  return inside;
+}
+function nearestOnSegment(p,a,b){
+  const dx=b[0]-a[0],dy=b[1]-a[1],len=dx*dx+dy*dy;
+  const t=len?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/len)):0;
+  return [a[0]+t*dx,a[1]+t*dy];
+}
+function clampToWalkable(x,y){
+  const roomPolygons={
+    living:[[13,69],[21,61],[34,58],[45,61],[54,59],[68,61],[82,66],[89,77],[87,89],[13,89]],
+    kitchen:[[12,63],[25,59],[43,60],[57,57],[77,61],[89,72],[87,89],[13,89]],
+    bedroom:[[12,62],[28,59],[47,60],[64,58],[83,64],[89,76],[87,89],[13,89]]
+  };
+  const polygon=roomPolygons[state.room]||roomPolygons.living;
+  const point=[x,y];
+  if(pointInPolygon(point,polygon))return point;
+  let best=polygon[0],bestDistance=Infinity;
+  for(let i=0;i<polygon.length;i++){
+    const candidate=nearestOnSegment(point,polygon[i],polygon[(i+1)%polygon.length]);
+    const distance=(candidate[0]-x)**2+(candidate[1]-y)**2;
+    if(distance<bestDistance){bestDistance=distance;best=candidate}
+  }
+  return best;
+}
 function movePlayer(x,y){
   const player=$('player');
-  /* Limites provisórios da área caminhável */
-  const px=Math.max(13,Math.min(87,x));
-  const py=Math.max(59,Math.min(87,y));
+  const [px,py]=clampToWalkable(x,y);
   player.style.left=px+'%';player.style.top=py+'%';
+  /* A profundidade acompanha a posição no piso: mais perto da câmera = primeiro plano. */
+  player.style.zIndex=String(3+Math.round(py/10));
   player.classList.add('walking');
   clearTimeout(player._walkTimer);
-  player._walkTimer=setTimeout(()=>player.classList.remove('walking'),460);
+  player._walkTimer=setTimeout(()=>player.classList.remove('walking'),320);
 }
 $('scene').addEventListener('click',e=>{
   if(e.target.closest('.hotspot')||e.target.closest('button')||e.target.closest('.panel'))return;
