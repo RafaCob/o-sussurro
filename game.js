@@ -23,14 +23,14 @@ const rooms={
  living:{
   name:"A CASA · SALA DE ESTAR",
   walk:{x:105,y:245,w:760,h:280},
-  obstacles:[{x:350,y:330,w:245,h:82},{x:145,y:260,w:140,h:75},{x:790,y:260,w:75,h:85}],
+  obstacles:[{x:350,y:330,w:245,h:82},{x:145,y:285,w:140,h:50},{x:790,y:260,w:75,h:85}],
   objects:[
    {id:"wife",x:650,y:365,r:48,label:"Sua esposa"},
    {id:"fire",x:190,y:205,r:42,label:"Lareira"},
    {id:"photoSummer",x:475,y:145,r:25,label:"Fotografia · verão"},
    {id:"photoWedding",x:370,y:145,r:25,label:"Fotografia · casamento"},
    {id:"photoSchool",x:575,y:145,r:25,label:"Fotografia · escola"},
-   {id:"clock",x:800,y:185,r:30,label:"Relógio"},
+   {id:"clock",x:300,y:188,r:34,label:"Relógio"},
    {id:"letter",x:760,y:360,r:30,label:"Bilhete"},
    {id:"dinner",x:690,y:455,r:55,label:"Mesa de jantar"},
    {id:"hallDoor",x:870,y:275,r:48,label:"Porta do corredor"}
@@ -150,17 +150,33 @@ function findPath(sx,sy,ex,ey){
  return [];
 }
 function approachPoint(o){
+ // Objetos de parede usam um ponto de aproximação no piso, nunca a coordenada visual do objeto.
  const floor=rooms[state.room].walk;
- const radius=Math.max(58,o.r+24);
+ const radius=Math.max(64,o.r+30);
  const candidates=[];
- for(let i=0;i<16;i++){
-  const a=i*Math.PI/8;
-  const x=o.x+Math.cos(a)*radius;
-  const y=Math.max(floor.y+12,o.y+Math.sin(a)*radius);
-  if(walkable(x,y))candidates.push({x,y});
+ for(let i=0;i<32;i++){
+  const a=i*Math.PI/16;
+  const x=Math.max(floor.x+18,Math.min(floor.x+floor.w-18,o.x+Math.cos(a)*radius));
+  const y=Math.max(floor.y+18,Math.min(floor.y+floor.h-18,o.y+Math.sin(a)*radius));
+  if(!walkable(x,y))continue;
+  const route=findPath(state.player.x,state.player.y,x,y);
+  const distance=Math.hypot(x-state.player.x,y-state.player.y);
+  if(!route.length&&distance>34)continue;
+  candidates.push({x,y,route,cost:route.length+distance/100});
  }
- candidates.sort((a,b)=>Math.hypot(a.x-state.player.x,a.y-state.player.y)-Math.hypot(b.x-state.player.x,b.y-state.player.y));
- return candidates[0]||{x:Math.max(floor.x+15,Math.min(floor.x+floor.w-15,o.x)),y:floor.y+20};
+ candidates.sort((a,b)=>a.cost-b.cost);
+ if(candidates.length)return candidates[0];
+ // Último recurso: procurar uma célula caminhável próxima, em vez de enviar o personagem contra a parede.
+ for(let r=1;r<12;r++){
+  for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){
+   const px=o.x+x*CELL,py=Math.max(floor.y+18,Math.min(floor.y+floor.h-18,o.y+y*CELL));
+   if(walkable(px,py)){
+    const route=findPath(state.player.x,state.player.y,px,py);
+    if(route.length||Math.hypot(px-state.player.x,py-state.player.y)<=34)return{x:px,y:py,route};
+   }
+  }
+ }
+ return null;
 }
 function moveTo(x,y,pending=null){
  if(!walkable(x,y)){showToast("NÃO HÁ ESPAÇO PARA PASSAR");return}
@@ -592,9 +608,10 @@ canvas.addEventListener("pointerdown",e=>{
  const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
  const o=nearestObject(x,y);
  if(o){
-  const p=state.player;
-  if(Math.hypot(p.x-o.x,p.y-o.y)<100)interact(o);
-  else moveTo(o.x+(p.x<o.x?-42:42),o.y+24,o);
+  const target=approachPoint(o);
+  if(!target){showToast("NÃO HÁ UM CAMINHO LIVRE ATÉ ESTE OBJETO");return}
+  if(Math.hypot(state.player.x-target.x,state.player.y-target.y)<34)interact(o);
+  else moveTo(target.x,target.y,o);
   return;
  }
  moveTo(x,y);
