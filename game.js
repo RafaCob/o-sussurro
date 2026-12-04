@@ -536,14 +536,39 @@ const spriteFiles={
 };
 const sprites={};
 const detectiveAtlas=new Image(),wifeAtlas=new Image();
-detectiveAtlas.src="assets/characters/detective_atlas.png";
-wifeAtlas.src="assets/characters/wife_atlas.png";
+let detectiveAtlasReady=null,wifeAtlasReady=null;
 const CHARACTER_FRAME_W=48,CHARACTER_FRAME_H=90;
+function prepareCharacterAtlas(image,removeBlack=false){
+ const canvas=document.createElement("canvas");
+ canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
+ const c=canvas.getContext("2d",{willReadFrequently:true});
+ c.imageSmoothingEnabled=false;c.drawImage(image,0,0);
+ if(removeBlack){
+  const frameCount=Math.floor(canvas.width/CHARACTER_FRAME_W);
+  for(let frame=0;frame<frameCount;frame++){
+   const x0=frame*CHARACTER_FRAME_W;
+   const pixels=c.getImageData(x0,0,CHARACTER_FRAME_W,CHARACTER_FRAME_H);
+   const d=pixels.data;
+   // Remove only the near-black matte. The dark outlines and clothing remain intact.
+   for(let i=0;i<d.length;i+=4){
+    if(d[i]<9&&d[i+1]<9&&d[i+2]<9)d[i+3]=0;
+   }
+   c.putImageData(pixels,x0,0);
+  }
+ }
+ return canvas;
+}
+detectiveAtlas.onload=()=>{detectiveAtlasReady=prepareCharacterAtlas(detectiveAtlas);};
+wifeAtlas.onload=()=>{wifeAtlasReady=prepareCharacterAtlas(wifeAtlas,true);};
+detectiveAtlas.onerror=()=>console.warn("Não foi possível carregar assets/characters/detective_atlas.png");
+wifeAtlas.onerror=()=>console.warn("Não foi possível carregar assets/characters/wife_atlas.png");
+detectiveAtlas.src="assets/characters/detective_atlas.png?v=20261204";
+wifeAtlas.src="assets/characters/wife_atlas.png?v=20261204";
 function drawCharacter(imageRow,frame,x,y,width,height,flip=false){
- const atlas=imageRow===1?wifeAtlas:detectiveAtlas;
- if(!atlas.complete||!atlas.naturalWidth)return false;
+ const atlas=imageRow===1?wifeAtlasReady:detectiveAtlasReady;
+ if(!atlas)return false;
  const sx=frame*CHARACTER_FRAME_W;
- ctx.save();
+ ctx.save();ctx.imageSmoothingEnabled=false;
  if(flip){ctx.translate(x,y);ctx.scale(-1,1);ctx.drawImage(atlas,sx,0,CHARACTER_FRAME_W,CHARACTER_FRAME_H,-width/2,-height,width,height)}
  else ctx.drawImage(atlas,sx,0,CHARACTER_FRAME_W,CHARACTER_FRAME_H,x-width/2,y-height,width,height);
  ctx.restore();return true;
