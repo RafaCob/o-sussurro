@@ -535,6 +535,17 @@ const spriteFiles={
  rug:"22_tattered_rug.png",candelabrum:"03_brass_candelabrum.png",fireplaceScreen:"24_fireplace_screen.png"
 };
 const sprites={};
+const characterAtlas=new Image();
+characterAtlas.src="assets/characters/characters.png";
+const CHARACTER_FRAME_W=48,CHARACTER_FRAME_H=90;
+function drawCharacter(imageRow,frame,x,y,width,height,flip=false){
+ if(!characterAtlas.complete||!characterAtlas.naturalWidth)return false;
+ const sx=frame*CHARACTER_FRAME_W,sy=imageRow*CHARACTER_FRAME_H;
+ ctx.save();
+ if(flip){ctx.translate(x,y);ctx.scale(-1,1);ctx.drawImage(characterAtlas,sx,sy,CHARACTER_FRAME_W,CHARACTER_FRAME_H,-width/2,-height,width,height)}
+ else ctx.drawImage(characterAtlas,sx,sy,CHARACTER_FRAME_W,CHARACTER_FRAME_H,x-width/2,y-height,width,height);
+ ctx.restore();return true;
+}
 for(const [key,file] of Object.entries(spriteFiles)){const img=new Image();img.src="assets/interiors/haunted-parlor/sprites/"+file;sprites[key]=img}
 // Entidades visuais da sala. A colisão é declarada separadamente em rooms.living.colliders.
 const furniture=[
@@ -565,13 +576,13 @@ function drawFrame(x,y,w,h,kind){
 function drawWife(){
  if(state.story.disappearanceSeen||state.room!=="living")return;
  const x=650,y=365;
- ctx.save();ctx.translate(x,y);
- ctx.fillStyle="#080d0dcc";ctx.beginPath();ctx.ellipse(0,0,17,6,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="#59413a";ctx.beginPath();ctx.ellipse(0,-18,13,19,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="#bda17e";ctx.beginPath();ctx.arc(0,-40,9,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="#49362f";ctx.beginPath();ctx.arc(0,-44,10,Math.PI,Math.PI*2);ctx.fill();
- ctx.restore();
- ctx.fillStyle="#e0c99e";ctx.font="12px Georgia";ctx.textAlign="center";ctx.fillText("Ela",x,y-58);
+ ctx.fillStyle="#080d0dcc";ctx.beginPath();ctx.ellipse(x,y,17,6,0,0,Math.PI*2);ctx.fill();
+ if(!drawCharacter(1,0,x,y,48,90)){
+  ctx.save();ctx.translate(x,y);
+  ctx.fillStyle="#59413a";ctx.beginPath();ctx.ellipse(0,-18,13,19,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#bda17e";ctx.beginPath();ctx.arc(0,-40,9,0,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+ }
 }
 function drawBedroom(){
  if(state.room!=="bedroom")return;
@@ -658,12 +669,16 @@ function drawPlayer(dt){
  }
  if(!walkable(p.x,p.y)){const safe=clampToWalkable(p.x,p.y);p.x=safe.x;p.y=safe.y;p.path=[];p.moving=false;state.pendingObject=null}
  const depth=Math.max(.78,Math.min(1.08,.78+(p.y-330)/900));
- ctx.save();ctx.translate(p.x,p.y);ctx.scale(depth,depth);
- ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(0,0,14,5,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="#252d2c";ctx.fillRect(-8,-31,16,22);ctx.fillStyle="#4d5149";ctx.fillRect(-7,-37,14,10);
- ctx.fillStyle="#171b1a";ctx.fillRect(-8,-9,6,10);ctx.fillRect(2,-9,6,10);
- ctx.fillStyle="#b49a73";ctx.fillRect(-5,-34,10,5);ctx.fillStyle="#31261f";ctx.fillRect(-8,-39,16,4);
- ctx.restore();
+ const width=46*depth,height=88*depth;
+ ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(p.x,p.y,14*depth,5*depth,0,0,Math.PI*2);ctx.fill();ctx.restore();
+ const frame=p.moving?2+(Math.floor(performance.now()/145)%4):(p.dir==="east"||p.dir==="west"?1:0);
+ if(!drawCharacter(0,frame,p.x,p.y,width,height,p.dir==="west")){
+  ctx.save();ctx.translate(p.x,p.y);ctx.scale(depth,depth);
+  ctx.fillStyle="#252d2c";ctx.fillRect(-8,-31,16,22);ctx.fillStyle="#4d5149";ctx.fillRect(-7,-37,14,10);
+  ctx.fillStyle="#171b1a";ctx.fillRect(-8,-9,6,10);ctx.fillRect(2,-9,6,10);
+  ctx.fillStyle="#b49a73";ctx.fillRect(-5,-34,10,5);ctx.fillStyle="#31261f";ctx.fillRect(-8,-39,16,4);
+  ctx.restore();
+ }
 }
 function drawRoom(){
  ctx.clearRect(0,0,W,H);drawBaseRoom();
