@@ -538,32 +538,44 @@ const sprites={};
 const detectiveAtlas=new Image(),wifeAtlas=new Image();
 let detectiveAtlasReady=null,wifeAtlasReady=null;
 const CHARACTER_FRAME_W=48,CHARACTER_FRAME_H=90;
-function prepareCharacterAtlas(image,removeBlack=false){
+function prepareCharacterAtlas(image){
  const canvas=document.createElement("canvas");
  canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
  const c=canvas.getContext("2d",{willReadFrequently:true});
  c.imageSmoothingEnabled=false;c.drawImage(image,0,0);
- if(removeBlack){
-  const frameCount=Math.floor(canvas.width/CHARACTER_FRAME_W);
-  for(let frame=0;frame<frameCount;frame++){
-   const x0=frame*CHARACTER_FRAME_W;
-   const pixels=c.getImageData(x0,0,CHARACTER_FRAME_W,CHARACTER_FRAME_H);
-   const d=pixels.data;
-   // Remove only the near-black matte. The dark outlines and clothing remain intact.
-   for(let i=0;i<d.length;i+=4){
-    if(d[i]<9&&d[i+1]<9&&d[i+2]<9)d[i+3]=0;
-   }
-   c.putImageData(pixels,x0,0);
+ // Remove matte escuro por conectividade, não por cor global: contornos e roupas
+ // pretas permanecem porque só pixels escuros ligados às bordas de cada quadro saem.
+ const frameCount=Math.floor(canvas.width/CHARACTER_FRAME_W);
+ for(let frame=0;frame<frameCount;frame++){
+  const x0=frame*CHARACTER_FRAME_W;
+  const pixels=c.getImageData(x0,0,CHARACTER_FRAME_W,CHARACTER_FRAME_H);
+  const d=pixels.data,seen=new Uint8Array(CHARACTER_FRAME_W*CHARACTER_FRAME_H);
+  const queue=[];
+  const isMatte=(idx)=>{
+   const k=idx*4,r=d[k],g=d[k+1],b=d[k+2];
+   return d[k+3]>0 && Math.max(r,g,b)<42 && Math.max(r,g,b)-Math.min(r,g,b)<18;
+  };
+  const add=(x,y)=>{
+   if(x<0||y<0||x>=CHARACTER_FRAME_W||y>=CHARACTER_FRAME_H)return;
+   const idx=y*CHARACTER_FRAME_W+x;
+   if(!seen[idx]&&isMatte(idx)){seen[idx]=1;queue.push(idx)}
+  };
+  for(let x=0;x<CHARACTER_FRAME_W;x++){add(x,0);add(x,CHARACTER_FRAME_H-1)}
+  for(let y=0;y<CHARACTER_FRAME_H;y++){add(0,y);add(CHARACTER_FRAME_W-1,y)}
+  for(let q=0;q<queue.length;q++){
+   const idx=queue[q],x=idx%CHARACTER_FRAME_W,y=(idx/CHARACTER_FRAME_W)|0;
+   d[idx*4+3]=0;add(x-1,y);add(x+1,y);add(x,y-1);add(x,y+1);
   }
+  c.putImageData(pixels,x0,0);
  }
  return canvas;
 }
-detectiveAtlas.onload=()=>{detectiveAtlasReady=prepareCharacterAtlas(detectiveAtlas);};
-wifeAtlas.onload=()=>{wifeAtlasReady=prepareCharacterAtlas(wifeAtlas,true);};
+detectiveAtlas.onload=()=>{detectiveAtlasReady=prepareCharacterAtlas(detectiveAtlas);console.info("Sprites do protagonista carregados",detectiveAtlas.naturalWidth,detectiveAtlas.naturalHeight);};
+wifeAtlas.onload=()=>{wifeAtlasReady=prepareCharacterAtlas(wifeAtlas);console.info("Sprites da esposa carregados",wifeAtlas.naturalWidth,wifeAtlas.naturalHeight);};
 detectiveAtlas.onerror=()=>console.warn("Não foi possível carregar assets/characters/detective_atlas.png");
 wifeAtlas.onerror=()=>console.warn("Não foi possível carregar assets/characters/wife_atlas.png");
-detectiveAtlas.src="assets/characters/detective_atlas.png?v=20261204";
-wifeAtlas.src="assets/characters/wife_atlas.png?v=20261204";
+detectiveAtlas.src="assets/characters/detective_atlas.png?v=20261205";
+wifeAtlas.src="assets/characters/wife_atlas.png?v=20261205";
 function drawCharacter(imageRow,frame,x,y,width,height,flip=false){
  const atlas=imageRow===1?wifeAtlasReady:detectiveAtlasReady;
  if(!atlas)return false;
