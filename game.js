@@ -535,15 +535,17 @@ const spriteFiles={
  rug:"22_tattered_rug.png",candelabrum:"03_brass_candelabrum.png",fireplaceScreen:"24_fireplace_screen.png"
 };
 const sprites={};
-const characterAtlas=new Image();
-characterAtlas.src="assets/characters/characters.png";
+const detectiveAtlas=new Image(),wifeAtlas=new Image();
+detectiveAtlas.src="assets/characters/detective_atlas.png";
+wifeAtlas.src="assets/characters/wife_atlas.png";
 const CHARACTER_FRAME_W=48,CHARACTER_FRAME_H=90;
 function drawCharacter(imageRow,frame,x,y,width,height,flip=false){
- if(!characterAtlas.complete||!characterAtlas.naturalWidth)return false;
- const sx=frame*CHARACTER_FRAME_W,sy=imageRow*CHARACTER_FRAME_H;
+ const atlas=imageRow===1?wifeAtlas:detectiveAtlas;
+ if(!atlas.complete||!atlas.naturalWidth)return false;
+ const sx=frame*CHARACTER_FRAME_W;
  ctx.save();
- if(flip){ctx.translate(x,y);ctx.scale(-1,1);ctx.drawImage(characterAtlas,sx,sy,CHARACTER_FRAME_W,CHARACTER_FRAME_H,-width/2,-height,width,height)}
- else ctx.drawImage(characterAtlas,sx,sy,CHARACTER_FRAME_W,CHARACTER_FRAME_H,x-width/2,y-height,width,height);
+ if(flip){ctx.translate(x,y);ctx.scale(-1,1);ctx.drawImage(atlas,sx,0,CHARACTER_FRAME_W,CHARACTER_FRAME_H,-width/2,-height,width,height)}
+ else ctx.drawImage(atlas,sx,0,CHARACTER_FRAME_W,CHARACTER_FRAME_H,x-width/2,y-height,width,height);
  ctx.restore();return true;
 }
 for(const [key,file] of Object.entries(spriteFiles)){const img=new Image();img.src="assets/interiors/haunted-parlor/sprites/"+file;sprites[key]=img}
@@ -580,7 +582,7 @@ function drawWife(){
  if(!drawCharacter(1,0,x,y,48,90)){
   ctx.save();ctx.translate(x,y);
   ctx.fillStyle="#59413a";ctx.beginPath();ctx.ellipse(0,-18,13,19,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#bda17e";ctx.beginPath();ctx.arc(0,-40,9,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#bda17e";ctx.beginPath();ctx.arc(0,-40,9,0,Math.PI*2);ctx.fill();
   ctx.restore();
  }
 }
