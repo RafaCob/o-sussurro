@@ -149,6 +149,19 @@ function findPath(sx,sy,ex,ey){
  }
  return [];
 }
+function approachPoint(o){
+ const floor=rooms[state.room].walk;
+ const radius=Math.max(58,o.r+24);
+ const candidates=[];
+ for(let i=0;i<16;i++){
+  const a=i*Math.PI/8;
+  const x=o.x+Math.cos(a)*radius;
+  const y=Math.max(floor.y+12,o.y+Math.sin(a)*radius);
+  if(walkable(x,y))candidates.push({x,y});
+ }
+ candidates.sort((a,b)=>Math.hypot(a.x-state.player.x,a.y-state.player.y)-Math.hypot(b.x-state.player.x,b.y-state.player.y));
+ return candidates[0]||{x:Math.max(floor.x+15,Math.min(floor.x+floor.w-15,o.x)),y:floor.y+20};
+}
 function moveTo(x,y,pending=null){
  if(!walkable(x,y)){showToast("NÃO HÁ ESPAÇO PARA PASSAR");return}
  const p=state.player;p.path=findPath(p.x,p.y,x,y);p.moving=p.path.length>0;state.pendingObject=pending;
@@ -524,7 +537,6 @@ function drawPlayer(dt){
 function drawRoom(){
  ctx.clearRect(0,0,W,H);drawBaseRoom();
  if(state.room==="living"){
-  furniture.filter(item=>item.y<state.player.y).forEach(drawSprite);
   drawFrame(475,190,54,68,"summer");drawFrame(370,190,54,68,"wedding");drawFrame(575,190,54,68,"school");
   drawWife();
  }else if(state.room==="hall")drawHall();
@@ -550,6 +562,13 @@ function load(){
  try{
   const d=JSON.parse(localStorage.getItem("osussurro-save"));if(!d)return false;
   if(rooms[d.room])state.room=d.room;
+  if(!d.story){
+   state.room="living";state.player.x=480;state.player.y=430;
+   state.journal=[];state.inventory=[];state.story=freshStory();
+   $("location-label").textContent=rooms.living.name;
+   localStorage.removeItem("osussurro-save");
+   return false;
+  }
   state.player.x=d.player?.x??480;state.player.y=d.player?.y??430;
   state.journal=d.journal??[];state.inventory=d.inventory??[];
   state.story={...freshStory(),...(d.story??{}),photos:{...freshStory().photos,...(d.story?.photos??{})}};
