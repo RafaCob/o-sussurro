@@ -30,15 +30,15 @@ const rooms={
    {id:"bookcase_collision",type:"furniture",x:790,y:260,w:75,h:85,blocksMovement:true}
   ],
   objects:[
-   {id:"wife",x:650,y:365,r:48,label:"Sua esposa"},
-   {id:"fire",x:190,y:205,r:42,label:"Lareira"},
-   {id:"photoSummer",x:475,y:145,r:25,label:"Fotografia · verão"},
-   {id:"photoWedding",x:370,y:145,r:25,label:"Fotografia · casamento"},
-   {id:"photoSchool",x:575,y:145,r:25,label:"Fotografia · escola"},
-   {id:"clock",x:300,y:188,r:34,label:"Relógio"},
-   {id:"letter",x:760,y:360,r:30,label:"Bilhete"},
-   {id:"dinner",x:690,y:455,r:55,label:"Mesa de jantar"},
-   {id:"hallDoor",x:870,y:275,r:48,label:"Porta do corredor"}
+   {id:"wife",type:"character",x:650,y:365,r:48,label:"Sua esposa"},
+   {id:"fire",type:"environment",x:190,y:205,r:42,label:"Lareira"},
+   {id:"photoSummer",type:"wall_object",x:475,y:145,r:25,label:"Fotografia · verão"},
+   {id:"photoWedding",type:"wall_object",x:370,y:145,r:25,label:"Fotografia · casamento"},
+   {id:"photoSchool",type:"wall_object",x:575,y:145,r:25,label:"Fotografia · escola"},
+   {id:"clock",type:"wall_object",x:300,y:188,r:34,label:"Relógio"},
+   {id:"letter",type:"surface_object",x:760,y:360,r:30,label:"Bilhete"},
+   {id:"dinner",type:"furniture",x:690,y:455,r:55,label:"Mesa de jantar"},
+   {id:"hallDoor",type:"door",x:870,y:275,r:48,label:"Porta do corredor"}
   ]
  },
  hall:{
@@ -50,9 +50,9 @@ const rooms={
    {id:"hall_right_furniture",type:"furniture",x:555,y:220,w:110,h:65,blocksMovement:true}
   ],
   objects:[
-   {id:"bedroomDoor",x:700,y:300,r:52,label:"Quarto"},
-   {id:"livingDoor",x:260,y:300,r:48,label:"Sala de estar"},
-   {id:"noise",x:480,y:420,r:62,label:"Um ruído junto à porta"}
+   {id:"bedroomDoor",type:"door",x:700,y:300,r:52,label:"Quarto"},
+   {id:"livingDoor",type:"door",x:260,y:300,r:48,label:"Sala de estar"},
+   {id:"noise",type:"clue",x:480,y:420,r:62,label:"Um ruído junto à porta"}
   ]
  },
  bedroom:{
@@ -64,23 +64,16 @@ const rooms={
    {id:"bedside_collision",type:"furniture",x:145,y:275,w:115,h:85,blocksMovement:true}
   ],
   objects:[
-   {id:"bed",x:485,y:390,r:58,label:"Cama"},
-   {id:"window",x:760,y:180,r:42,label:"Janela"},
-   {id:"trace",x:675,y:455,r:35,label:"Rastro no chão"},
-   {id:"symbol",x:590,y:250,r:32,label:"Símbolo na parede"},
-   {id:"bedroomHall",x:130,y:300,r:48,label:"Corredor"}
+   {id:"bed",type:"furniture",x:485,y:390,r:58,label:"Cama"},
+   {id:"window",type:"wall_object",x:760,y:180,r:42,label:"Janela"},
+   {id:"trace",type:"floor_clue",x:675,y:455,r:35,label:"Rastro no chão"},
+   {id:"symbol",type:"wall_object",x:590,y:250,r:32,label:"Símbolo na parede"},
+   {id:"bedroomHall",type:"door",x:130,y:300,r:48,label:"Corredor"}
   ]
  }
 };
-// Metadados funcionais dos hotspots: arte, colisão e interação são sistemas independentes.
-const hotspotTypes={
- wife:"character",fire:"environment",photoSummer:"wall_object",photoWedding:"wall_object",
- photoSchool:"wall_object",clock:"wall_object",letter:"surface_object",dinner:"furniture",
- hallDoor:"door",bedroomDoor:"door",livingDoor:"door",bedroomHall:"door",bed:"furniture",
- noise:"clue",window:"wall_object",trace:"floor_clue",symbol:"wall_object"
-};
+// Cada hotspot conserva seus metadados no próprio registro; o padrão de aproximação é calculado por categoria.
 Object.values(rooms).forEach(room=>room.objects.forEach(o=>{
- o.type=hotspotTypes[o.id]||"interactive_object";
  o.interactive=true;
  o.blocksMovement=false;
  o.approach=o.approach||{mode:o.type==="wall_object"?"floor_front":"nearest_walkable",radius:Math.max(64,o.r+30)};
