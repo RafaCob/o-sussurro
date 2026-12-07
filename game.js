@@ -574,8 +574,8 @@ detectiveAtlas.onload=()=>{detectiveAtlasReady=prepareCharacterAtlas(detectiveAt
 wifeAtlas.onload=()=>{wifeAtlasReady=prepareCharacterAtlas(wifeAtlas);console.info("Sprites da esposa carregados",wifeAtlas.naturalWidth,wifeAtlas.naturalHeight);};
 detectiveAtlas.onerror=()=>console.warn("Não foi possível carregar assets/characters/detective_atlas.png");
 wifeAtlas.onerror=()=>console.warn("Não foi possível carregar assets/characters/wife_atlas.png");
-detectiveAtlas.src="assets/characters/detective_atlas.png?v=20261205";
-wifeAtlas.src="assets/characters/wife_atlas.png?v=20261205";
+detectiveAtlas.src="assets/characters/detective_atlas.png?v=20261207";
+wifeAtlas.src="assets/characters/wife_atlas.png?v=20261207";
 function drawCharacter(imageRow,frame,x,y,width,height,flip=false){
  const atlas=imageRow===1?wifeAtlasReady:detectiveAtlasReady;
  if(!atlas)return false;
