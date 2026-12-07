@@ -20,27 +20,37 @@ const state={
 };
 
 const rooms={
-living:{name:"A CASA · SALA DE ESTAR",walk:{x:0,y:400,w:960,h:140},walkablePolygon:[{x:18,y:405},{x:942,y:405},{x:960,y:540},{x:0,y:540}],colliders:[],objects:[
-{id:"wife",type:"character",x:500,y:465,r:38,label:"Sua esposa",hitRadius:58,hintX:500,hintY:455},
-{id:"fire",type:"environment",x:330,y:370,r:42,label:"Lareira",hitRadius:60,hintX:330,hintY:430},
-{id:"photoWedding",type:"wall_object",x:335,y:175,r:42,label:"Retrato na parede",hitRadius:62,hintX:335,hintY:410,approach:{mode:"floor_front",radius:220}},
-{id:"photoSummer",type:"wall_object",x:620,y:175,r:42,label:"Quadro da costa",hitRadius:62,hintX:620,hintY:410,approach:{mode:"floor_front",radius:220}},
-{id:"clock",type:"wall_object",x:330,y:280,r:35,label:"Relógio sobre a lareira",hitRadius:58,hintX:330,hintY:410},
-{id:"schoolwork",type:"surface_object",x:650,y:285,r:38,label:"Livros e papéis",hitRadius:62,hintX:650,hintY:410},
-{id:"letter",type:"surface_object",x:590,y:300,r:32,label:"Bilhete sobre o aparador",hitRadius:58,hintX:590,hintY:410},
-{id:"dinner",type:"furniture",x:720,y:420,r:58,label:"Mesa de jantar",hitRadius:72,hintX:720,hintY:485},
-{id:"bookcase",type:"furniture",x:85,y:365,r:45,label:"Estante de livros",hitRadius:62,hintX:85,hintY:450},
-{id:"hallDoor",type:"door",x:22,y:455,r:48,label:"Passagem para o corredor",hitRadius:68,hintX:50,hintY:490}]},
-hall:{name:"A CASA · CORREDOR",walk:{x:40,y:395,w:880,h:145},walkablePolygon:[{x:70,y:405},{x:890,y:405},{x:920,y:540},{x:40,y:540}],colliders:[],objects:[
-{id:"livingDoor",type:"door",x:190,y:310,r:55,label:"Sala de estar",hitRadius:70,hintX:190,hintY:440,approach:{mode:"floor_front",radius:145}},
-{id:"noise",type:"clue",x:480,y:310,r:60,label:"Porta da frente · investigar o ruído",hitRadius:78,hintX:480,hintY:440,approach:{mode:"floor_front",radius:145}},
-{id:"bedroomDoor",type:"door",x:775,y:310,r:55,label:"Quarto do casal",hitRadius:70,hintX:775,hintY:440,approach:{mode:"floor_front",radius:145}}]},
-bedroom:{name:"A CASA · QUARTO DO CASAL",walk:{x:0,y:400,w:960,h:140},walkablePolygon:[{x:20,y:405},{x:940,y:405},{x:960,y:540},{x:0,y:540}],colliders:[{id:"bed_collision",type:"furniture",x:245,y:420,w:470,h:68,blocksMovement:true}],objects:[
-{id:"bed",type:"furniture",x:480,y:395,r:75,label:"Cama do casal",hitRadius:90,hintX:480,hintY:515,approach:{mode:"nearest_walkable",radius:245}},
-{id:"window",type:"wall_object",x:780,y:185,r:52,label:"Janela",hitRadius:78,hintX:780,hintY:430,approach:{mode:"floor_front",radius:230}},
-{id:"trace",type:"floor_clue",x:760,y:465,r:42,label:"Água no assoalho",hitRadius:78,hintX:760,hintY:495},
-{id:"symbol",type:"floor_clue",x:710,y:510,r:36,label:"Livro caído",hitRadius:72,hintX:710,hintY:515},
-{id:"bedroomHall",type:"door",x:28,y:455,r:48,label:"Corredor",hitRadius:68,hintX:55,hintY:490}]}
+living:{name:"A CASA · SALA DE ESTAR",walk:{x:0,y:410,w:960,h:130},walkablePolygon:[{x:12,y:412},{x:948,y:412},{x:960,y:540},{x:0,y:540}],colliders:[
+{id:"armchair_collision",type:"furniture",x:48,y:410,w:175,h:95,blocksMovement:true},
+{id:"dining_table_collision",type:"furniture",x:500,y:395,w:390,h:95,blocksMovement:true}
+],objects:[
+{id:"wife",type:"character",x:475,y:485,r:34,label:"Sua esposa",hitRadius:72,hintX:475,hintY:485,approach:{mode:"nearest_walkable",radius:76}},
+{id:"fire",type:"environment",x:342,y:370,r:42,label:"Lareira",hitRadius:66,hintX:342,hintY:425,approach:{mode:"floor_front",radius:80}},
+{id:"photoWedding",type:"wall_object",x:338,y:158,r:38,label:"Retrato na parede",hitRadius:64,hintX:338,hintY:425,approach:{mode:"floor_front",radius:90}},
+{id:"photoSummer",type:"wall_object",x:620,y:170,r:42,label:"Quadro da costa",hitRadius:66,hintX:620,hintY:425,approach:{mode:"floor_front",radius:90}},
+{id:"clock",type:"wall_object",x:330,y:285,r:32,label:"Relógio sobre a lareira",hitRadius:62,hintX:330,hintY:425,approach:{mode:"floor_front",radius:75}},
+{id:"schoolwork",type:"surface_object",x:690,y:282,r:35,label:"Livros e papéis da escola",hitRadius:66,hintX:690,hintY:425,approach:{mode:"floor_front",radius:80}},
+{id:"letter",type:"surface_object",x:735,y:275,r:24,label:"Bilhete sobre o aparador",hitRadius:54,hintX:735,hintY:425,approach:{mode:"floor_front",radius:80}},
+{id:"dinner",type:"furniture",x:700,y:390,r:58,label:"Mesa de jantar",hitRadius:76,hintX:700,hintY:515,approach:{mode:"nearest_walkable",radius:135}},
+{id:"bookcase",type:"furniture",x:92,y:270,r:42,label:"Estante de livros",hitRadius:68,hintX:92,hintY:425,approach:{mode:"floor_front",radius:100}},
+{id:"hallDoor",type:"door",x:945,y:455,r:48,label:"Passagem para o corredor",hitRadius:72,hintX:920,hintY:490,approach:{mode:"nearest_walkable",radius:70}}]},
+hall:{name:"A CASA · CORREDOR",walk:{x:20,y:420,w:920,h:120},walkablePolygon:[{x:22,y:422},{x:938,y:422},{x:958,y:540},{x:2,y:540}],colliders:[],objects:[
+{id:"livingDoor",type:"door",x:185,y:345,r:48,label:"Porta da sala de estar",hitRadius:76,hintX:185,hintY:475,approach:{mode:"floor_front",radius:90}},
+{id:"noise",type:"clue",x:480,y:345,r:48,label:"Porta da frente · investigar o ruído",hitRadius:78,hintX:480,hintY:475,approach:{mode:"floor_front",radius:90}},
+{id:"bedroomDoor",type:"door",x:775,y:345,r:48,label:"Porta do quarto do casal",hitRadius:76,hintX:775,hintY:475,approach:{mode:"floor_front",radius:90}}]},
+bedroom:{name:"A CASA · QUARTO DO CASAL",walk:{x:0,y:420,w:960,h:120},walkablePolygon:[{x:10,y:422},{x:950,y:422},{x:960,y:540},{x:0,y:540}],colliders:[
+{id:"bed_collision",type:"furniture",x:245,y:395,w:470,h:52,blocksMovement:true},
+{id:"dresser_collision",type:"furniture",x:35,y:390,w:230,h:55,blocksMovement:true},
+{id:"bedside_collision",type:"furniture",x:645,y:410,w:115,h:38,blocksMovement:true}
+],objects:[
+{id:"bed",type:"furniture",x:480,y:360,r:78,label:"Cama do casal",hitRadius:96,hintX:480,hintY:500,approach:{mode:"nearest_walkable",radius:110}},
+{id:"window",type:"wall_object",x:790,y:195,r:50,label:"Janela",hitRadius:84,hintX:790,hintY:475,approach:{mode:"floor_front",radius:80}},
+{id:"trace",type:"floor_clue",x:815,y:455,r:38,label:"Água no assoalho",hitRadius:86,hintX:815,hintY:500,approach:{mode:"nearest_walkable",radius:58}},
+{id:"symbol",type:"floor_clue",x:715,y:505,r:34,label:"Livro caído",hitRadius:82,hintX:715,hintY:515,approach:{mode:"nearest_walkable",radius:58}},
+{id:"bedroomPainting",type:"wall_object",x:180,y:220,r:38,label:"Quadro da costa",hitRadius:66,hintX:180,hintY:475,approach:{mode:"floor_front",radius:90}},
+{id:"dresser",type:"furniture",x:165,y:365,r:48,label:"Cômoda",hitRadius:76,hintX:165,hintY:475,approach:{mode:"floor_front",radius:70}},
+{id:"bedsideTable",type:"furniture",x:670,y:385,r:34,label:"Criado-mudo e livros",hitRadius:70,hintX:670,hintY:475,approach:{mode:"floor_front",radius:65}},
+{id:"bedroomHall",type:"door",x:35,y:350,r:42,label:"Porta para o corredor",hitRadius:78,hintX:55,hintY:475,approach:{mode:"floor_front",radius:85}}]}
 };
 // Cada hotspot conserva seus metadados no próprio registro; o padrão de aproximação é calculado por categoria.
 Object.values(rooms).forEach(room=>room.objects.forEach(o=>{
@@ -209,7 +219,7 @@ function nearestObject(x,y){
  return rooms[state.room].objects.map(o=>({...o,d:Math.hypot(x-o.x,y-o.y)}))
   .filter(o=>o.d<Math.max(o.hitRadius??0, o.r+18, 42)).sort((a,b)=>a.d-b.d)[0];
 }
-function changeRoom(to){const from=state.room;state.room=to;const p=state.player;p.path=[];p.moving=false;state.pendingObject=null;if(to==="living"){p.x=from==="hall"?900:420;p.y=500}if(to==="hall"){p.x=from==="living"?190:from==="bedroom"?775:480;p.y=500}if(to==="bedroom"){p.x=850;p.y=500}const safe=clampToWalkable(p.x,p.y);p.x=safe.x;p.y=safe.y;$("location-label").textContent=rooms[to].name;save();if(to==="bedroom"&&state.story.soundChecked&&!state.story.disappearanceSeen)revealDisappearance();}
+function changeRoom(to){const from=state.room;state.room=to;const p=state.player;p.path=[];p.moving=false;state.pendingObject=null;if(to==="living"){p.x=from==="hall"?900:420;p.y=515}if(to==="hall"){p.x=from==="living"?900:from==="bedroom"?775:480;p.y=515}if(to==="bedroom"){p.x=850;p.y=515}const safe=clampToWalkable(p.x,p.y);p.x=safe.x;p.y=safe.y;$("location-label").textContent=rooms[to].name;save();if(to==="bedroom"&&state.story.soundChecked&&!state.story.disappearanceSeen)revealDisappearance();}
 function interact(o){
  switch(o.id){
   case "wife":talkToWife();break;
@@ -230,6 +240,9 @@ function interact(o){
   case "window":inspectWindow();break;
   case "trace":inspectTrace();break;
   case "symbol":inspectSymbol();break;
+  case "bedroomPainting":inspectBedroomPainting();break;
+  case "dresser":inspectDresser();break;
+  case "bedsideTable":inspectBedsideTable();break;
  }
 }
 
@@ -443,6 +456,9 @@ function inspectTrace(){
  }else say("DETETIVE","A água salgada ainda está no assoalho. Não consigo entender como chegou aqui.");
 }
 function inspectSymbol(){if(!state.story.disappearanceSeen){say("DETETIVE","O quarto está como deixamos antes de dormir.");return}if(!state.story.symbolChecked){state.story.symbolChecked=true;sequence([["DETETIVE","Este livro estava na cômoda. Como foi parar no chão, tão longe?"],["DETETIVE","As páginas estão abertas, mas não há nada marcado. Parece ter caído durante alguma coisa... ou alguém o derrubou."],["DETETIVE","Vou registrar isso. Talvez tenha alguma relação com o que aconteceu aqui."]],()=>{addJournal("O livro caído","Um dos livros que ficavam sobre a cômoda foi encontrado no chão, afastado do móvel. As páginas estão abertas. O objeto parece ter sido derrubado durante o desaparecimento.");addItem("Livro encontrado no chão","Um livro retirado do quarto, encontrado caído perto da cama.");checkPrologueEnd()});}else say("DETETIVE","O livro continua no chão. Não parece ter caído sozinho.");}
+function inspectBedroomPainting(){sequence([["DETETIVE","Um quadro da costa. O mar parece tranquilo nesta pintura, quase diferente do que ouvimos lá fora."],["DETETIVE","Ela gosta de deixar alguma lembrança de Blackmoor por perto."]],()=>addJournal("O quadro do quarto","Uma pequena paisagem costeira pendurada acima da cômoda. A imagem lembra a costa de Blackmoor."));}
+function inspectDresser(){sequence([["DETETIVE","A cômoda dela. As coisas estão organizadas como sempre: escova, pequenos frascos e papéis dobrados."],["DETETIVE","Não há sinal de que alguém tenha remexido nas gavetas."]],()=>addJournal("A cômoda","A cômoda permanece organizada. Não há sinais evidentes de que tenha sido aberta às pressas."));}
+function inspectBedsideTable(){sequence([["DETETIVE","O livro que ela estava lendo ficou ao lado da lamparina. A página está marcada."],["DETETIVE","Acho que ela pretendia continuar amanhã."]],()=>addJournal("O criado-mudo","Um livro permanece ao lado da lamparina, com a página marcada. A esposa provavelmente estava lendo antes de dormir."));}
 function checkPrologueEnd(){
  if(state.story.windowChecked&&state.story.traceChecked&&state.story.symbolChecked&&state.story.stage!=="prologueComplete"){
   state.story.stage="prologueComplete";
@@ -456,10 +472,10 @@ function checkPrologueEnd(){
 }
 
 const sceneBackgrounds={living:new Image(),hall:new Image(),bedroomBefore:new Image(),bedroomAfter:new Image()};
-sceneBackgrounds.living.src="assets/scenes/living-room-1926.jpg?v=20261207";
-sceneBackgrounds.hall.src="assets/scenes/hallway-1926.jpg?v=20261207";
-sceneBackgrounds.bedroomBefore.src="assets/scenes/bedroom-before-disappearance.jpg?v=20261207";
-sceneBackgrounds.bedroomAfter.src="assets/scenes/bedroom-after-disappearance.jpg?v=20261207";
+sceneBackgrounds.living.src="assets/scenes/living-room-1926.jpg?v=20261207b";
+sceneBackgrounds.hall.src="assets/scenes/hallway-1926.jpg?v=20261207b";
+sceneBackgrounds.bedroomBefore.src="assets/scenes/bedroom-before-disappearance.jpg?v=20261207b";
+sceneBackgrounds.bedroomAfter.src="assets/scenes/bedroom-after-disappearance.jpg?v=20261207b";
 const detectiveAtlas=new Image(),wifeAtlas=new Image();
 let detectiveAtlasReady=null,wifeAtlasReady=null;
 const CHARACTER_FRAME_W=48,CHARACTER_FRAME_H=90;
@@ -510,7 +526,7 @@ function drawCharacter(imageRow,frame,x,y,width,height,flip=false){
  else ctx.drawImage(atlas,sx,0,CHARACTER_FRAME_W,CHARACTER_FRAME_H,x-width/2,y-height,width,height);
  ctx.restore();return true;
 }
-function drawWife(){if(state.story.disappearanceSeen||state.room!=="living")return;const x=500,y=465;ctx.fillStyle="#080d0dcc";ctx.beginPath();ctx.ellipse(x,y,15,5,0,0,Math.PI*2);ctx.fill();drawCharacter(1,0,x,y,48,90);}
+function drawWife(){if(state.story.disappearanceSeen||state.room!=="living")return;const x=475,y=485;ctx.fillStyle="#080d0dcc";ctx.beginPath();ctx.ellipse(x,y,15,5,0,0,Math.PI*2);ctx.fill();drawCharacter(1,0,x,y,48,90);}
 function drawRoom(){ctx.clearRect(0,0,W,H);const key=state.room==="bedroom"?(state.story.disappearanceSeen?"bedroomAfter":"bedroomBefore"):state.room;const img=sceneBackgrounds[key];if(img&&img.complete&&img.naturalWidth)ctx.drawImage(img,0,0,W,H);else{ctx.fillStyle="#211f1d";ctx.fillRect(0,0,W,H)}if(state.room==="living")drawWife();rooms[state.room].objects.forEach(o=>{const hx=o.hintX??o.x,hy=o.hintY??o.y;if(Math.hypot(state.player.x-hx,state.player.y-hy)<112){ctx.fillStyle="#ead9b6";ctx.font="12px Georgia";ctx.textAlign="center";ctx.shadowColor="#000";ctx.shadowBlur=5;ctx.fillText(o.label,hx,hy-12);ctx.shadowBlur=0;}});}
 function drawPlayer(dt){
  const p=state.player;
