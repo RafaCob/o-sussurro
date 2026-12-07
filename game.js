@@ -13,64 +13,34 @@ const freshStory=()=>({
 });
 const state={
  room:"living",
- player:{x:480,y:430,speed:112,dir:"south",moving:false,path:[]},
+ player:{x:420,y:515,speed:112,dir:"south",moving:false,path:[]},
  panel:null,dialogue:null,dialogueQueue:[],dialogueOnClose:null,
  journal:[],inventory:[],story:freshStory(),toastTimer:0,lastTime:0,
  pendingObject:null,started:false
 };
 
 const rooms={
- living:{
-  name:"A CASA · SALA DE ESTAR",
-  walk:{x:70,y:316,w:820,h:224},
-  walkablePolygon:[{x:70,y:316},{x:890,y:316},{x:960,y:540},{x:0,y:540}],
-  colliders:[
-   {id:"sofa_collision",type:"furniture",x:350,y:330,w:245,h:82,blocksMovement:true},
-   {id:"fireplace_collision",type:"furniture",x:145,y:285,w:140,h:50,blocksMovement:true},
-   {id:"bookcase_collision",type:"furniture",x:790,y:260,w:75,h:85,blocksMovement:true}
-  ],
-  objects:[
-   {id:"wife",type:"character",x:650,y:365,r:48,label:"Sua esposa"},
-   {id:"fire",type:"environment",x:190,y:205,r:42,label:"Lareira"},
-   {id:"photoSummer",type:"wall_object",x:475,y:145,r:25,label:"Fotografia · verão"},
-   {id:"photoWedding",type:"wall_object",x:370,y:145,r:25,label:"Fotografia · casamento"},
-   {id:"photoSchool",type:"wall_object",x:575,y:145,r:25,label:"Fotografia · escola"},
-   {id:"clock",type:"wall_object",x:300,y:188,r:34,label:"Relógio"},
-   {id:"letter",type:"surface_object",x:760,y:360,r:30,label:"Bilhete"},
-   {id:"dinner",type:"furniture",x:690,y:455,r:55,label:"Mesa de jantar"},
-   {id:"hallDoor",type:"door",x:870,y:275,r:48,label:"Porta do corredor"}
-  ]
- },
- hall:{
-  name:"A CASA · CORREDOR",
-  walk:{x:230,y:316,w:500,h:204},
-  walkablePolygon:[{x:230,y:316},{x:730,y:316},{x:790,y:540},{x:170,y:540}],
-  colliders:[
-   {id:"hall_left_furniture",type:"furniture",x:300,y:220,w:110,h:65,blocksMovement:true},
-   {id:"hall_right_furniture",type:"furniture",x:555,y:220,w:110,h:65,blocksMovement:true}
-  ],
-  objects:[
-   {id:"bedroomDoor",type:"door",x:700,y:300,r:52,label:"Quarto",hitRadius:62},
-   {id:"livingDoor",type:"door",x:260,y:300,r:48,label:"Sala de estar",hitRadius:62},
-   {id:"noise",type:"clue",x:480,y:275,r:62,label:"Porta da frente · investigar o ruído",hitRadius:76}
-  ]
- },
- bedroom:{
-  name:"A CASA · QUARTO DO CASAL",
-  walk:{x:115,y:316,w:745,h:224},
-  walkablePolygon:[{x:115,y:316},{x:860,y:316},{x:930,y:540},{x:45,y:540}],
-  colliders:[
-   {id:"bed_collision",type:"furniture",x:350,y:280,w:270,h:135,blocksMovement:true},
-   {id:"bedside_collision",type:"furniture",x:145,y:275,w:115,h:85,blocksMovement:true}
-  ],
-  objects:[
-   {id:"bed",type:"furniture",x:485,y:390,r:58,label:"Cama"},
-   {id:"window",type:"wall_object",x:760,y:180,r:42,label:"Janela",hitRadius:72},
-   {id:"trace",type:"floor_clue",x:675,y:455,r:35,label:"Rastro no chão",hitRadius:78},
-   {id:"symbol",type:"wall_object",x:590,y:250,r:32,label:"Símbolo na parede",hitRadius:76},
-   {id:"bedroomHall",type:"door",x:130,y:300,r:48,label:"Corredor"}
-  ]
- }
+living:{name:"A CASA · SALA DE ESTAR",walk:{x:0,y:400,w:960,h:140},walkablePolygon:[{x:18,y:405},{x:942,y:405},{x:960,y:540},{x:0,y:540}],colliders:[],objects:[
+{id:"wife",type:"character",x:500,y:465,r:38,label:"Sua esposa",hitRadius:58,hintX:500,hintY:455},
+{id:"fire",type:"environment",x:330,y:370,r:42,label:"Lareira",hitRadius:60,hintX:330,hintY:430},
+{id:"photoWedding",type:"wall_object",x:335,y:175,r:42,label:"Retrato na parede",hitRadius:62,hintX:335,hintY:410,approach:{mode:"floor_front",radius:220}},
+{id:"photoSummer",type:"wall_object",x:620,y:175,r:42,label:"Quadro da costa",hitRadius:62,hintX:620,hintY:410,approach:{mode:"floor_front",radius:220}},
+{id:"clock",type:"wall_object",x:330,y:280,r:35,label:"Relógio sobre a lareira",hitRadius:58,hintX:330,hintY:410},
+{id:"schoolwork",type:"surface_object",x:650,y:285,r:38,label:"Livros e papéis",hitRadius:62,hintX:650,hintY:410},
+{id:"letter",type:"surface_object",x:590,y:300,r:32,label:"Bilhete sobre o aparador",hitRadius:58,hintX:590,hintY:410},
+{id:"dinner",type:"furniture",x:720,y:420,r:58,label:"Mesa de jantar",hitRadius:72,hintX:720,hintY:485},
+{id:"bookcase",type:"furniture",x:85,y:365,r:45,label:"Estante de livros",hitRadius:62,hintX:85,hintY:450},
+{id:"hallDoor",type:"door",x:22,y:455,r:48,label:"Passagem para o corredor",hitRadius:68,hintX:50,hintY:490}]},
+hall:{name:"A CASA · CORREDOR",walk:{x:40,y:395,w:880,h:145},walkablePolygon:[{x:70,y:405},{x:890,y:405},{x:920,y:540},{x:40,y:540}],colliders:[],objects:[
+{id:"livingDoor",type:"door",x:190,y:310,r:55,label:"Sala de estar",hitRadius:70,hintX:190,hintY:440,approach:{mode:"floor_front",radius:145}},
+{id:"noise",type:"clue",x:480,y:310,r:60,label:"Porta da frente · investigar o ruído",hitRadius:78,hintX:480,hintY:440,approach:{mode:"floor_front",radius:145}},
+{id:"bedroomDoor",type:"door",x:775,y:310,r:55,label:"Quarto do casal",hitRadius:70,hintX:775,hintY:440,approach:{mode:"floor_front",radius:145}}]},
+bedroom:{name:"A CASA · QUARTO DO CASAL",walk:{x:0,y:400,w:960,h:140},walkablePolygon:[{x:20,y:405},{x:940,y:405},{x:960,y:540},{x:0,y:540}],colliders:[{id:"bed_collision",type:"furniture",x:245,y:420,w:470,h:100,blocksMovement:true}],objects:[
+{id:"bed",type:"furniture",x:480,y:395,r:75,label:"Cama do casal",hitRadius:90,hintX:480,hintY:515,approach:{mode:"nearest_walkable",radius:245}},
+{id:"window",type:"wall_object",x:780,y:185,r:52,label:"Janela",hitRadius:78,hintX:780,hintY:430,approach:{mode:"floor_front",radius:230}},
+{id:"trace",type:"floor_clue",x:760,y:465,r:42,label:"Água no assoalho",hitRadius:78,hintX:760,hintY:495},
+{id:"symbol",type:"floor_clue",x:710,y:510,r:36,label:"Livro caído",hitRadius:72,hintX:710,hintY:515},
+{id:"bedroomHall",type:"door",x:28,y:455,r:48,label:"Corredor",hitRadius:68,hintX:55,hintY:490}]}
 };
 // Cada hotspot conserva seus metadados no próprio registro; o padrão de aproximação é calculado por categoria.
 Object.values(rooms).forEach(room=>room.objects.forEach(o=>{
@@ -239,22 +209,15 @@ function nearestObject(x,y){
  return rooms[state.room].objects.map(o=>({...o,d:Math.hypot(x-o.x,y-o.y)}))
   .filter(o=>o.d<Math.max(o.hitRadius??0, o.r+18, 42)).sort((a,b)=>a.d-b.d)[0];
 }
-function changeRoom(to){
- state.room=to;const p=state.player;p.path=[];p.moving=false;state.pendingObject=null;
- if(to==="living"){p.x=820;p.y=390}
- if(to==="hall"){p.x=480;p.y=430}
- if(to==="bedroom"){p.x=180;p.y=400}
- const safe=clampToWalkable(p.x,p.y);p.x=safe.x;p.y=safe.y;
- $("location-label").textContent=rooms[to].name;save();
- if(to==="bedroom"&&state.story.soundChecked&&!state.story.disappearanceSeen)revealDisappearance();
-}
+function changeRoom(to){const from=state.room;state.room=to;const p=state.player;p.path=[];p.moving=false;state.pendingObject=null;if(to==="living"){p.x=from==="hall"?900:420;p.y=500}if(to==="hall"){p.x=from==="living"?190:from==="bedroom"?775:480;p.y=500}if(to==="bedroom"){p.x=850;p.y=500}const safe=clampToWalkable(p.x,p.y);p.x=safe.x;p.y=safe.y;$("location-label").textContent=rooms[to].name;save();if(to==="bedroom"&&state.story.soundChecked&&!state.story.disappearanceSeen)revealDisappearance();}
 function interact(o){
  switch(o.id){
   case "wife":talkToWife();break;
   case "fire":inspectFire();break;
+  case "bookcase":inspectBookcase();break;
   case "photoSummer":inspectPhoto("summer");break;
   case "photoWedding":inspectPhoto("wedding");break;
-  case "photoSchool":inspectPhoto("school");break;
+  case "schoolwork":inspectSchoolwork();break;
   case "clock":inspectClock();break;
   case "letter":inspectLetter();break;
   case "dinner":startDinner();break;
@@ -348,6 +311,8 @@ function inspectFire(){
   ],()=>addJournal("A lareira","A lareira foi alimentada recentemente. A casa está quente e acolhedora apesar da chuva."));
  }else say("DETETIVE","As brasas ainda mantêm a sala aquecida.");
 }
+function inspectBookcase(){sequence([["DETETIVE","Alguns romances, um atlas e os livros que ela usa para preparar as aulas."],["DETETIVE","Ela sempre diz que uma boa história pode levar alguém para muito longe, mesmo sem sair de casa."]],()=>addJournal("A estante","A estante reúne romances do casal, um atlas e livros de leitura usados pela esposa em suas aulas."));}
+function inspectSchoolwork(){sequence([["DETETIVE","Os livros e as folhas que ela separou para a aula de amanhã."],["DETETIVE","Há anotações nas margens. Ela prepara cada aula com o mesmo cuidado com que organiza a casa."]],()=>addJournal("Os materiais da escola","Livros de leitura e folhas corrigidas mostram o cuidado da esposa com suas aulas."));}
 function inspectClock(){
  if(!state.story.clock){
   state.story.clock=true;
@@ -452,7 +417,7 @@ function revealDisappearance(){
   ["NARRAÇÃO","Pela primeira vez naquela noite, o silêncio da casa parece responder."]
  ],()=>{
   addJournal("O desaparecimento","Depois de investigar o ruído junto à porta da frente, você voltou ao quarto. A cama estava vazia, a janela aberta e sua esposa havia desaparecido. A porta da frente permanecia trancada.");
-  save();showToast("EXAMINE AS TRÊS PISTAS NO QUARTO");
+  save();showToast("EXAMINE OS VESTÍGIOS NO QUARTO");
  });
 }
 function inspectWindow(){
@@ -477,64 +442,24 @@ function inspectTrace(){
   ],()=>{addJournal("O rastro no assoalho","Uma trilha úmida atravessa parte do quarto. A água tem cheiro de sal, como a água do mar. Não há pegadas nítidas.");checkPrologueEnd()});
  }else say("DETETIVE","A água salgada ainda está no assoalho. Não consigo entender como chegou aqui.");
 }
-function inspectSymbol(){
- if(!state.story.disappearanceSeen){say("DETETIVE","A parede está como sempre esteve.");return}
- if(!state.story.symbolChecked){
-  state.story.symbolChecked=true;
-  sequence([
-   ["DETETIVE","O que é isso?"],
-   ["DETETIVE","Não me lembro de ter visto esta marca antes."],
-   ["DETETIVE","Não parece um desenho feito às pressas. As linhas são firmes... deliberadas."],
-   ["DETETIVE","Preciso registrar isso. Talvez alguém saiba o que significa."]
-  ],()=>{addJournal("O símbolo desconhecido","Uma marca estranha apareceu na parede do quarto. As linhas parecem deliberadas, mas você não reconhece o desenho. O símbolo foi registrado no caderno.");addItem("Desenho do símbolo","Um registro feito às pressas da marca encontrada na parede do quarto.");checkPrologueEnd()});
- }else say("DETETIVE","O símbolo não me diz nada. Ainda.");
-}
+function inspectSymbol(){if(!state.story.disappearanceSeen){say("DETETIVE","O quarto está como deixamos antes de dormir.");return}if(!state.story.symbolChecked){state.story.symbolChecked=true;sequence([["DETETIVE","Este livro estava na cômoda. Como foi parar no chão, tão longe?"],["DETETIVE","As páginas estão abertas, mas não há nada marcado. Parece ter caído durante alguma coisa... ou alguém o derrubou."],["DETETIVE","Vou registrar isso. Talvez tenha alguma relação com o que aconteceu aqui."]],()=>{addJournal("O livro caído","Um dos livros que ficavam sobre a cômoda foi encontrado no chão, afastado do móvel. As páginas estão abertas. O objeto parece ter sido derrubado durante o desaparecimento.");addItem("Livro encontrado no chão","Um livro retirado do quarto, encontrado caído perto da cama.");checkPrologueEnd()});}else say("DETETIVE","O livro continua no chão. Não parece ter caído sozinho.");}
 function checkPrologueEnd(){
  if(state.story.windowChecked&&state.story.traceChecked&&state.story.symbolChecked&&state.story.stage!=="prologueComplete"){
   state.story.stage="prologueComplete";
   sequence([
-   ["NARRAÇÃO","Você registra cada detalhe. A janela. A água salgada. A marca na parede."],
+   ["NARRAÇÃO","Você registra cada detalhe. A janela aberta. A água salgada. O livro caído no chão."],
    ["DETETIVE","A porta estava trancada. Não há sinais de invasão. E ela simplesmente desapareceu."],
    ["DETETIVE","Vou encontrá-la. Não importa o que aconteceu aqui."],
    ["NARRAÇÃO","Naquela madrugada, a busca por sua esposa começou. E Blackmoor deixou de parecer a cidade tranquila que você conhecia."]
-  ],()=>{addJournal("Fim do prólogo","A esposa desapareceu sem explicação. A investigação começa com três elementos: uma janela aberta, água salgada e um símbolo desconhecido.");save();showToast("PRÓLOGO CONCLUÍDO · A INVESTIGAÇÃO COMEÇA")});
+  ],()=>{addJournal("Fim do prólogo","A esposa desapareceu sem explicação. A investigação começa com três elementos: uma janela aberta, água salgada no assoalho e um livro encontrado longe de seu lugar.");save();showToast("PRÓLOGO CONCLUÍDO · A INVESTIGAÇÃO COMEÇA")});
  }
 }
 
-function drawBaseRoom(){
- const grad=ctx.createLinearGradient(0,0,0,H);
- grad.addColorStop(0,"#1b292b");grad.addColorStop(.43,"#35423e");grad.addColorStop(1,"#171d1b");
- ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
- ctx.fillStyle="#3d463d";ctx.fillRect(70,65,820,245);
- for(let x=82;x<890;x+=102){
-  ctx.fillStyle="#4b5145";ctx.fillRect(x,78,3,220);
-  ctx.strokeStyle="#28332e";ctx.lineWidth=3;ctx.strokeRect(x+7,91,82,176);
-  ctx.strokeStyle="#68705d";ctx.lineWidth=1;ctx.strokeRect(x+11,95,74,168);
- }
- ctx.fillStyle="#756149";ctx.fillRect(70,302,820,13);ctx.fillStyle="#211f1b";ctx.fillRect(70,315,820,4);
- for(let x=90;x<880;x+=34)for(let y=95;y<290;y+=34){ctx.fillStyle="#b6a47a18";ctx.fillRect(x,y,2,2)}
- ctx.fillStyle="#514033";ctx.beginPath();ctx.moveTo(70,316);ctx.lineTo(890,316);ctx.lineTo(960,540);ctx.lineTo(0,540);ctx.closePath();ctx.fill();
- ctx.save();ctx.beginPath();ctx.moveTo(70,316);ctx.lineTo(890,316);ctx.lineTo(960,540);ctx.lineTo(0,540);ctx.closePath();ctx.clip();
- for(let y=340;y<540;y+=32){ctx.strokeStyle="#211d19";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(960,y);ctx.stroke()}
- for(let x=-200;x<1200;x+=110){ctx.strokeStyle="#30251e";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(480+(x-480)*.32,316);ctx.lineTo(x,540);ctx.stroke()}
- ctx.restore();
- ctx.fillStyle="#171f20";ctx.fillRect(600,90,145,150);ctx.fillStyle="#263e45";ctx.fillRect(608,98,129,134);
- ctx.strokeStyle="#75664e";ctx.lineWidth=9;ctx.strokeRect(600,90,145,150);ctx.fillRect(670,94,5,140);ctx.fillRect(605,160,135,5);
- for(let i=0;i<30;i++){const x=610+(i*37)%124,y=100+(i*53)%125;ctx.strokeStyle="#a5b6b355";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-4,y+13);ctx.stroke()}
- ctx.fillStyle="#65513c";ctx.fillRect(125,170,140,140);ctx.fillStyle="#201b18";ctx.fillRect(147,205,96,93);
- ctx.fillStyle="#9b6841";ctx.fillRect(130,164,130,12);ctx.fillRect(130,300,130,10);
- ctx.fillStyle="#b66d38";ctx.beginPath();ctx.moveTo(175,288);ctx.quadraticCurveTo(160,254,190,225);ctx.quadraticCurveTo(190,254,211,234);ctx.quadraticCurveTo(234,271,207,290);ctx.fill();
- ctx.fillStyle="#e6b66b";ctx.beginPath();ctx.moveTo(191,289);ctx.quadraticCurveTo(181,263,203,248);ctx.quadraticCurveTo(198,272,215,279);ctx.fill();
- ctx.fillStyle="#251e18";ctx.fillRect(835,205,65,112);ctx.fillStyle="#624b35";ctx.fillRect(841,211,53,101);
- ctx.strokeStyle="#a28a62";ctx.strokeRect(849,220,37,80);
- const glow=ctx.createRadialGradient(195,265,15,195,265,310);glow.addColorStop(0,"#d59a4a2b");glow.addColorStop(1,"#d59a4a00");ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
-}
-const spriteFiles={
- settee:"06_burgundy_settee.png",chair:"05_wingback_chair.png",table:"07_oval_coffee_table.png",
- bookcase:"12_crooked_bookcase.png",portrait:"09_haunted_portrait.png",clock:"11_grandfather_clock.png",
- rug:"22_tattered_rug.png",candelabrum:"03_brass_candelabrum.png",fireplaceScreen:"24_fireplace_screen.png"
-};
-const sprites={};
+const sceneBackgrounds={living:new Image(),hall:new Image(),bedroomBefore:new Image(),bedroomAfter:new Image()};
+sceneBackgrounds.living.src="assets/scenes/living-room-1926.jpg?v=20261207";
+sceneBackgrounds.hall.src="assets/scenes/hallway-1926.jpg?v=20261207";
+sceneBackgrounds.bedroomBefore.src="assets/scenes/bedroom-before-disappearance.jpg?v=20261207";
+sceneBackgrounds.bedroomAfter.src="assets/scenes/bedroom-after-disappearance.jpg?v=20261207";
 const detectiveAtlas=new Image(),wifeAtlas=new Image();
 let detectiveAtlasReady=null,wifeAtlasReady=null;
 const CHARACTER_FRAME_W=48,CHARACTER_FRAME_H=90;
@@ -585,118 +510,8 @@ function drawCharacter(imageRow,frame,x,y,width,height,flip=false){
  else ctx.drawImage(atlas,sx,0,CHARACTER_FRAME_W,CHARACTER_FRAME_H,x-width/2,y-height,width,height);
  ctx.restore();return true;
 }
-for(const [key,file] of Object.entries(spriteFiles)){const img=new Image();img.src="assets/interiors/haunted-parlor/sprites/"+file;sprites[key]=img}
-// Entidades visuais da sala. A colisão é declarada separadamente em rooms.living.colliders.
-const furniture=[
- {id:"clock_sprite",type:"wall_prop",key:"clock",x:300,y:300,w:64,lift:112,depthLayer:"wall"},
- {id:"portrait_sprite",type:"wall_prop",key:"portrait",x:475,y:190,w:66,lift:0,depthLayer:"wall"},
- {id:"bookcase_sprite",type:"furniture",key:"bookcase",x:812,y:340,w:105,lift:0,depthLayer:"foreground"},
- {id:"settee_sprite",type:"furniture",key:"settee",x:450,y:392,w:190,lift:0,depthLayer:"foreground"},
- {id:"chair_sprite",type:"furniture",key:"chair",x:650,y:425,w:94,lift:0,depthLayer:"foreground"},
- {id:"table_sprite",type:"furniture",key:"table",x:690,y:455,w:158,lift:0,depthLayer:"foreground"},
- {id:"rug_sprite",type:"floor_decor",key:"rug",x:570,y:490,w:245,lift:0,depthLayer:"floor"},
- {id:"candelabrum_sprite",type:"prop",key:"candelabrum",x:300,y:465,w:48,lift:0,depthLayer:"foreground"},
- {id:"fireplace_screen_sprite",type:"furniture",key:"fireplaceScreen",x:194,y:305,w:92,lift:0,depthLayer:"foreground"}
-];
-function drawSprite(item){
- const img=sprites[item.key];if(!img||!img.complete||!img.naturalWidth)return;
- const h=item.w*img.naturalHeight/img.naturalWidth;
- ctx.drawImage(img,item.x-item.w/2,item.y-h+8-item.lift,item.w,h);
-}
-function drawFurniture(behind){
- furniture.filter(item=>(item.depthLayer==="wall"||item.depthLayer==="floor")?behind:(item.y<state.player.y)===behind).forEach(drawSprite)
-}
-function drawFrame(x,y,w,h,kind){
- ctx.fillStyle="#8a704d";ctx.fillRect(x-w/2,y-h,w,h);ctx.fillStyle="#1c2928";ctx.fillRect(x-w/2+5,y-h+5,w-10,h-10);
- if(kind==="summer"){ctx.fillStyle="#647b72";ctx.fillRect(x-w/2+8,y-h+8,w-16,h-16);ctx.fillStyle="#c7a67a";ctx.beginPath();ctx.arc(x,y-h/2,8,0,Math.PI*2);ctx.fill()}
- if(kind==="wedding"){ctx.fillStyle="#9b8572";ctx.fillRect(x-w/2+8,y-h+8,w-16,h-16);ctx.fillStyle="#e0d1b9";ctx.fillRect(x-8,y-h+15,16,h-24)}
- if(kind==="school"){ctx.fillStyle="#687a68";ctx.fillRect(x-w/2+8,y-h+8,w-16,h-16);for(let i=0;i<4;i++){ctx.fillStyle="#d0b38a";ctx.beginPath();ctx.arc(x-14+i*9,y-h/2,3,0,Math.PI*2);ctx.fill()}}
-}
-function drawWife(){
- if(state.story.disappearanceSeen||state.room!=="living")return;
- const x=650,y=365;
- ctx.fillStyle="#080d0dcc";ctx.beginPath();ctx.ellipse(x,y,17,6,0,0,Math.PI*2);ctx.fill();
- if(!drawCharacter(1,0,x,y,48,90)){
-  ctx.save();ctx.translate(x,y);
-  ctx.fillStyle="#59413a";ctx.beginPath();ctx.ellipse(0,-18,13,19,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#bda17e";ctx.beginPath();ctx.arc(0,-40,9,0,Math.PI*2);ctx.fill();
-  ctx.restore();
- }
-}
-function drawBedroom(){
- if(state.room!=="bedroom")return;
- // Parede, piso e mobiliário têm silhuetas separadas para que as pistas não se confundam com a cama.
- ctx.fillStyle="#302c29";ctx.fillRect(70,65,820,245);
- ctx.fillStyle="#51483d";ctx.fillRect(70,302,820,13);
- ctx.fillStyle="#514033";ctx.beginPath();ctx.moveTo(115,316);ctx.lineTo(860,316);ctx.lineTo(930,540);ctx.lineTo(45,540);ctx.closePath();ctx.fill();
- ctx.save();ctx.beginPath();ctx.moveTo(115,316);ctx.lineTo(860,316);ctx.lineTo(930,540);ctx.lineTo(45,540);ctx.closePath();ctx.clip();
- for(let y=342;y<540;y+=34){ctx.strokeStyle="#2a211d";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(960,y);ctx.stroke()}
- for(let x=-100;x<1100;x+=115){ctx.strokeStyle="#392b24";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(480+(x-480)*.3,316);ctx.lineTo(x,540);ctx.stroke()}
- ctx.restore();
- // Cama e mesa de cabeceira: volumes baixos e contrastados, sem cobrir os pontos investigáveis.
- ctx.fillStyle="#251e1b";ctx.fillRect(330,305,310,118);
- ctx.fillStyle="#795c48";ctx.fillRect(350,280,270,112);
- ctx.fillStyle="#c0b39a";ctx.fillRect(365,287,95,34);ctx.fillRect(485,287,110,34);
- ctx.fillStyle="#51423b";ctx.fillRect(350,365,270,26);
- ctx.fillStyle="#6b5140";ctx.fillRect(140,270,110,90);ctx.fillStyle="#927656";ctx.fillRect(145,265,100,12);
- // Antes do desaparecimento, a esposa permanece visivelmente deitada. Ao voltar, a cama fica vazia.
- if(!state.story.disappearanceSeen&&state.story.slept){
-  ctx.fillStyle="#342b28";ctx.beginPath();ctx.ellipse(505,344,54,23,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#bda17e";ctx.beginPath();ctx.arc(555,333,12,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#49362f";ctx.beginPath();ctx.arc(555,328,13,Math.PI,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#c6b49a";ctx.fillRect(470,327,75,27);
- }
- // Janela: moldura aberta, folhas afastadas e luz fria entrando.
- if(state.story.disappearanceSeen){
-  ctx.fillStyle="#101a20";ctx.fillRect(730,100,65,125);
-  ctx.fillStyle="#9aa69e";ctx.fillRect(715,95,9,135);ctx.fillRect(800,95,9,135);
-  ctx.strokeStyle="#b6a47a";ctx.lineWidth=4;ctx.strokeRect(715,90,90,150);
-  ctx.strokeStyle="#a8b8b477";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(590,250);ctx.lineTo(610,235);ctx.lineTo(625,252);ctx.lineTo(610,268);ctx.closePath();ctx.stroke();
-  ctx.fillStyle="#7d9b9b88";ctx.beginPath();ctx.ellipse(675,455,48,12,0,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle="#a9c4c0aa";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(635,455);ctx.quadraticCurveTo(655,440,675,455);ctx.quadraticCurveTo(700,470,720,450);ctx.stroke();
- }else{
-  ctx.fillStyle="#3d302a";ctx.fillRect(715,90,90,145);ctx.strokeStyle="#8b775b";ctx.lineWidth=6;ctx.strokeRect(715,90,90,145);
- }
- // Após a descoberta, pistas recebem pequenos sinais visuais que ajudam a localizar os alvos de toque.
- if(state.story.disappearanceSeen){
-  [[760,180],[590,250],[675,455]].forEach(([x,y])=>{
-   ctx.strokeStyle="#d8c18b99";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,17,0,Math.PI*2);ctx.stroke();
-   ctx.fillStyle="#e2c98f";ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fill();
-  });
- }
-}
-function drawHall(){
- if(state.room!=="hall")return;
- // Corredor em perspectiva: a porta da frente fica ao fundo; sala e quarto são saídas laterais.
- ctx.fillStyle="#252b28";ctx.fillRect(0,0,W,H);
- ctx.fillStyle="#3d4038";ctx.fillRect(70,55,820,260);
- ctx.fillStyle="#211f1b";ctx.fillRect(70,300,820,18);
- ctx.fillStyle="#514033";ctx.beginPath();ctx.moveTo(230,316);ctx.lineTo(730,316);ctx.lineTo(790,540);ctx.lineTo(170,540);ctx.closePath();ctx.fill();
- ctx.save();ctx.beginPath();ctx.moveTo(230,316);ctx.lineTo(730,316);ctx.lineTo(790,540);ctx.lineTo(170,540);ctx.closePath();ctx.clip();
- // Passadeira central conduz o olhar até a porta da frente.
- ctx.fillStyle="#59463a";ctx.beginPath();ctx.moveTo(405,318);ctx.lineTo(555,318);ctx.lineTo(625,540);ctx.lineTo(335,540);ctx.closePath();ctx.fill();
- ctx.strokeStyle="#9a805b";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(420,320);ctx.lineTo(355,540);ctx.moveTo(540,320);ctx.lineTo(605,540);ctx.stroke();
- for(let y=350;y<540;y+=38){ctx.strokeStyle="#382c25";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(330,y);ctx.lineTo(630,y);ctx.stroke()}
- ctx.restore();
- // Porta da frente, central e iluminada por uma fresta fria.
- ctx.fillStyle="#d8c49a";ctx.font="bold 12px Arial";ctx.textAlign="center";ctx.fillText("PORTA DA FRENTE",480,105);
- ctx.fillStyle="#171c1b";ctx.fillRect(420,115,120,190);
- ctx.fillStyle="#594632";ctx.fillRect(430,125,100,180);
- ctx.strokeStyle="#a58a60";ctx.lineWidth=5;ctx.strokeRect(430,125,100,180);
- ctx.strokeStyle="#806747";ctx.lineWidth=2;ctx.strokeRect(440,138,80,72);ctx.strokeRect(440,220,80,70);
- ctx.fillStyle="#d1b77e";ctx.beginPath();ctx.arc(510,220,4,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="#8fa6a2";ctx.fillRect(525,145,3,140);
- // Saída esquerda: sala de estar.
- ctx.fillStyle="#171c1b";ctx.fillRect(90,175,150,145);ctx.fillStyle="#67533d";ctx.fillRect(105,185,120,135);
- ctx.strokeStyle="#a58a60";ctx.lineWidth=4;ctx.strokeRect(105,185,120,135);
- ctx.fillStyle="#d8c49a";ctx.font="bold 13px Arial";ctx.textAlign="center";ctx.fillText("SALA",165,165);
- // Saída direita: quarto do casal.
- ctx.fillStyle="#171c1b";ctx.fillRect(720,175,150,145);ctx.fillStyle="#67533d";ctx.fillRect(735,185,120,135);
- ctx.strokeStyle="#a58a60";ctx.lineWidth=4;ctx.strokeRect(735,185,120,135);
- ctx.fillStyle="#d8c49a";ctx.fillText("QUARTO",795,165);
- // Luz e sombras reforçam a profundidade e o eixo para a porta da frente.
- const pool=ctx.createRadialGradient(480,300,10,480,300,250);pool.addColorStop(0,"#d0b17a20");pool.addColorStop(1,"#d0b17a00");ctx.fillStyle=pool;ctx.fillRect(0,0,W,H);
-}
+function drawWife(){if(state.story.disappearanceSeen||state.room!=="living")return;const x=500,y=465;ctx.fillStyle="#080d0dcc";ctx.beginPath();ctx.ellipse(x,y,15,5,0,0,Math.PI*2);ctx.fill();drawCharacter(1,0,x,y,48,90);}
+function drawRoom(){ctx.clearRect(0,0,W,H);const key=state.room==="bedroom"?(state.story.disappearanceSeen?"bedroomAfter":"bedroomBefore"):state.room;const img=sceneBackgrounds[key];if(img&&img.complete&&img.naturalWidth)ctx.drawImage(img,0,0,W,H);else{ctx.fillStyle="#211f1d";ctx.fillRect(0,0,W,H)}if(state.room==="living")drawWife();rooms[state.room].objects.forEach(o=>{const hx=o.hintX??o.x,hy=o.hintY??o.y;if(Math.hypot(state.player.x-hx,state.player.y-hy)<112){ctx.fillStyle="#ead9b6";ctx.font="12px Georgia";ctx.textAlign="center";ctx.shadowColor="#000";ctx.shadowBlur=5;ctx.fillText(o.label,hx,hy-12);ctx.shadowBlur=0;}});}
 function drawPlayer(dt){
  const p=state.player;
  if(p.moving&&p.path.length){
@@ -719,26 +534,7 @@ function drawPlayer(dt){
   ctx.restore();
  }
 }
-function drawRoom(){
- ctx.clearRect(0,0,W,H);drawBaseRoom();
- if(state.room==="living"){
-  drawFrame(475,190,54,68,"summer");drawFrame(370,190,54,68,"wedding");drawFrame(575,190,54,68,"school");
-  drawWife();
- }else if(state.room==="hall")drawHall();
- else if(state.room==="bedroom")drawBedroom();
- rooms[state.room].objects.forEach(o=>{
-  const d=Math.hypot(state.player.x-o.x,state.player.y-o.y);
-  if(d<120){ctx.fillStyle="#e0c99e";ctx.font="12px Georgia";ctx.textAlign="center";ctx.shadowColor="#000";ctx.shadowBlur=5;ctx.fillText(o.label,o.x,o.y-o.r-8);ctx.shadowBlur=0}
- });
-}
-function render(t){
- const dt=Math.min(.04,(t-state.lastTime)/1000||0);state.lastTime=t;
- drawRoom();
- if(state.room==="living")drawFurniture(true);
- drawPlayer(dt);
- if(state.room==="living")drawFurniture(false);
- requestAnimationFrame(render);
-}
+function render(t){const dt=Math.min(.04,(t-state.lastTime)/1000||0);state.lastTime=t;drawRoom();drawPlayer(dt);requestAnimationFrame(render);}
 function save(){
  const data={room:state.room,player:{x:state.player.x,y:state.player.y},journal:state.journal,inventory:state.inventory,story:state.story};
  try{localStorage.setItem("osussurro-save",JSON.stringify(data))}catch(e){showToast("NÃO FOI POSSÍVEL SALVAR NESTE NAVEGADOR")}
