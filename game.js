@@ -483,10 +483,12 @@ function checkPrologueEnd(){
 }
 
 const sceneBackgrounds={living:new Image(),hall:new Image(),bedroomBefore:new Image(),bedroomAfter:new Image()};
-sceneBackgrounds.living.src="assets/scenes/living-room-1926.jpg?v=20261207b";
-sceneBackgrounds.hall.src="assets/scenes/hallway-1926.jpg?v=20261207b";
-sceneBackgrounds.bedroomBefore.src="assets/scenes/bedroom-before-disappearance.jpg?v=20261207b";
-sceneBackgrounds.bedroomAfter.src="assets/scenes/bedroom-after-disappearance.jpg?v=20261207b";
+const sceneFiles={living:"living-room-1926.jpg",hall:"hallway-1926.jpg",bedroomBefore:"bedroom-before-disappearance.jpg",bedroomAfter:"bedroom-after-disappearance.jpg"};
+Object.entries(sceneBackgrounds).forEach(([key,img])=>{
+ img.onload=()=>console.info("Cenário carregado:",key,img.naturalWidth+"×"+img.naturalHeight);
+ img.onerror=()=>console.error("Falha ao carregar cenário:",key,"assets/scenes/"+sceneFiles[key]);
+ img.src="assets/scenes/"+sceneFiles[key]+"?v=20261207c";
+});
 const detectiveAtlas=new Image(),wifeAtlas=new Image();
 let detectiveAtlasReady=null,wifeAtlasReady=null;
 const CHARACTER_FRAME_W=48,CHARACTER_FRAME_H=90;
