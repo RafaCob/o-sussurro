@@ -219,7 +219,7 @@ function nearestObject(x,y){
  return rooms[state.room].objects.map(o=>({...o,d:Math.hypot(x-o.x,y-o.y)}))
   .filter(o=>o.d<Math.max(o.hitRadius??0, o.r+18, 42)).sort((a,b)=>a.d-b.d)[0];
 }
-function changeRoom(to){const from=state.room;state.room=to;const p=state.player;p.path=[];p.moving=false;state.pendingObject=null;if(to==="living"){p.x=from==="hall"?900:420;p.y=515}if(to==="hall"){p.x=from==="living"?900:from==="bedroom"?775:480;p.y=515}if(to==="bedroom"){p.x=850;p.y=515}const safe=clampToWalkable(p.x,p.y);p.x=safe.x;p.y=safe.y;$("location-label").textContent=rooms[to].name;save();if(to==="bedroom"&&state.story.soundChecked&&!state.story.disappearanceSeen)revealDisappearance();}
+function changeRoom(to){const from=state.room;state.room=to;const p=state.player;p.path=[];p.moving=false;state.pendingObject=null;if(to==="living"){p.x=from==="hall"?900:420;p.y=515}if(to==="hall"){p.x=from==="living"?185:from==="bedroom"?775:480;p.y=515}if(to==="bedroom"){p.x=850;p.y=515}const safe=clampToWalkable(p.x,p.y);p.x=safe.x;p.y=safe.y;$("location-label").textContent=rooms[to].name;save();if(to==="bedroom"&&state.story.soundChecked&&!state.story.disappearanceSeen)revealDisappearance();}
 function interact(o){
  switch(o.id){
   case "wife":talkToWife();break;
