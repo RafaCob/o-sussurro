@@ -9,7 +9,7 @@ const $=id=>document.getElementById(id);
 const freshStory=()=>({
  stage:"arrival",wifeMet:false,dinnerDone:false,slept:false,soundChecked:false,
  disappearanceSeen:false,windowChecked:false,traceChecked:false,symbolChecked:false,
- photos:{summer:false,wedding:false,school:false},fireplace:false,clock:false,letter:false
+ photos:{summer:false,wedding:false,school:false},portrait:false,fireplace:false,clock:false,letter:false
 });
 const state={
  room:"living",
@@ -26,7 +26,7 @@ living:{name:"A CASA · SALA DE ESTAR",walk:{x:0,y:410,w:960,h:130},walkablePoly
 ],objects:[
 {id:"wife",type:"character",x:475,y:485,r:34,label:"Sua esposa",hitRadius:72,hintX:475,hintY:485,approach:{mode:"nearest_walkable",radius:76}},
 {id:"fire",type:"environment",x:342,y:370,r:42,label:"Lareira",hitRadius:66,hintX:342,hintY:425,approach:{mode:"floor_front",radius:80}},
-{id:"photoWedding",type:"wall_object",x:338,y:158,r:38,label:"Retrato na parede",hitRadius:64,hintX:338,hintY:425,approach:{mode:"floor_front",radius:90}},
+{id:"portrait",type:"wall_object",x:338,y:158,r:38,label:"Retrato na parede",hitRadius:64,hintX:338,hintY:425,approach:{mode:"floor_front",radius:90}},
 {id:"photoSummer",type:"wall_object",x:620,y:170,r:42,label:"Quadro da costa",hitRadius:66,hintX:620,hintY:425,approach:{mode:"floor_front",radius:90}},
 {id:"clock",type:"wall_object",x:330,y:285,r:32,label:"Relógio sobre a lareira",hitRadius:62,hintX:330,hintY:425,approach:{mode:"floor_front",radius:75}},
 {id:"schoolwork",type:"surface_object",x:690,y:282,r:35,label:"Livros e papéis da escola",hitRadius:66,hintX:690,hintY:425,approach:{mode:"floor_front",radius:80}},
@@ -226,7 +226,7 @@ function interact(o){
   case "fire":inspectFire();break;
   case "bookcase":inspectBookcase();break;
   case "photoSummer":inspectPhoto("summer");break;
-  case "photoWedding":inspectPhoto("wedding");break;
+  case "portrait":inspectPortrait();break;
   case "schoolwork":inspectSchoolwork();break;
   case "clock":inspectClock();break;
   case "letter":inspectLetter();break;
@@ -314,6 +314,17 @@ function inspectPhoto(which){
   const text=which==="summer"?"Uma lembrança do primeiro verão do casal em Blackmoor.":which==="wedding"?"A fotografia do casamento. Uma promessa de dançar juntos, mesmo com os pés pisados.":"A esposa com sua turma de alunos. Ela guarda carinho por cada criança.";
   say("DETETIVE",text);
  }
+}
+function inspectPortrait(){
+ if(!state.story.portrait){
+  state.story.portrait=true;
+  sequence([
+   ["DETETIVE","O retrato dela. Foi feito alguns anos atrás, mas ainda reconheço esse jeito sério de olhar para a câmera."],
+   ["ESPOSA","Eu estava tentando não rir. O fotógrafo pediu que eu ficasse imóvel por quase um minuto."],
+   ["DETETIVE","Você nunca foi muito boa em ficar parada."],
+   ["ESPOSA","E você nunca foi muito bom em perceber quando estou prestes a rir."]
+  ],()=>addJournal("O retrato da esposa","Um retrato emoldurado da esposa ocupa a parede da sala. A imagem lembra ao detetive a leveza e o humor dela."));
+ }else say("DETETIVE","O retrato dela. Parece que vai começar a rir a qualquer momento.");
 }
 function inspectFire(){
  if(!state.story.fireplace){
