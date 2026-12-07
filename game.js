@@ -35,7 +35,7 @@ hall:{name:"A CASA · CORREDOR",walk:{x:40,y:395,w:880,h:145},walkablePolygon:[{
 {id:"livingDoor",type:"door",x:190,y:310,r:55,label:"Sala de estar",hitRadius:70,hintX:190,hintY:440,approach:{mode:"floor_front",radius:145}},
 {id:"noise",type:"clue",x:480,y:310,r:60,label:"Porta da frente · investigar o ruído",hitRadius:78,hintX:480,hintY:440,approach:{mode:"floor_front",radius:145}},
 {id:"bedroomDoor",type:"door",x:775,y:310,r:55,label:"Quarto do casal",hitRadius:70,hintX:775,hintY:440,approach:{mode:"floor_front",radius:145}}]},
-bedroom:{name:"A CASA · QUARTO DO CASAL",walk:{x:0,y:400,w:960,h:140},walkablePolygon:[{x:20,y:405},{x:940,y:405},{x:960,y:540},{x:0,y:540}],colliders:[{id:"bed_collision",type:"furniture",x:245,y:420,w:470,h:100,blocksMovement:true}],objects:[
+bedroom:{name:"A CASA · QUARTO DO CASAL",walk:{x:0,y:400,w:960,h:140},walkablePolygon:[{x:20,y:405},{x:940,y:405},{x:960,y:540},{x:0,y:540}],colliders:[{id:"bed_collision",type:"furniture",x:245,y:420,w:470,h:68,blocksMovement:true}],objects:[
 {id:"bed",type:"furniture",x:480,y:395,r:75,label:"Cama do casal",hitRadius:90,hintX:480,hintY:515,approach:{mode:"nearest_walkable",radius:245}},
 {id:"window",type:"wall_object",x:780,y:185,r:52,label:"Janela",hitRadius:78,hintX:780,hintY:430,approach:{mode:"floor_front",radius:230}},
 {id:"trace",type:"floor_clue",x:760,y:465,r:42,label:"Água no assoalho",hitRadius:78,hintX:760,hintY:495},
