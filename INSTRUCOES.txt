@@ -1,0 +1,2 @@
+Copie os PNGs para a pasta assets/characters/ do repositório.
+Caminhos: assets/characters/detective_atlas.png e assets/characters/wife_atlas.png.
