@@ -508,7 +508,7 @@ wifeAtlas.onload=()=>{wifeAtlasReady=prepareCharacterAtlas(wifeAtlas);console.in
 detectiveAtlas.onerror=()=>console.warn("Não foi possível carregar assets/characters/detective_atlas.png");
 wifeAtlas.onerror=()=>console.warn("Não foi possível carregar assets/characters/wife_atlas.png");
 detectiveAtlas.src="assets/characters/detective_atlas.png?v=20261208g";
-wifeAtlas.src="assets/characters/wife_atlas.png?v=20261208d";
+wifeAtlas.src="assets/characters/wife_atlas.png?v=20261208g";
 function drawCharacter(imageRow,frame,x,y,width,height,flip=false){
  const atlas=imageRow===1?wifeAtlasReady:detectiveAtlasReady;
  if(!atlas)return false;
