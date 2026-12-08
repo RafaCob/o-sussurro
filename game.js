@@ -653,7 +653,7 @@ function drawPlayer(dt){
 }
 function render(t){const dt=Math.min(.04,(t-state.lastTime)/1000||0);state.lastTime=t;drawRoom();drawPlayer(dt);requestAnimationFrame(render);}
 function save(){
- const data={room:state.room,player:{x:state.player.x,y:state.player.y},journal:state.journal,inventory:state.inventory,story:state.story,objectFlags:state.objectFlags};
+ const data={room:state.room,player:{x:state.player.x,y:state.player.y},journal:state.journal,inventory:state.inventory,story:state.story,objectFlags:state.objectFlags,playerEntityFlags:state.player.entity.flags};
  try{localStorage.setItem("osussurro-save",JSON.stringify(data))}catch(e){showToast("NÃO FOI POSSÍVEL SALVAR NESTE NAVEGADOR")}
 }
 function load(){
@@ -669,7 +669,7 @@ function load(){
   }
   const safe=clampToWalkable(d.player?.x??480,d.player?.y??430);
   state.player.x=safe.x;state.player.y=safe.y;
-  state.journal=d.journal??[];state.inventory=d.inventory??[];state.objectFlags=d.objectFlags??{};Object.values(rooms).forEach(room=>room.objects.forEach(o=>{o.flags={...(o.flags||{}),...(state.objectFlags[o.id]||{})}}));
+  state.journal=d.journal??[];state.inventory=d.inventory??[];state.objectFlags=d.objectFlags??{};state.player.entity.flags={...state.player.entity.flags,...(d.playerEntityFlags||{})};Object.values(rooms).forEach(room=>room.objects.forEach(o=>{o.flags={...(o.flags||{}),...(state.objectFlags[o.id]||{})}}));
   state.story={...freshStory(),...(d.story??{}),photos:{...freshStory().photos,...(d.story?.photos??{})}};
   $("location-label").textContent=rooms[state.room].name;
   return true;
