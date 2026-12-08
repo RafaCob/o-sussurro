@@ -19,9 +19,12 @@ const state={
  pendingObject:null,objectFlags:{},started:false
 };
 
+state.player.entity={id:"detective",kind:"character",properties:{role:"protagonist",age:32,occupation:"detetive particular",movement:"tap-to-walk",collisionAnchor:"feet"},flags:{controlled:true,arrivedHome:false,heardNoise:false,enteredBedroom:false}};
+
 const rooms={
 living:{name:"A CASA · SALA DE ESTAR",walk:{x:0,y:470,w:960,h:70},walkablePolygon:[{x:12,y:470},{x:948,y:470},{x:960,y:540},{x:0,y:540}],colliders:[
 {id:"armchair_collision",type:"furniture",x:70,y:500,w:140,h:30,blocksMovement:true},
+{id:"fireplace_front",ownerId:"fire",type:"environment",x:300,y:470,w:88,h:14,blocksMovement:true},
 {id:"dining_table_left_leg",ownerId:"dinner",type:"furniture",x:550,y:505,w:24,h:30,blocksMovement:true},
 {id:"dining_table_right_leg",ownerId:"dinner",type:"furniture",x:835,y:505,w:24,h:30,blocksMovement:true}
 ],objects:[
@@ -40,9 +43,9 @@ hall:{name:"A CASA · CORREDOR",walk:{x:20,y:478,w:920,h:62},walkablePolygon:[{x
 {id:"noise",type:"clue",x:480,y:345,r:48,label:"Porta da frente · investigar o ruído",hitRadius:78,hintX:480,hintY:475,approach:{mode:"floor_front",radius:90}},
 {id:"bedroomDoor",type:"door",x:775,y:345,touchX:775,touchY:485,r:48,label:"Porta do quarto do casal",hitRadius:76,hintX:775,hintY:485,approach:{mode:"nearest_walkable",radius:35}}]},
 bedroom:{name:"A CASA · QUARTO DO CASAL",walk:{x:0,y:455,w:960,h:85},walkablePolygon:[{x:10,y:455},{x:950,y:455},{x:960,y:540},{x:0,y:540}],colliders:[
-{id:"bed_collision",type:"furniture",x:245,y:395,w:470,h:52,blocksMovement:true},
-{id:"dresser_collision",type:"furniture",x:35,y:390,w:230,h:55,blocksMovement:true},
-{id:"bedside_collision",type:"furniture",x:645,y:410,w:115,h:38,blocksMovement:true}
+{id:"bed_collision",ownerId:"bed",type:"furniture",x:245,y:395,w:470,h:52,blocksMovement:true},
+{id:"dresser_collision",ownerId:"dresser",type:"furniture",x:35,y:390,w:230,h:55,blocksMovement:true},
+{id:"bedside_collision",ownerId:"bedsideTable",type:"furniture",x:645,y:410,w:115,h:38,blocksMovement:true}
 ],objects:[
 {id:"bed",type:"furniture",x:480,y:360,r:78,label:"Cama do casal",hitRadius:96,hintX:480,hintY:500,approach:{mode:"nearest_walkable",radius:110}},
 {id:"window",type:"wall_object",x:790,y:195,r:50,label:"Janela",hitRadius:84,hintX:790,hintY:475,approach:{mode:"floor_front",radius:80}},
@@ -78,6 +81,17 @@ const OBJECT_DEFINITIONS={
  bedroomDoor:{kind:"portal",properties:{connects:["hall","bedroom"],oneWay:false,activation:"wide-doorway-zone"},flags:{used:false}},
  bedroomHall:{kind:"portal",properties:{connects:["bedroom","hall"],oneWay:false,activation:"wide-doorway-zone"},flags:{used:false}},
  portrait:{kind:"wall-object",properties:{inspectable:true,location:"living-wall"},flags:{inspected:false}},
+ photoSummer:{kind:"wall-object",properties:{inspectable:true,location:"living-wall",memoryObject:true},flags:{inspected:false}},
+ schoolwork:{kind:"surface-object",properties:{inspectable:true,ownerId:"wife",narrativeRole:"teacher-work"},flags:{inspected:false}},
+ letter:{kind:"surface-object",properties:{inspectable:true,location:"sideboard"},flags:{inspected:false}},
+ clock:{kind:"wall-object",properties:{inspectable:true,mechanical:true},flags:{inspected:false}},
+ noise:{kind:"clue",properties:{narrativeTrigger:true,requiresStage:"noise"},flags:{investigated:false}},
+ window:{kind:"wall-object",properties:{inspectable:true,clueSource:true},flags:{inspected:false}},
+ trace:{kind:"clue",properties:{inspectable:true,clueType:"salt-water"},flags:{collected:false}},
+ symbol:{kind:"clue",properties:{inspectable:true,clueType:"fallen-book"},flags:{collected:false}},
+ bedroomPainting:{kind:"wall-object",properties:{inspectable:true},flags:{inspected:false}},
+ dresser:{kind:"furniture",properties:{inspectable:true,blocksMovement:true},flags:{inspected:false}},
+ bedsideTable:{kind:"furniture",properties:{inspectable:true,blocksMovement:true},flags:{inspected:false}} ,
  bookcase:{kind:"furniture",properties:{inspectable:true,blocksMovement:true},flags:{inspected:false}},
  bed:{kind:"furniture",properties:{usable:true,blocksMovement:true,interaction:"sleep"},flags:{used:false},triggers:{onInteract:"startNight"}}
 };
@@ -640,7 +654,7 @@ function load(){
   }
   const safe=clampToWalkable(d.player?.x??480,d.player?.y??430);
   state.player.x=safe.x;state.player.y=safe.y;
-  state.journal=d.journal??[];state.inventory=d.inventory??[];state.objectFlags=d.objectFlags??{};
+  state.journal=d.journal??[];state.inventory=d.inventory??[];state.objectFlags=d.objectFlags??{};Object.values(rooms).forEach(room=>room.objects.forEach(o=>{o.flags={...(o.flags||{}),...(state.objectFlags[o.id]||{})}}));
   state.story={...freshStory(),...(d.story??{}),photos:{...freshStory().photos,...(d.story?.photos??{})}};
   $("location-label").textContent=rooms[state.room].name;
   return true;
