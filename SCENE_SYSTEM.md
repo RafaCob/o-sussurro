@@ -1,85 +1,94 @@
 # Sistema de cenários — O Sussurro
 
-Este documento descreve como editar salas, colisões e objetos interativos no `game.js`.
+Este documento descreve a organização atual dos fundos, móveis, sprites, colisões e objetos interativos do prólogo.
+
+## Organização dos arquivos
+
+- `assets/scenes/`: fundos sem mobília, em 16:9.
+  - `living-room-1926.jpg`
+  - `hallway-1926.jpg`
+  - `bedroom-1926.jpg`
+- `assets/characters/detective/`: quatro sprites direcionais do detetive.
+- `assets/characters/wife/`: quatro sprites direcionais da esposa.
+- `assets/interiors/furniture/`: PNGs transparentes e individuais de móveis.
+- `assets/source/character-frames/`: quadros originais separados, preservados como fonte.
+- `assets/source/furniture-sprite-sheet.png`: folha original de móveis.
+- `assets/source/legacy-scenes/` e `assets/characters/legacy/`: versões anteriores preservadas para referência e fallback.
+
+Os sprites direcionais são tiras horizontais com quatro quadros RGBA. Direções: `north` = costas, `south` = frente, `east` = direita, `west` = esquerda.
 
 ## Conceitos separados
 
-Cada sala em `rooms` possui quatro partes independentes:
+Cada sala em `rooms` possui:
 
-- `walk`: retângulo de limites gerais do piso (x, y, w, h).
-- `walkablePolygon`: polígono que define o formato real da área onde o personagem pode caminhar.
-- `colliders`: obstáculos físicos que bloqueiam a passagem.
-- `objects`: pontos clicáveis que iniciam interações da história.
+- `walk`: limite retangular da área caminhável.
+- `walkablePolygon`: polígono sobre o piso.
+- `colliders`: geometrias físicas independentes da arte.
+- `objects`: hotspots narrativos, com propriedades, flags e gatilhos.
 
-A posição do personagem representa o ponto dos pés no chão, não a posição da cabeça nem a posição visual do PNG.
+A posição do personagem representa o ponto dos pés no chão.
 
-## Formato de uma colisão
+## Fundos e objetos visuais
+
+Os fundos são carregados em `sceneBackgrounds`. A mobília independente é declarada em `SCENE_PROPS`, com:
+
+- `asset`: nome do PNG em `assets/interiors/furniture/`.
+- `x`, `y`, `w`, `h`: posição e dimensão de desenho.
+- `sortY`: linha de profundidade visual; valores menores são desenhados atrás dos personagens.
+- `id`: identificador do objeto/entidade relacionado quando aplicável.
+
+O renderizador reúne móveis e personagens e os ordena pelo eixo Y. Assim, um personagem que caminha atrás de uma mesa é desenhado antes dela; ao chegar à frente, é desenhado depois dela. A mesma regra vale para a cama e outros móveis.
+
+## Colisões e passagem por móveis
+
+Colisões não são derivadas do tamanho inteiro do PNG. Devem representar apenas a parte física relevante: pés, base, pernas ou estrutura do móvel. Isso deixa faixas caminháveis atrás e à frente dos objetos, e permite contorná-los pelas laterais.
+
+Exemplo:
 
 ```js
 {
-  id: "sofa_collision",
+  id: "dining_table_footprint",
+  ownerId: "dinner",
   type: "furniture",
-  x: 350,
-  y: 330,
-  w: 245,
-  h: 82,
+  x: 700,
+  y: 465,
+  w: 18,
+  h: 65,
   blocksMovement: true
 }
 ```
 
-As colisões são retângulos independentes do PNG. Isso é intencional: transparências e margens vazias da imagem não devem bloquear o personagem. Ajuste x, y, w e h para cobrir apenas a área física relevante.
+A entidade pode referenciar seus obstáculos por `colliderIds`. Profundidade visual, colisão e área de toque são sistemas independentes.
 
-## Formato de um objeto interativo
+## Objetos narrativos
+
+Cada objeto pode definir `properties`, `flags`, `triggers` e `colliderIds`. Os eventos são despachados por `OBJECT_EVENT_HANDLERS`. Flags persistentes são salvas junto com o progresso.
+
+Exemplo:
 
 ```js
-{
-  id: "photo_wedding",
-  x: 370,
-  y: 145,
-  r: 25,
-  label: "Fotografia · casamento",
-  type: "wall_object",
-  interactive: true,
-  blocksMovement: false,
-  approach: { mode: "floor_front", radius: 64 }
+dinner: {
+  kind: "furniture",
+  properties: { usable: true, interaction: "meal" },
+  flags: { mealStarted: false, mealCompleted: false },
+  triggers: { onInteract: "startDinner" },
+  colliderIds: ["dining_table_footprint", "dining_table_far_leg"]
 }
 ```
 
-- `x` e `y` indicam onde o jogador toca para selecionar o objeto.
-- `r` define o raio visual/base da área clicável.
-- `hitRadius` (opcional) amplia o alvo de toque sem alterar o desenho; use valores maiores para pistas pequenas ou em telas sensíveis ao toque.
-- `label` é o nome mostrado quando o personagem se aproxima.
-- `type` classifica o elemento: `wall_object`, `furniture`, `door`, `clue`, `floor_clue`, entre outros.
-- `approach` determina como o sistema procura um ponto caminhável para o personagem se aproximar.
+## Corredor e quarto
 
-O comportamento narrativo continua ligado ao `id` no `switch` da função `interact()`. Ao criar um hotspot novo, inclua também seu caso nessa função.
+O corredor tem três portas visuais alinhadas aos hotspots: sala à esquerda, entrada ao centro e quarto à direita. O quarto utiliza o mesmo fundo base antes e depois do desaparecimento; a esposa e os vestígios são controlados pelo estado narrativo.
 
-## Entidades visuais
+No quarto, cama, cômoda, guarda-roupa e criado-mudo possuem colisões próprias. A esposa aparece antes do desaparecimento. Os objetos de pista permanecem independentes do fundo.
 
-A lista `furniture` descreve os sprites desenhados na sala: identificador, tipo, arquivo, posição, largura e camada de profundidade. A colisão física correspondente deve ser declarada separadamente em `rooms.living.colliders`.
+## Ao adicionar um objeto ou cômodo
 
-Camadas:
-- `wall`: desenhada atrás do personagem.
-- `floor`: decoração do piso, atrás do personagem.
-- `foreground`: móvel desenhado conforme a posição vertical do personagem.
+1. Coloque o PNG transparente em sua pasta de categoria.
+2. Cadastre o objeto visual em `SCENE_PROPS`.
+3. Defina `sortY` pela linha de profundidade do móvel.
+4. Crie colisores pequenos para a estrutura física, não para a imagem inteira.
+5. Cadastre o hotspot e o evento narrativo separadamente.
+6. Teste passagem por trás, pela frente e pelas laterais no Safari horizontal.
 
-## Corredor e quarto do prólogo
-
-O corredor usa uma leitura em perspectiva com três referências claras: a porta da frente ao fundo, a sala à esquerda e o quarto à direita. O hotspot `noise` fica sobre a porta da frente; o objetivo depois da inspeção é retornar pela saída do quarto.
-
-No quarto, as pistas `window`, `trace` e `symbol` têm alvos de toque ampliados por `hitRadius`. A cama permanece como obstáculo físico independente. Depois que o desaparecimento é revelado, os três pontos recebem marcadores visuais discretos. Antes disso, a esposa aparece deitada na cama durante a etapa noturna.
-
-## Limites e proteção
-
-O personagem só pode caminhar dentro de `walkablePolygon`, dentro do retângulo `walk` e fora dos `colliders`. O caminho automático usa essas mesmas regras. Cliques fora do piso são recusados. Posições antigas carregadas do salvamento são corrigidas para um ponto caminhável.
-
-## Ao criar uma sala nova
-
-1. Defina `walk` e desenhe o `walkablePolygon` sobre o piso visível.
-2. Adicione cada obstáculo em `colliders`, com identificador próprio e `blocksMovement: true`.
-3. Cadastre hotspots em `objects`, com identificadores únicos, categoria e ponto visual de clique.
-4. Defina o comportamento narrativo de cada hotspot em `interact()`.
-5. Posicione a entrada e a saída dentro da área caminhável.
-6. Teste cantos, bordas, móveis e aproximação dos objetos no Safari em orientação horizontal.
-
-**Regra prática:** a arte mostra o cenário; o polígono define o piso; os colliders definem o que bloqueia; os hotspots definem o que pode ser investigado.
+**Regra prática:** o fundo estabelece o espaço; o PNG estabelece a aparência; `sortY` estabelece a oclusão; os colliders estabelecem os bloqueios; os hotspots estabelecem as interações.
