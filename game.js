@@ -621,6 +621,25 @@ const SCENE_PROPS={
   {id:"bedsideTable",asset:"mesa_cabeceira",x:790,y:505,w:115,h:85,sortY:490}
  ]
 };
+const SCENE_PROP_DEFINITIONS={
+ living_rug:{kind:"decoration",properties:{inspectable:false,depthSorting:"y-axis"},flags:{}},
+ living_sofa:{kind:"furniture",properties:{usable:true,blocksMovement:true,depthSorting:"y-axis"},flags:{inspected:false},colliderIds:["sofa_footprint"]},
+ living_armchair:{kind:"furniture",properties:{usable:true,blocksMovement:true,depthSorting:"y-axis"},flags:{inspected:false},colliderIds:["armchair_footprint"]},
+ fire:{kind:"environment",properties:{inspectable:true,blocksMovement:true,depthSorting:"y-axis"},flags:{inspected:false},colliderIds:["fireplace_front"]},
+ dinner:{kind:"furniture",properties:{usable:true,blocksMovement:true,depthSorting:"y-axis",interaction:"meal"},flags:{mealStarted:false,mealCompleted:false},colliderIds:["dining_table_footprint","dining_table_far_leg"]},
+ bookcase:{kind:"furniture",properties:{inspectable:true,blocksMovement:true,depthSorting:"y-axis"},flags:{inspected:false},colliderIds:["bookcase_footprint"]},
+ bedroom_rug:{kind:"decoration",properties:{inspectable:false,depthSorting:"y-axis"},flags:{}},
+ dresser:{kind:"furniture",properties:{inspectable:true,blocksMovement:true,depthSorting:"y-axis"},flags:{inspected:false},colliderIds:["dresser_collision"]},
+ wardrobe:{kind:"furniture",properties:{inspectable:true,blocksMovement:true,depthSorting:"y-axis"},flags:{inspected:false},colliderIds:["wardrobe_collision"]},
+ bed:{kind:"furniture",properties:{usable:true,blocksMovement:true,depthSorting:"y-axis",interaction:"sleep"},flags:{used:false},colliderIds:["bed_collision","bed_far_leg"]},
+ bedsideTable:{kind:"furniture",properties:{inspectable:true,blocksMovement:true,depthSorting:"y-axis"},flags:{inspected:false},colliderIds:["bedside_collision"]}
+};
+Object.values(SCENE_PROPS).flat().forEach(prop=>{
+ const def=SCENE_PROP_DEFINITIONS[prop.id]||{};
+ prop.kind=def.kind||"furniture";prop.properties={...(def.properties||{})};
+ prop.flags={...(def.flags||{}),...(state.objectFlags[prop.id]||{})};
+ prop.colliderIds=def.colliderIds||[];
+});
 const legacyAtlases={detectiveAtlas:new Image(),wifeAtlas:new Image()};
 legacyAtlases.detectiveAtlas.src="assets/characters/legacy/detective_atlas.png?v=20261208k";
 legacyAtlases.wifeAtlas.src="assets/characters/legacy/wife_atlas.png?v=20261208k";
