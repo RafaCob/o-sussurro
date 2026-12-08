@@ -589,25 +589,26 @@ const sceneFiles={living:"living-room-1926.jpg",hall:"hallway-1926.jpg",bedroomB
 Object.entries(sceneBackgrounds).forEach(([key,img])=>{
  img.onload=()=>console.info("Cenário carregado:",key,img.naturalWidth+"×"+img.naturalHeight);
  img.onerror=()=>console.error("Falha ao carregar cenário:",key,"assets/scenes/"+sceneFiles[key]);
- img.src="assets/scenes/"+sceneFiles[key]+"?v=20261208p2";
+ img.src="assets/scenes/"+sceneFiles[key]+"?v=20261208p3";
 });
 const CHARACTER_FRAMES={detective:{},wife:{}};
 const CHARACTER_DIRECTIONS=["north","south","east","west"];
+const CHARACTER_FRAME_COUNTS={detective:8,wife:4};
 for(const character of ["detective","wife"]){
  for(const dir of CHARACTER_DIRECTIONS){
   CHARACTER_FRAMES[character][dir]=[];
-  for(let frame=1;frame<=4;frame++){
+  for(let frame=1;frame<=CHARACTER_FRAME_COUNTS[character];frame++){
    const img=new Image();
    img.onload=()=>console.info("Frame carregado:",character,dir,frame,img.naturalWidth+"×"+img.naturalHeight);
    img.onerror=()=>console.warn("Falha no frame:",character,dir,frame);
-   img.src="assets/source/character-frames/"+character+"/"+dir+"-"+String(frame).padStart(2,"0")+".png?v=20261208p2";
+   img.src="assets/source/character-frames/"+character+"/"+dir+"-"+String(frame).padStart(2,"0")+".png?v=20261208p3";
    CHARACTER_FRAMES[character][dir].push(img);
   }
  }
 }
 const FURNITURE_IMAGES={};
 const FURNITURE_FILES=["sofa","poltrona","lareira","mesa_jantar","cristaleira","tapete","cama_casal","guarda_roupa","escrivaninha","mesa_cabeceira"];
-FURNITURE_FILES.forEach(id=>{const img=new Image();img.onload=()=>console.info("Móvel carregado:",id);img.onerror=()=>console.warn("Falha ao carregar móvel:",id);img.src="assets/interiors/furniture/"+id+".png?v=20261208p2";FURNITURE_IMAGES[id]=img;});
+FURNITURE_FILES.forEach(id=>{const img=new Image();img.onload=()=>console.info("Móvel carregado:",id);img.onerror=()=>console.warn("Falha ao carregar móvel:",id);img.src="assets/interiors/furniture/"+id+".png?v=20261208p3";FURNITURE_IMAGES[id]=img;});
 const SCENE_PROPS={
  living:[
   {id:"living_rug",asset:"tapete",x:190,y:540,w:650,h:92,layer:"floor"},
@@ -643,21 +644,13 @@ Object.values(SCENE_PROPS).flat().forEach(prop=>{
  prop.flags={...(def.flags||{}),...(state.objectFlags[prop.id]||{})};
  prop.colliderIds=def.colliderIds||[];
 });
-const legacyAtlases={detectiveAtlas:new Image(),wifeAtlas:new Image()};
-legacyAtlases.detectiveAtlas.src="assets/characters/legacy/detective_atlas.png?v=20261208p2";
-legacyAtlases.wifeAtlas.src="assets/characters/legacy/wife_atlas.png?v=20261208p2";
 function drawDirectionalSprite(character,dir,frame,x,y,height){
  const frames=CHARACTER_FRAMES[character]?.[dir]||[];
- const idx=Math.max(0,Math.min(3,frame));
+ const idx=Math.max(0,Math.min(frames.length-1,frame));
  const img=frames[idx]||frames[0];
  if(img&&img.complete&&img.naturalWidth&&img.naturalHeight){
   const w=height*(img.naturalWidth/img.naturalHeight);
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,x-w/2,y-height,w,height);ctx.restore();return true;
- }
- const atlas=character==="wife"?legacyAtlases.wifeAtlas:legacyAtlases.detectiveAtlas;
- if(atlas.complete&&atlas.naturalWidth){
-  const fw=atlas.naturalWidth/6,fh=atlas.naturalHeight,w=height*(fw/fh);
-  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(atlas,0,0,fw,fh,x-w/2,y-height,w,height);ctx.restore();return true;
  }
  return false;
 }
@@ -683,7 +676,7 @@ function updatePlayer(dt){
   p.moving=p.path.length>0;
   if(!p.moving&&state.pendingObject){const targetObject=state.pendingObject;state.pendingObject=null;interact(targetObject)}
   p.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?"east":"west"):(dy>0?"south":"north");
-  if(p.moving){p.animElapsed+=dt;while(p.animElapsed>=0.12){p.animElapsed-=0.12;p.animFrame=(p.animFrame+1)%4;}}else{p.animFrame=0;p.animElapsed=0;}
+  if(p.moving){p.animElapsed+=dt;while(p.animElapsed>=0.12){p.animElapsed-=0.12;p.animFrame=(p.animFrame+1)%CHARACTER_FRAME_COUNTS.detective;}}else{p.animFrame=0;p.animElapsed=0;}
  }
  if(!walkable(p.x,p.y)){const safe=clampToWalkable(p.x,p.y);p.x=safe.x;p.y=safe.y;p.path=[];p.moving=false;state.pendingObject=null}
 }
@@ -702,8 +695,8 @@ function drawSceneEntities(t){
  }}));
  if(!state.story.disappearanceSeen&&(state.room==="living"||state.room==="bedroom")){
   const wifePos=state.room==="living"?{x:475,y:510}:{x:600,y:510};
-  const wifeDir=p.x<wifePos.x?"west":"east";
-  const wifeFrame=1;
+  const wifeDir="south";
+  const wifeFrame=0;
   entities.push({sortY:wifePos.y,draw:()=>drawCharacterEntity("wife",wifeDir,wifeFrame,wifePos.x,wifePos.y,1)});
  }
  entities.push({sortY:p.y,draw:()=>drawCharacterEntity("detective",p.dir,p.moving?p.animFrame:0,p.x,p.y,depth)});
