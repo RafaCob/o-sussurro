@@ -28,7 +28,19 @@ living:{name:"A CASA · SALA DE ESTAR",walk:{x:0,y:420,w:960,h:120},walkablePoly
 {id:"fireplace_front",ownerId:"fire",type:"environment",x:420,y:455,w:105,h:28,blocksMovement:true},
 {id:"dining_table_footprint",ownerId:"dinner",type:"furniture",x:675,y:465,w:260,h:42,blocksMovement:true},
 {id:"bookcase_footprint",ownerId:"bookcase",type:"furniture",x:855,y:435,w:85,h:32,blocksMovement:true}
-],objects:[hall:{name:"A CASA · CORREDOR",walk:{x:20,y:420,w:920,h:120},walkablePolygon:[{x:22,y:420},{x:938,y:420},{x:958,y:540},{x:2,y:540}],colliders:[],objects:[
+],objects:[
+{id:"wife",type:"character",x:475,y:485,r:34,label:"Sua esposa",hitRadius:72,hintX:475,hintY:485,approach:{mode:"nearest_walkable",radius:76}},
+{id:"fire",type:"environment",x:470,y:370,r:42,label:"Lareira",hitRadius:66,hintX:470,hintY:425,approach:{mode:"floor_front",radius:80}},
+{id:"portrait",type:"wall_object",x:338,y:158,r:38,label:"Retrato na parede",hitRadius:64,hintX:338,hintY:425,approach:{mode:"floor_front",radius:90}},
+{id:"photoSummer",type:"wall_object",x:620,y:170,r:42,label:"Quadro da costa",hitRadius:66,hintX:620,hintY:425,approach:{mode:"floor_front",radius:90}},
+{id:"clock",type:"wall_object",x:430,y:285,r:32,label:"Relógio sobre a lareira",hitRadius:62,hintX:430,hintY:425,approach:{mode:"floor_front",radius:75}},
+{id:"schoolwork",type:"surface_object",x:690,y:282,r:35,label:"Livros e papéis da escola",hitRadius:66,hintX:690,hintY:425,approach:{mode:"floor_front",radius:80}},
+{id:"letter",type:"surface_object",x:735,y:275,r:24,label:"Bilhete sobre o aparador",hitRadius:54,hintX:735,hintY:425,approach:{mode:"floor_front",radius:80}},
+{id:"dinner",type:"furniture",x:790,y:390,r:58,label:"Mesa de jantar",hitRadius:76,hintX:790,hintY:515,approach:{mode:"nearest_walkable",radius:135}},
+{id:"bookcase",type:"furniture",x:895,y:270,r:42,label:"Cristaleira",hitRadius:68,hintX:895,hintY:425,approach:{mode:"floor_front",radius:100}},
+{id:"hallDoor",type:"door",x:945,y:455,touchX:940,touchY:490,r:48,label:"Passagem para o corredor",hitRadius:72,hintX:920,hintY:490,approach:{mode:"nearest_walkable",radius:70}}
+]},
+hall:{name:"A CASA · CORREDOR",walk:{x:20,y:420,w:920,h:120},walkablePolygon:[{x:22,y:420},{x:938,y:420},{x:958,y:540},{x:2,y:540}],colliders:[],objects:[
 {id:"livingDoor",type:"door",x:185,y:345,touchX:185,touchY:485,r:48,label:"Porta da sala de estar",hitRadius:76,hintX:185,hintY:485,approach:{mode:"nearest_walkable",radius:35}},
 {id:"noise",type:"clue",x:480,y:345,r:48,label:"Porta da frente · investigar o ruído",hitRadius:78,hintX:480,hintY:475,approach:{mode:"floor_front",radius:90}},
 {id:"bedroomDoor",type:"door",x:775,y:345,touchX:775,touchY:485,r:48,label:"Porta do quarto do casal",hitRadius:76,hintX:775,hintY:485,approach:{mode:"nearest_walkable",radius:35}}]},
