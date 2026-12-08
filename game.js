@@ -493,43 +493,16 @@ const detectiveAtlas=new Image(),wifeAtlas=new Image();
 let detectiveAtlasReady=null,wifeAtlasReady=null;
 const CHARACTER_FRAME_W=48,CHARACTER_FRAME_H=90;
 function prepareCharacterAtlas(image){
- const canvas=document.createElement("canvas");
- canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
- const c=canvas.getContext("2d",{willReadFrequently:true});
- c.imageSmoothingEnabled=false;c.drawImage(image,0,0);
- // Remove matte escuro por conectividade, não por cor global: contornos e roupas
- // pretas permanecem porque só pixels escuros ligados às bordas de cada quadro saem.
- const frameCount=Math.floor(canvas.width/CHARACTER_FRAME_W);
- for(let frame=0;frame<frameCount;frame++){
-  const x0=frame*CHARACTER_FRAME_W;
-  const pixels=c.getImageData(x0,0,CHARACTER_FRAME_W,CHARACTER_FRAME_H);
-  const d=pixels.data,seen=new Uint8Array(CHARACTER_FRAME_W*CHARACTER_FRAME_H);
-  const queue=[];
-  const isMatte=(idx)=>{
-   const k=idx*4,r=d[k],g=d[k+1],b=d[k+2];
-   return d[k+3]>0 && Math.max(r,g,b)<42 && Math.max(r,g,b)-Math.min(r,g,b)<18;
-  };
-  const add=(x,y)=>{
-   if(x<0||y<0||x>=CHARACTER_FRAME_W||y>=CHARACTER_FRAME_H)return;
-   const idx=y*CHARACTER_FRAME_W+x;
-   if(!seen[idx]&&isMatte(idx)){seen[idx]=1;queue.push(idx)}
-  };
-  for(let x=0;x<CHARACTER_FRAME_W;x++){add(x,0);add(x,CHARACTER_FRAME_H-1)}
-  for(let y=0;y<CHARACTER_FRAME_H;y++){add(0,y);add(CHARACTER_FRAME_W-1,y)}
-  for(let q=0;q<queue.length;q++){
-   const idx=queue[q],x=idx%CHARACTER_FRAME_W,y=(idx/CHARACTER_FRAME_W)|0;
-   d[idx*4+3]=0;add(x-1,y);add(x+1,y);add(x,y-1);add(x,y+1);
-  }
-  c.putImageData(pixels,x0,0);
- }
- return canvas;
+ // Os PNGs oficiais já possuem transparência. Não aplicar remoção por flood-fill:
+ // ela pode apagar pixels escuros dos contornos laterais dos sprites frontais.
+ return image;
 }
 detectiveAtlas.onload=()=>{detectiveAtlasReady=prepareCharacterAtlas(detectiveAtlas);console.info("Sprites do protagonista carregados",detectiveAtlas.naturalWidth,detectiveAtlas.naturalHeight);};
 wifeAtlas.onload=()=>{wifeAtlasReady=prepareCharacterAtlas(wifeAtlas);console.info("Sprites da esposa carregados",wifeAtlas.naturalWidth,wifeAtlas.naturalHeight);};
 detectiveAtlas.onerror=()=>console.warn("Não foi possível carregar assets/characters/detective_atlas.png");
 wifeAtlas.onerror=()=>console.warn("Não foi possível carregar assets/characters/wife_atlas.png");
-detectiveAtlas.src="assets/characters/detective_atlas.png?v=20261208b";
-wifeAtlas.src="assets/characters/wife_atlas.png?v=20261208b";
+detectiveAtlas.src="assets/characters/detective_atlas.png?v=20261208c";
+wifeAtlas.src="assets/characters/wife_atlas.png?v=20261208c";
 function drawCharacter(imageRow,frame,x,y,width,height,flip=false){
  const atlas=imageRow===1?wifeAtlasReady:detectiveAtlasReady;
  if(!atlas)return false;
@@ -539,7 +512,7 @@ function drawCharacter(imageRow,frame,x,y,width,height,flip=false){
  else ctx.drawImage(atlas,sx,0,CHARACTER_FRAME_W,CHARACTER_FRAME_H,x-width/2,y-height,width,height);
  ctx.restore();return true;
 }
-function drawWife(){if(state.story.disappearanceSeen||state.room!=="living")return;const x=475,y=485;ctx.fillStyle="#080d0dcc";ctx.beginPath();ctx.ellipse(x,y,19,6,0,0,Math.PI*2);ctx.fill();drawCharacter(1,0,x,y,62,116);}
+function drawWife(){if(state.story.disappearanceSeen||state.room!=="living")return;const x=475,y=485;ctx.fillStyle="#080d0dcc";ctx.beginPath();ctx.ellipse(x,y,19,6,0,0,Math.PI*2);ctx.fill();drawCharacter(1,0,x,y,82,150);}
 function drawRoom(){ctx.clearRect(0,0,W,H);const key=state.room==="bedroom"?(state.story.disappearanceSeen?"bedroomAfter":"bedroomBefore"):state.room;const img=sceneBackgrounds[key];if(img&&img.complete&&img.naturalWidth)ctx.drawImage(img,0,0,W,H);else{ctx.fillStyle="#211f1d";ctx.fillRect(0,0,W,H)}if(state.room==="living")drawWife();rooms[state.room].objects.forEach(o=>{const hx=o.hintX??o.x,hy=o.hintY??o.y;if(Math.hypot(state.player.x-hx,state.player.y-hy)<112){ctx.fillStyle="#ead9b6";ctx.font="12px Georgia";ctx.textAlign="center";ctx.shadowColor="#000";ctx.shadowBlur=5;ctx.fillText(o.label,hx,hy-12);ctx.shadowBlur=0;}});}
 function drawPlayer(dt){
  const p=state.player;
@@ -553,8 +526,10 @@ function drawPlayer(dt){
  if(!walkable(p.x,p.y)){const safe=clampToWalkable(p.x,p.y);p.x=safe.x;p.y=safe.y;p.path=[];p.moving=false;state.pendingObject=null}
  const floorTop=rooms[state.room].walk.y;
  const floorProgress=Math.max(0,Math.min(1,(p.y-floorTop)/Math.max(1,540-floorTop)));
- const depth=.88+floorProgress*.20;
- const width=62*depth,height=118*depth;
+ const depth=.94+floorProgress*.20;
+ // Altura calibrada pela mobília: o personagem deve ficar próximo à altura
+ // visível de uma cadeira da mesa, sem parecer miniatura no novo cenário.
+ const width=82*depth,height=154*depth;
  ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(p.x,p.y,18*depth,6*depth,0,0,Math.PI*2);ctx.fill();ctx.restore();
  const frame=p.moving?2+(Math.floor(performance.now()/145)%4):(p.dir==="east"||p.dir==="west"?1:0);
  if(!drawCharacter(0,frame,p.x,p.y,width,height,p.dir==="west")){
