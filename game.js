@@ -80,8 +80,8 @@ function portalAt(x,y){
 const OBJECT_DEFINITIONS={
  detective:{kind:"character",properties:{role:"protagonist",age:32,occupation:"detetive particular",movement:"tap-to-walk",collisionAnchor:"feet"},flags:{controlled:true}},
  wife:{kind:"character",properties:{role:"wife",occupation:"professora",presence:"living-room-until-disappearance",dialogue:"wife-dialogue"},flags:{introduced:false,spokenTo:false,disappearanceObserved:false},triggers:{onInteract:"talkToWife"}},
- fire:{kind:"environment",properties:{role:"fireplace",heatSource:true,inspectable:true,collision:"front-hearth-boundary"},flags:{inspected:false},triggers:{onInteract:"inspectFire"}},
- dinner:{kind:"furniture",properties:{role:"dining-table",usable:true,blocksMovement:true,interaction:"meal"},flags:{mealStarted:false,mealCompleted:false},triggers:{onInteract:"startDinner"},colliderIds:["dining_table_left_leg","dining_table_right_leg"]},
+ fire:{kind:"environment",properties:{role:"fireplace",heatSource:true,inspectable:true,collision:"front-hearth-boundary"},flags:{inspected:false},colliderIds:["fireplace_front"],triggers:{onInteract:"inspectFire"}},
+ dinner:{kind:"furniture",properties:{role:"dining-table",usable:true,blocksMovement:true,interaction:"meal"},flags:{mealStarted:false,mealCompleted:false},triggers:{onInteract:"startDinner"},colliderIds:["dining_table_footprint","dining_table_far_leg"]},
  hallDoor:{kind:"portal",properties:{connects:["living","hall"],oneWay:false,activation:"wide-doorway-zone"},flags:{used:false}},
  livingDoor:{kind:"portal",properties:{connects:["hall","living"],oneWay:false,activation:"wide-doorway-zone"},flags:{used:false}},
  bedroomDoor:{kind:"portal",properties:{connects:["hall","bedroom"],oneWay:false,activation:"wide-doorway-zone"},flags:{used:false}},
@@ -96,10 +96,13 @@ const OBJECT_DEFINITIONS={
  trace:{kind:"clue",properties:{inspectable:true,clueType:"salt-water"},flags:{collected:false}},
  symbol:{kind:"clue",properties:{inspectable:true,clueType:"fallen-book"},flags:{collected:false}},
  bedroomPainting:{kind:"wall-object",properties:{inspectable:true},flags:{inspected:false}},
- dresser:{kind:"furniture",properties:{inspectable:true,blocksMovement:true},flags:{inspected:false}},
- bedsideTable:{kind:"furniture",properties:{inspectable:true,blocksMovement:true},flags:{inspected:false}} ,
- bookcase:{kind:"furniture",properties:{inspectable:true,blocksMovement:true},flags:{inspected:false}},
- bed:{kind:"furniture",properties:{usable:true,blocksMovement:true,interaction:"sleep"},flags:{used:false},triggers:{onInteract:"startNight"}}
+ dresser:{kind:"furniture",properties:{inspectable:true,blocksMovement:true},flags:{inspected:false},colliderIds:["dresser_collision"]},
+ bedsideTable:{kind:"furniture",properties:{inspectable:true,blocksMovement:true},flags:{inspected:false},colliderIds:["bedside_collision"]},
+ wardrobe:{kind:"furniture",properties:{inspectable:true,blocksMovement:true},flags:{inspected:false},colliderIds:["wardrobe_collision"]},
+ living_sofa:{kind:"furniture",properties:{inspectable:true,blocksMovement:true,depthSorting:"y-axis"},flags:{inspected:false},colliderIds:["sofa_footprint"]},
+ living_armchair:{kind:"furniture",properties:{inspectable:true,blocksMovement:true,depthSorting:"y-axis"},flags:{inspected:false},colliderIds:["armchair_footprint"]},
+ bookcase:{kind:"furniture",properties:{inspectable:true,blocksMovement:true},flags:{inspected:false},colliderIds:["bookcase_footprint"]},
+ bed:{kind:"furniture",properties:{usable:true,blocksMovement:true,interaction:"sleep",depthSorting:"y-axis"},flags:{used:false},triggers:{onInteract:"startNight"},colliderIds:["bed_collision","bed_far_leg"]}
 };
 Object.values(rooms).forEach(room=>room.objects.forEach(o=>{
  const def=OBJECT_DEFINITIONS[o.id]||{};
