@@ -501,18 +501,34 @@ detectiveAtlas.onload=()=>{detectiveAtlasReady=prepareCharacterAtlas(detectiveAt
 wifeAtlas.onload=()=>{wifeAtlasReady=prepareCharacterAtlas(wifeAtlas);console.info("Sprites da esposa carregados",wifeAtlas.naturalWidth,wifeAtlas.naturalHeight);};
 detectiveAtlas.onerror=()=>console.warn("Não foi possível carregar assets/characters/detective_atlas.png");
 wifeAtlas.onerror=()=>console.warn("Não foi possível carregar assets/characters/wife_atlas.png");
-detectiveAtlas.src="assets/characters/detective_atlas.png?v=20261208c";
-wifeAtlas.src="assets/characters/wife_atlas.png?v=20261208c";
+detectiveAtlas.src="assets/characters/detective_atlas.png?v=20261208d";
+wifeAtlas.src="assets/characters/wife_atlas.png?v=20261208d";
 function drawCharacter(imageRow,frame,x,y,width,height,flip=false){
  const atlas=imageRow===1?wifeAtlasReady:detectiveAtlasReady;
  if(!atlas)return false;
  const sx=frame*CHARACTER_FRAME_W;
  ctx.save();ctx.imageSmoothingEnabled=false;
- if(flip){ctx.translate(x,y);ctx.scale(-1,1);ctx.drawImage(atlas,sx,0,CHARACTER_FRAME_W,CHARACTER_FRAME_H,-width/2,-height,width,height)}
- else ctx.drawImage(atlas,sx,0,CHARACTER_FRAME_W,CHARACTER_FRAME_H,x-width/2,y-height,width,height);
+ if(flip){
+  ctx.translate(x,y);ctx.scale(-1,1);
+  ctx.drawImage(atlas,sx,0,CHARACTER_FRAME_W,CHARACTER_FRAME_H,-width/2,-height,width,height);
+ }else{
+  ctx.drawImage(atlas,sx,0,CHARACTER_FRAME_W,CHARACTER_FRAME_H,x-width/2,y-height,width,height);
+  // O quadro frontal dos dois sprites tem o braço esquerdo muito junto ao limite
+  // da célula. Reaproveitamos o braço oposto espelhado apenas nessa pose parada,
+  // preservando o desenho original e evitando a sensação de membro truncado.
+  if(frame===0){
+   const sourceX=sx+34,sourceY=29,sourceW=12,sourceH=39;
+   const scaleX=width/CHARACTER_FRAME_W,scaleY=height/CHARACTER_FRAME_H;
+   ctx.save();
+   ctx.translate(x-width/2+14*scaleX,y-height+sourceY*scaleY);
+   ctx.scale(-1,1);
+   ctx.drawImage(atlas,sourceX,sourceY,sourceW,sourceH,0,0,sourceW*scaleX,sourceH*scaleY);
+   ctx.restore();
+  }
+ }
  ctx.restore();return true;
 }
-function drawWife(){if(state.story.disappearanceSeen||state.room!=="living")return;const x=475,y=485;ctx.fillStyle="#080d0dcc";ctx.beginPath();ctx.ellipse(x,y,19,6,0,0,Math.PI*2);ctx.fill();drawCharacter(1,0,x,y,82,150);}
+function drawWife(){if(state.story.disappearanceSeen||state.room!=="living")return;const x=475,y=485;ctx.fillStyle="#080d0dcc";ctx.beginPath();ctx.ellipse(x,y,19,6,0,0,Math.PI*2);ctx.fill();drawCharacter(1,0,x,y,88,164);}
 function drawRoom(){ctx.clearRect(0,0,W,H);const key=state.room==="bedroom"?(state.story.disappearanceSeen?"bedroomAfter":"bedroomBefore"):state.room;const img=sceneBackgrounds[key];if(img&&img.complete&&img.naturalWidth)ctx.drawImage(img,0,0,W,H);else{ctx.fillStyle="#211f1d";ctx.fillRect(0,0,W,H)}if(state.room==="living")drawWife();rooms[state.room].objects.forEach(o=>{const hx=o.hintX??o.x,hy=o.hintY??o.y;if(Math.hypot(state.player.x-hx,state.player.y-hy)<112){ctx.fillStyle="#ead9b6";ctx.font="12px Georgia";ctx.textAlign="center";ctx.shadowColor="#000";ctx.shadowBlur=5;ctx.fillText(o.label,hx,hy-12);ctx.shadowBlur=0;}});}
 function drawPlayer(dt){
  const p=state.player;
@@ -529,7 +545,7 @@ function drawPlayer(dt){
  const depth=.94+floorProgress*.20;
  // Altura calibrada pela mobília: o personagem deve ficar próximo à altura
  // visível de uma cadeira da mesa, sem parecer miniatura no novo cenário.
- const width=82*depth,height=154*depth;
+ const width=88*depth,height=166*depth;
  ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(p.x,p.y,18*depth,6*depth,0,0,Math.PI*2);ctx.fill();ctx.restore();
  const frame=p.moving?2+(Math.floor(performance.now()/145)%4):(p.dir==="east"||p.dir==="west"?1:0);
  if(!drawCharacter(0,frame,p.x,p.y,width,height,p.dir==="west")){
