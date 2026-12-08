@@ -50,6 +50,15 @@ bedroom:{name:"A CASA · QUARTO DO CASAL",walk:{x:0,y:420,w:960,h:120},walkableP
 {id:"bed_collision",ownerId:"bed",type:"furniture",x:535,y:460,w:270,h:52,blocksMovement:true},
 {id:"bedside_collision",ownerId:"bedsideTable",type:"furniture",x:805,y:480,w:85,h:22,blocksMovement:true}
 ],objects:[
+{id:"bed",type:"furniture",x:650,y:390,r:78,label:"Cama do casal",hitRadius:96,hintX:650,hintY:500,approach:{mode:"nearest_walkable",radius:110}},
+{id:"window",type:"wall_object",x:790,y:195,r:50,label:"Janela",hitRadius:84,hintX:790,hintY:475,approach:{mode:"floor_front",radius:80}},
+{id:"trace",type:"floor_clue",x:815,y:455,r:38,label:"Água no assoalho",hitRadius:86,hintX:815,hintY:500,approach:{mode:"nearest_walkable",radius:58}},
+{id:"symbol",type:"floor_clue",x:715,y:505,r:34,label:"Livro caído",hitRadius:82,hintX:715,hintY:515,approach:{mode:"nearest_walkable",radius:58}},
+{id:"bedroomPainting",type:"wall_object",x:180,y:220,r:38,label:"Quadro da costa",hitRadius:66,hintX:180,hintY:475,approach:{mode:"floor_front",radius:90}},
+{id:"dresser",type:"furniture",x:160,y:365,r:48,label:"Escrivaninha",hitRadius:76,hintX:160,hintY:475,approach:{mode:"floor_front",radius:70}},
+{id:"bedsideTable",type:"furniture",x:850,y:385,r:34,label:"Criado-mudo e livros",hitRadius:70,hintX:850,hintY:475,approach:{mode:"floor_front",radius:65}},
+{id:"bedroomHall",type:"door",x:35,y:350,touchX:75,touchY:485,r:42,label:"Porta para o corredor",hitRadius:78,hintX:75,hintY:485,approach:{mode:"nearest_walkable",radius:35}}
+]}
 };
 
 // Portais de cômodo: a área de ativação cobre a abertura visual da porta e sua soleira.
