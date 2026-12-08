@@ -16,14 +16,14 @@ const state={
  player:{x:420,y:515,speed:112,dir:"south",moving:false,path:[]},
  panel:null,dialogue:null,dialogueQueue:[],dialogueOnClose:null,
  journal:[],inventory:[],story:freshStory(),toastTimer:0,lastTime:0,
- pendingObject:null,started:false
+ pendingObject:null,objectFlags:{},started:false
 };
 
 const rooms={
 living:{name:"A CASA · SALA DE ESTAR",walk:{x:0,y:470,w:960,h:70},walkablePolygon:[{x:12,y:470},{x:948,y:470},{x:960,y:540},{x:0,y:540}],colliders:[
 {id:"armchair_collision",type:"furniture",x:70,y:500,w:140,h:30,blocksMovement:true},
-{id:"dining_table_left_leg",type:"furniture",x:550,y:505,w:24,h:30,blocksMovement:true},
-{id:"dining_table_right_leg",type:"furniture",x:835,y:505,w:24,h:30,blocksMovement:true}
+{id:"dining_table_left_leg",ownerId:"dinner",type:"furniture",x:550,y:505,w:24,h:30,blocksMovement:true},
+{id:"dining_table_right_leg",ownerId:"dinner",type:"furniture",x:835,y:505,w:24,h:30,blocksMovement:true}
 ],objects:[
 {id:"wife",type:"character",x:475,y:485,r:34,label:"Sua esposa",hitRadius:72,hintX:475,hintY:485,approach:{mode:"nearest_walkable",radius:76}},
 {id:"fire",type:"environment",x:342,y:370,r:42,label:"Lareira",hitRadius:66,hintX:342,hintY:425,approach:{mode:"floor_front",radius:80}},
@@ -34,11 +34,11 @@ living:{name:"A CASA · SALA DE ESTAR",walk:{x:0,y:470,w:960,h:70},walkablePolyg
 {id:"letter",type:"surface_object",x:735,y:275,r:24,label:"Bilhete sobre o aparador",hitRadius:54,hintX:735,hintY:425,approach:{mode:"floor_front",radius:80}},
 {id:"dinner",type:"furniture",x:700,y:390,r:58,label:"Mesa de jantar",hitRadius:76,hintX:700,hintY:515,approach:{mode:"nearest_walkable",radius:135}},
 {id:"bookcase",type:"furniture",x:92,y:270,r:42,label:"Estante de livros",hitRadius:68,hintX:92,hintY:425,approach:{mode:"floor_front",radius:100}},
-{id:"hallDoor",type:"door",x:945,y:455,r:48,label:"Passagem para o corredor",hitRadius:72,hintX:920,hintY:490,approach:{mode:"nearest_walkable",radius:70}}]},
+{id:"hallDoor",type:"door",x:945,y:455,touchX:940,touchY:490,r:48,label:"Passagem para o corredor",hitRadius:72,hintX:920,hintY:490,approach:{mode:"nearest_walkable",radius:70}}]},
 hall:{name:"A CASA · CORREDOR",walk:{x:20,y:478,w:920,h:62},walkablePolygon:[{x:22,y:478},{x:938,y:478},{x:958,y:540},{x:2,y:540}],colliders:[],objects:[
-{id:"livingDoor",type:"door",x:185,y:345,r:48,label:"Porta da sala de estar",hitRadius:76,hintX:185,hintY:475,approach:{mode:"floor_front",radius:90}},
+{id:"livingDoor",type:"door",x:185,y:345,touchX:185,touchY:485,r:48,label:"Porta da sala de estar",hitRadius:76,hintX:185,hintY:485,approach:{mode:"nearest_walkable",radius:35}},
 {id:"noise",type:"clue",x:480,y:345,r:48,label:"Porta da frente · investigar o ruído",hitRadius:78,hintX:480,hintY:475,approach:{mode:"floor_front",radius:90}},
-{id:"bedroomDoor",type:"door",x:775,y:345,r:48,label:"Porta do quarto do casal",hitRadius:76,hintX:775,hintY:475,approach:{mode:"floor_front",radius:90}}]},
+{id:"bedroomDoor",type:"door",x:775,y:345,touchX:775,touchY:485,r:48,label:"Porta do quarto do casal",hitRadius:76,hintX:775,hintY:485,approach:{mode:"nearest_walkable",radius:35}}]},
 bedroom:{name:"A CASA · QUARTO DO CASAL",walk:{x:0,y:455,w:960,h:85},walkablePolygon:[{x:10,y:455},{x:950,y:455},{x:960,y:540},{x:0,y:540}],colliders:[
 {id:"bed_collision",type:"furniture",x:245,y:395,w:470,h:52,blocksMovement:true},
 {id:"dresser_collision",type:"furniture",x:35,y:390,w:230,h:55,blocksMovement:true},
@@ -51,12 +51,45 @@ bedroom:{name:"A CASA · QUARTO DO CASAL",walk:{x:0,y:455,w:960,h:85},walkablePo
 {id:"bedroomPainting",type:"wall_object",x:180,y:220,r:38,label:"Quadro da costa",hitRadius:66,hintX:180,hintY:475,approach:{mode:"floor_front",radius:90}},
 {id:"dresser",type:"furniture",x:165,y:365,r:48,label:"Cômoda",hitRadius:76,hintX:165,hintY:475,approach:{mode:"floor_front",radius:70}},
 {id:"bedsideTable",type:"furniture",x:670,y:385,r:34,label:"Criado-mudo e livros",hitRadius:70,hintX:670,hintY:475,approach:{mode:"floor_front",radius:65}},
-{id:"bedroomHall",type:"door",x:35,y:350,r:42,label:"Porta para o corredor",hitRadius:78,hintX:55,hintY:475,approach:{mode:"floor_front",radius:85}}]}
+{id:"bedroomHall",type:"door",x:35,y:350,touchX:75,touchY:485,r:42,label:"Porta para o corredor",hitRadius:78,hintX:75,hintY:485,approach:{mode:"nearest_walkable",radius:35}}]}
 };
+
+// Portais de cômodo: a área de ativação cobre a abertura visual da porta e sua soleira.
+// Assim, a transição não depende de acertar um hotspot minúsculo no centro da parede.
+const ROOM_PORTALS={
+ living:[{id:"living_to_hall",x:835,y:350,w:125,h:190,to:"hall"}],
+ hall:[
+  {id:"hall_to_living",x:105,y:350,w:160,h:190,to:"living"},
+  {id:"hall_to_bedroom",x:695,y:350,w:165,h:190,to:"bedroom"}
+ ],
+ bedroom:[{id:"bedroom_to_hall",x:0,y:350,w:145,h:190,to:"hall"}]
+};
+function portalAt(x,y){
+ return (ROOM_PORTALS[state.room]||[]).find(p=>x>=p.x&&x<=p.x+p.w&&y>=p.y&&y<=p.y+p.h)||null;
+}
 // Cada hotspot conserva seus metadados no próprio registro; o padrão de aproximação é calculado por categoria.
+const OBJECT_DEFINITIONS={
+ detective:{kind:"character",properties:{role:"protagonist",age:32,occupation:"detetive particular",movement:"tap-to-walk",collisionAnchor:"feet"},flags:{controlled:true}},
+ wife:{kind:"character",properties:{role:"wife",occupation:"professora",presence:"living-room-until-disappearance",dialogue:"wife-dialogue"},flags:{introduced:false,spokenTo:false,disappearanceObserved:false},triggers:{onInteract:"talkToWife"}},
+ fire:{kind:"environment",properties:{role:"fireplace",heatSource:true,inspectable:true,collision:"front-hearth-boundary"},flags:{inspected:false},triggers:{onInteract:"inspectFire"}},
+ dinner:{kind:"furniture",properties:{role:"dining-table",usable:true,blocksMovement:true,interaction:"meal"},flags:{mealStarted:false,mealCompleted:false},triggers:{onInteract:"startDinner"},colliderIds:["dining_table_left_leg","dining_table_right_leg"]},
+ hallDoor:{kind:"portal",properties:{connects:["living","hall"],oneWay:false,activation:"wide-doorway-zone"},flags:{used:false}},
+ livingDoor:{kind:"portal",properties:{connects:["hall","living"],oneWay:false,activation:"wide-doorway-zone"},flags:{used:false}},
+ bedroomDoor:{kind:"portal",properties:{connects:["hall","bedroom"],oneWay:false,activation:"wide-doorway-zone"},flags:{used:false}},
+ bedroomHall:{kind:"portal",properties:{connects:["bedroom","hall"],oneWay:false,activation:"wide-doorway-zone"},flags:{used:false}},
+ portrait:{kind:"wall-object",properties:{inspectable:true,location:"living-wall"},flags:{inspected:false}},
+ bookcase:{kind:"furniture",properties:{inspectable:true,blocksMovement:true},flags:{inspected:false}},
+ bed:{kind:"furniture",properties:{usable:true,blocksMovement:true,interaction:"sleep"},flags:{used:false},triggers:{onInteract:"startNight"}}
+};
 Object.values(rooms).forEach(room=>room.objects.forEach(o=>{
- o.interactive=true;
- o.blocksMovement=false;
+ const def=OBJECT_DEFINITIONS[o.id]||{};
+ o.kind=def.kind||o.type;
+ o.properties={...(def.properties||{}),...(o.properties||{})};
+ o.flags={...(def.flags||{}),...(state.objectFlags[o.id]||{}),...(o.flags||{})};
+ o.triggers={...(def.triggers||{}),...(o.triggers||{})};
+ o.colliderIds=def.colliderIds||o.colliderIds||[];
+ o.interactive=o.interactive!==false;
+ o.blocksMovement=!!o.blocksMovement;
  o.approach=o.approach||{mode:o.type==="wall_object"?"floor_front":"nearest_walkable",radius:Math.max(64,o.r+30)};
 }));
 
@@ -220,36 +253,63 @@ function moveTo(x,y,pending=null){
  if(!p.moving&&pending){interact(pending);state.pendingObject=null}
 }
 function nearestObject(x,y){
- // Hotspots de toque acompanham a área visível do objeto, não o raio de aproximação do personagem.
- const radiusByType={wall_object:25,surface_object:27,environment:30,furniture:32,door:39,character:36,clue:31,floor_clue:32};
- return rooms[state.room].objects.map(o=>({...o,d:Math.hypot(x-o.x,y-o.y),touchRadius:o.touchRadius??radiusByType[o.type]??30}))
-  .filter(o=>o.d<=o.touchRadius).sort((a,b)=>a.d-b.d)[0];
+ // Área de toque independente da área de aproximação: evitar que objetos capturem o piso ao redor.
+ const radiusByType={wall_object:22,surface_object:23,environment:25,furniture:26,door:28,character:30,clue:24,floor_clue:25};
+ return rooms[state.room].objects.map(o=>{
+  const tx=o.touchX??o.x,ty=o.touchY??o.y;
+  return {...o,d:Math.hypot(x-tx,y-ty),touchRadius:o.touchRadius??radiusByType[o.type]??24};
+ }).filter(o=>o.interactive&&o.d<=o.touchRadius).sort((a,b)=>a.d-b.d)[0];
 }
-function changeRoom(to){const from=state.room;state.room=to;const p=state.player;p.path=[];p.moving=false;state.pendingObject=null;if(to==="living"){p.x=from==="hall"?900:420;p.y=515}if(to==="hall"){p.x=from==="living"?185:from==="bedroom"?775:480;p.y=515}if(to==="bedroom"){p.x=850;p.y=515}const safe=clampToWalkable(p.x,p.y);p.x=safe.x;p.y=safe.y;$("location-label").textContent=rooms[to].name;save();if(to==="bedroom"&&state.story.soundChecked&&!state.story.disappearanceSeen)revealDisappearance();}
+function changeRoom(to){
+ const from=state.room;if(!rooms[to]||to===from)return;
+ state.room=to;
+ const p=state.player;p.path=[];p.moving=false;state.pendingObject=null;p.dir="south";
+ // Entradas posicionam o personagem ao lado da porta correspondente, não no extremo oposto do cômodo.
+ const spawns={
+  "living:hall":{x:900,y:515},
+  "hall:living":{x:185,y:515},
+  "hall:bedroom":{x:105,y:515},
+  "bedroom:hall":{x:775,y:515}
+ };
+ const spawn=spawns[from+":"+to]||{x:480,y:515};
+ const safe=clampToWalkable(spawn.x,spawn.y);p.x=safe.x;p.y=safe.y;
+ $("location-label").textContent=rooms[to].name;
+ const portalObject=rooms[from].objects.find(o=>o.type==="door"&&((o.id==="hallDoor"&&to==="hall")||(o.id==="livingDoor"&&to==="living")||(o.id==="bedroomDoor"&&to==="bedroom")||(o.id==="bedroomHall"&&to==="hall")));
+ if(portalObject){portalObject.flags.used=true;state.objectFlags[portalObject.id]={...portalObject.flags};}
+ save();
+ if(to==="bedroom"&&state.story.soundChecked&&!state.story.disappearanceSeen)revealDisappearance();
+}
+const OBJECT_EVENT_HANDLERS={
+ talkToWife:o=>{o.flags.spokenTo=true;state.objectFlags[o.id]={...o.flags};talkToWife();},
+ inspectFire:o=>{o.flags.inspected=true;state.objectFlags[o.id]={...o.flags};inspectFire();},
+ inspectBookcase:()=>inspectBookcase(),
+ inspectPhotoSummer:()=>inspectPhoto("summer"),
+ inspectPortrait:o=>{o.flags.inspected=true;state.objectFlags[o.id]={...o.flags};inspectPortrait();},
+ inspectSchoolwork:()=>inspectSchoolwork(),
+ inspectClock:()=>inspectClock(),
+ inspectLetter:()=>inspectLetter(),
+ startDinner:o=>{o.flags.mealStarted=true;state.objectFlags[o.id]={...o.flags};startDinner();},
+ startNight:o=>{o.flags.used=true;state.objectFlags[o.id]={...o.flags};startNight();},
+ investigateNoise:()=>investigateNoise(),
+ inspectWindow:()=>inspectWindow(),
+ inspectTrace:()=>inspectTrace(),
+ inspectSymbol:()=>inspectSymbol(),
+ inspectBedroomPainting:()=>inspectBedroomPainting(),
+ inspectDresser:()=>inspectDresser(),
+ inspectBedsideTable:()=>inspectBedsideTable()
+};
+const OBJECT_EVENT_BY_ID={
+ wife:"talkToWife",fire:"inspectFire",bookcase:"inspectBookcase",photoSummer:"inspectPhotoSummer",
+ portrait:"inspectPortrait",schoolwork:"inspectSchoolwork",clock:"inspectClock",letter:"inspectLetter",
+ dinner:"startDinner",bed:"startNight",noise:"investigateNoise",window:"inspectWindow",
+ trace:"inspectTrace",symbol:"inspectSymbol",bedroomPainting:"inspectBedroomPainting",
+ dresser:"inspectDresser",bedsideTable:"inspectBedsideTable"
+};
 function interact(o){
- switch(o.id){
-  case "wife":talkToWife();break;
-  case "fire":inspectFire();break;
-  case "bookcase":inspectBookcase();break;
-  case "photoSummer":inspectPhoto("summer");break;
-  case "portrait":inspectPortrait();break;
-  case "schoolwork":inspectSchoolwork();break;
-  case "clock":inspectClock();break;
-  case "letter":inspectLetter();break;
-  case "dinner":startDinner();break;
-  case "hallDoor":changeRoom("hall");break;
-  case "livingDoor":changeRoom("living");break;
-  case "bedroomDoor":changeRoom("bedroom");break;
-  case "bedroomHall":changeRoom("hall");break;
-  case "bed":startNight();break;
-  case "noise":investigateNoise();break;
-  case "window":inspectWindow();break;
-  case "trace":inspectTrace();break;
-  case "symbol":inspectSymbol();break;
-  case "bedroomPainting":inspectBedroomPainting();break;
-  case "dresser":inspectDresser();break;
-  case "bedsideTable":inspectBedsideTable();break;
- }
+ if(!o||!o.interactive)return;
+ const eventName=o.triggers?.onInteract||OBJECT_EVENT_BY_ID[o.id];
+ const handler=OBJECT_EVENT_HANDLERS[eventName];
+ if(handler){handler(o);save();}
 }
 
 function talkToWife(){
@@ -564,7 +624,7 @@ function drawPlayer(dt){
 }
 function render(t){const dt=Math.min(.04,(t-state.lastTime)/1000||0);state.lastTime=t;drawRoom();drawPlayer(dt);requestAnimationFrame(render);}
 function save(){
- const data={room:state.room,player:{x:state.player.x,y:state.player.y},journal:state.journal,inventory:state.inventory,story:state.story};
+ const data={room:state.room,player:{x:state.player.x,y:state.player.y},journal:state.journal,inventory:state.inventory,story:state.story,objectFlags:state.objectFlags};
  try{localStorage.setItem("osussurro-save",JSON.stringify(data))}catch(e){showToast("NÃO FOI POSSÍVEL SALVAR NESTE NAVEGADOR")}
 }
 function load(){
@@ -580,7 +640,7 @@ function load(){
   }
   const safe=clampToWalkable(d.player?.x??480,d.player?.y??430);
   state.player.x=safe.x;state.player.y=safe.y;
-  state.journal=d.journal??[];state.inventory=d.inventory??[];
+  state.journal=d.journal??[];state.inventory=d.inventory??[];state.objectFlags=d.objectFlags??{};
   state.story={...freshStory(),...(d.story??{}),photos:{...freshStory().photos,...(d.story?.photos??{})}};
   $("location-label").textContent=rooms[state.room].name;
   return true;
@@ -600,15 +660,20 @@ if(!state.journal.length)startPrologue();
 canvas.addEventListener("pointerdown",e=>{
  if(state.panel||state.dialogue)return;
  const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
+ // As portas são zonas amplas e explícitas: um toque na abertura troca de cômodo sem exigir precisão milimétrica.
+ const portal=portalAt(x,y);
+ if(portal){changeRoom(portal.to);return;}
+ const room=rooms[state.room];
+ // Só objetos com área de toque pequena podem capturar o toque. O restante do piso é sempre navegação.
  const o=nearestObject(x,y);
  if(o){
   const target=approachPoint(o);
-  if(!target){showToast("NÃO HÁ UM CAMINHO LIVRE ATÉ ESTE OBJETO");return}
+  if(!target){moveTo(x,y);return;}
   if(Math.hypot(state.player.x-target.x,state.player.y-target.y)<34)interact(o);
   else moveTo(target.x,target.y,o);
   return;
  }
- moveTo(x,y);
+ if(y>=room.walk.y-4)moveTo(x,y);
 });
 canvas.addEventListener("contextmenu",e=>e.preventDefault());
 document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});
