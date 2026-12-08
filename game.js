@@ -20,7 +20,7 @@ const state={
 };
 
 const rooms={
-living:{name:"A CASA · SALA DE ESTAR",walk:{x:0,y:410,w:960,h:130},walkablePolygon:[{x:12,y:412},{x:948,y:412},{x:960,y:540},{x:0,y:540}],colliders:[
+living:{name:"A CASA · SALA DE ESTAR",walk:{x:0,y:470,w:960,h:70},walkablePolygon:[{x:12,y:470},{x:948,y:470},{x:960,y:540},{x:0,y:540}],colliders:[
 {id:"armchair_collision",type:"furniture",x:48,y:410,w:175,h:95,blocksMovement:true},
 {id:"dining_table_collision",type:"furniture",x:500,y:395,w:390,h:95,blocksMovement:true}
 ],objects:[
@@ -34,11 +34,11 @@ living:{name:"A CASA · SALA DE ESTAR",walk:{x:0,y:410,w:960,h:130},walkablePoly
 {id:"dinner",type:"furniture",x:700,y:390,r:58,label:"Mesa de jantar",hitRadius:76,hintX:700,hintY:515,approach:{mode:"nearest_walkable",radius:135}},
 {id:"bookcase",type:"furniture",x:92,y:270,r:42,label:"Estante de livros",hitRadius:68,hintX:92,hintY:425,approach:{mode:"floor_front",radius:100}},
 {id:"hallDoor",type:"door",x:945,y:455,r:48,label:"Passagem para o corredor",hitRadius:72,hintX:920,hintY:490,approach:{mode:"nearest_walkable",radius:70}}]},
-hall:{name:"A CASA · CORREDOR",walk:{x:20,y:420,w:920,h:120},walkablePolygon:[{x:22,y:422},{x:938,y:422},{x:958,y:540},{x:2,y:540}],colliders:[],objects:[
+hall:{name:"A CASA · CORREDOR",walk:{x:20,y:478,w:920,h:62},walkablePolygon:[{x:22,y:478},{x:938,y:478},{x:958,y:540},{x:2,y:540}],colliders:[],objects:[
 {id:"livingDoor",type:"door",x:185,y:345,r:48,label:"Porta da sala de estar",hitRadius:76,hintX:185,hintY:475,approach:{mode:"floor_front",radius:90}},
 {id:"noise",type:"clue",x:480,y:345,r:48,label:"Porta da frente · investigar o ruído",hitRadius:78,hintX:480,hintY:475,approach:{mode:"floor_front",radius:90}},
 {id:"bedroomDoor",type:"door",x:775,y:345,r:48,label:"Porta do quarto do casal",hitRadius:76,hintX:775,hintY:475,approach:{mode:"floor_front",radius:90}}]},
-bedroom:{name:"A CASA · QUARTO DO CASAL",walk:{x:0,y:420,w:960,h:120},walkablePolygon:[{x:10,y:422},{x:950,y:422},{x:960,y:540},{x:0,y:540}],colliders:[
+bedroom:{name:"A CASA · QUARTO DO CASAL",walk:{x:0,y:455,w:960,h:85},walkablePolygon:[{x:10,y:455},{x:950,y:455},{x:960,y:540},{x:0,y:540}],colliders:[
 {id:"bed_collision",type:"furniture",x:245,y:395,w:470,h:52,blocksMovement:true},
 {id:"dresser_collision",type:"furniture",x:35,y:390,w:230,h:55,blocksMovement:true},
 {id:"bedside_collision",type:"furniture",x:645,y:410,w:115,h:38,blocksMovement:true}
@@ -487,7 +487,7 @@ const sceneFiles={living:"living-room-1926.jpg",hall:"hallway-1926.jpg",bedroomB
 Object.entries(sceneBackgrounds).forEach(([key,img])=>{
  img.onload=()=>console.info("Cenário carregado:",key,img.naturalWidth+"×"+img.naturalHeight);
  img.onerror=()=>console.error("Falha ao carregar cenário:",key,"assets/scenes/"+sceneFiles[key]);
- img.src="assets/scenes/"+sceneFiles[key]+"?v=20261207c";
+ img.src="assets/scenes/"+sceneFiles[key]+"?v=20261208b";
 });
 const detectiveAtlas=new Image(),wifeAtlas=new Image();
 let detectiveAtlasReady=null,wifeAtlasReady=null;
@@ -528,8 +528,8 @@ detectiveAtlas.onload=()=>{detectiveAtlasReady=prepareCharacterAtlas(detectiveAt
 wifeAtlas.onload=()=>{wifeAtlasReady=prepareCharacterAtlas(wifeAtlas);console.info("Sprites da esposa carregados",wifeAtlas.naturalWidth,wifeAtlas.naturalHeight);};
 detectiveAtlas.onerror=()=>console.warn("Não foi possível carregar assets/characters/detective_atlas.png");
 wifeAtlas.onerror=()=>console.warn("Não foi possível carregar assets/characters/wife_atlas.png");
-detectiveAtlas.src="assets/characters/detective_atlas.png?v=20261207";
-wifeAtlas.src="assets/characters/wife_atlas.png?v=20261207";
+detectiveAtlas.src="assets/characters/detective_atlas.png?v=20261208b";
+wifeAtlas.src="assets/characters/wife_atlas.png?v=20261208b";
 function drawCharacter(imageRow,frame,x,y,width,height,flip=false){
  const atlas=imageRow===1?wifeAtlasReady:detectiveAtlasReady;
  if(!atlas)return false;
@@ -539,7 +539,7 @@ function drawCharacter(imageRow,frame,x,y,width,height,flip=false){
  else ctx.drawImage(atlas,sx,0,CHARACTER_FRAME_W,CHARACTER_FRAME_H,x-width/2,y-height,width,height);
  ctx.restore();return true;
 }
-function drawWife(){if(state.story.disappearanceSeen||state.room!=="living")return;const x=475,y=485;ctx.fillStyle="#080d0dcc";ctx.beginPath();ctx.ellipse(x,y,15,5,0,0,Math.PI*2);ctx.fill();drawCharacter(1,0,x,y,48,90);}
+function drawWife(){if(state.story.disappearanceSeen||state.room!=="living")return;const x=475,y=485;ctx.fillStyle="#080d0dcc";ctx.beginPath();ctx.ellipse(x,y,19,6,0,0,Math.PI*2);ctx.fill();drawCharacter(1,0,x,y,62,116);}
 function drawRoom(){ctx.clearRect(0,0,W,H);const key=state.room==="bedroom"?(state.story.disappearanceSeen?"bedroomAfter":"bedroomBefore"):state.room;const img=sceneBackgrounds[key];if(img&&img.complete&&img.naturalWidth)ctx.drawImage(img,0,0,W,H);else{ctx.fillStyle="#211f1d";ctx.fillRect(0,0,W,H)}if(state.room==="living")drawWife();rooms[state.room].objects.forEach(o=>{const hx=o.hintX??o.x,hy=o.hintY??o.y;if(Math.hypot(state.player.x-hx,state.player.y-hy)<112){ctx.fillStyle="#ead9b6";ctx.font="12px Georgia";ctx.textAlign="center";ctx.shadowColor="#000";ctx.shadowBlur=5;ctx.fillText(o.label,hx,hy-12);ctx.shadowBlur=0;}});}
 function drawPlayer(dt){
  const p=state.player;
@@ -551,9 +551,11 @@ function drawPlayer(dt){
   p.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?"east":"west"):(dy>0?"south":"north");
  }
  if(!walkable(p.x,p.y)){const safe=clampToWalkable(p.x,p.y);p.x=safe.x;p.y=safe.y;p.path=[];p.moving=false;state.pendingObject=null}
- const depth=Math.max(.78,Math.min(1.08,.78+(p.y-330)/900));
- const width=46*depth,height=88*depth;
- ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(p.x,p.y,14*depth,5*depth,0,0,Math.PI*2);ctx.fill();ctx.restore();
+ const floorTop=rooms[state.room].walk.y;
+ const floorProgress=Math.max(0,Math.min(1,(p.y-floorTop)/Math.max(1,540-floorTop)));
+ const depth=.88+floorProgress*.20;
+ const width=62*depth,height=118*depth;
+ ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(p.x,p.y,18*depth,6*depth,0,0,Math.PI*2);ctx.fill();ctx.restore();
  const frame=p.moving?2+(Math.floor(performance.now()/145)%4):(p.dir==="east"||p.dir==="west"?1:0);
  if(!drawCharacter(0,frame,p.x,p.y,width,height,p.dir==="west")){
   ctx.save();ctx.translate(p.x,p.y);ctx.scale(depth,depth);
