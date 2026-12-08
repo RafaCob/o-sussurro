@@ -3,7 +3,7 @@
 
 const canvas=document.getElementById("game-canvas");
 const ctx=canvas.getContext("2d");
-const W=960,H=540,CELL=20,GRID_W=48,GRID_H=27;
+const W=960,H=540,CELL=12,GRID_W=80,GRID_H=45;
 const $=id=>document.getElementById(id);
 
 const freshStory=()=>({
@@ -21,8 +21,9 @@ const state={
 
 const rooms={
 living:{name:"A CASA · SALA DE ESTAR",walk:{x:0,y:470,w:960,h:70},walkablePolygon:[{x:12,y:470},{x:948,y:470},{x:960,y:540},{x:0,y:540}],colliders:[
-{id:"armchair_collision",type:"furniture",x:48,y:410,w:175,h:95,blocksMovement:true},
-{id:"dining_table_collision",type:"furniture",x:500,y:395,w:390,h:95,blocksMovement:true}
+{id:"armchair_collision",type:"furniture",x:70,y:500,w:140,h:30,blocksMovement:true},
+{id:"dining_table_left_leg",type:"furniture",x:550,y:505,w:24,h:30,blocksMovement:true},
+{id:"dining_table_right_leg",type:"furniture",x:835,y:505,w:24,h:30,blocksMovement:true}
 ],objects:[
 {id:"wife",type:"character",x:475,y:485,r:34,label:"Sua esposa",hitRadius:72,hintX:475,hintY:485,approach:{mode:"nearest_walkable",radius:76}},
 {id:"fire",type:"environment",x:342,y:370,r:42,label:"Lareira",hitRadius:66,hintX:342,hintY:425,approach:{mode:"floor_front",radius:80}},
@@ -118,7 +119,7 @@ function pointInPolygon(x,y,polygon){
 }
 function insideWalk(x,y){
  const room=rooms[state.room],a=room.walk;
- if(x<a.x+10||x>a.x+a.w-10||y<a.y+10||y>a.y+a.h-10)return false;
+ if(x<a.x+4||x>a.x+a.w-4||y<a.y+4||y>a.y+a.h-4)return false;
  return !room.walkablePolygon||pointInPolygon(x,y,room.walkablePolygon);
 }
 function blocked(x,y){
@@ -208,16 +209,21 @@ function approachPoint(o){
  return null;
 }
 function moveTo(x,y,pending=null){
- if(!walkable(x,y)){showToast("NÃO HÁ ESPAÇO PARA PASSAR");return}
- const p=state.player,route=findPath(p.x,p.y,x,y);
- if(!route.length&&Math.hypot(p.x-x,p.y-y)>28){showToast("NÃO HÁ UM CAMINHO LIVRE ATÉ AÍ");return}
+ const room=rooms[state.room],floor=room.walk;
+ // Toques na parede não viram caminhadas forçadas até o rodapé: o jogador precisa tocar no piso.
+ if(y<floor.y-8)return;
+ const tx=Math.max(floor.x+5,Math.min(floor.x+floor.w-5,x));
+ const ty=Math.max(floor.y+5,Math.min(floor.y+floor.h-5,y));
+ const p=state.player,route=findPath(p.x,p.y,tx,ty);
+ if(!route.length&&Math.hypot(p.x-tx,p.y-ty)>18){showToast("CAMINHO BLOQUEADO");return}
  p.path=route;p.moving=p.path.length>0;state.pendingObject=pending;
  if(!p.moving&&pending){interact(pending);state.pendingObject=null}
 }
 function nearestObject(x,y){
- // O alvo de toque é maior que o desenho: essencial em telas pequenas e para pistas discretas.
- return rooms[state.room].objects.map(o=>({...o,d:Math.hypot(x-o.x,y-o.y)}))
-  .filter(o=>o.d<Math.max(o.hitRadius??0, o.r+18, 42)).sort((a,b)=>a.d-b.d)[0];
+ // Hotspots de toque acompanham a área visível do objeto, não o raio de aproximação do personagem.
+ const radiusByType={wall_object:25,surface_object:27,environment:30,furniture:32,door:39,character:36,clue:31,floor_clue:32};
+ return rooms[state.room].objects.map(o=>({...o,d:Math.hypot(x-o.x,y-o.y),touchRadius:o.touchRadius??radiusByType[o.type]??30}))
+  .filter(o=>o.d<=o.touchRadius).sort((a,b)=>a.d-b.d)[0];
 }
 function changeRoom(to){const from=state.room;state.room=to;const p=state.player;p.path=[];p.moving=false;state.pendingObject=null;if(to==="living"){p.x=from==="hall"?900:420;p.y=515}if(to==="hall"){p.x=from==="living"?185:from==="bedroom"?775:480;p.y=515}if(to==="bedroom"){p.x=850;p.y=515}const safe=clampToWalkable(p.x,p.y);p.x=safe.x;p.y=safe.y;$("location-label").textContent=rooms[to].name;save();if(to==="bedroom"&&state.story.soundChecked&&!state.story.disappearanceSeen)revealDisappearance();}
 function interact(o){
@@ -487,7 +493,7 @@ const sceneFiles={living:"living-room-1926.jpg",hall:"hallway-1926.jpg",bedroomB
 Object.entries(sceneBackgrounds).forEach(([key,img])=>{
  img.onload=()=>console.info("Cenário carregado:",key,img.naturalWidth+"×"+img.naturalHeight);
  img.onerror=()=>console.error("Falha ao carregar cenário:",key,"assets/scenes/"+sceneFiles[key]);
- img.src="assets/scenes/"+sceneFiles[key]+"?v=20261208b";
+ img.src="assets/scenes/"+sceneFiles[key]+"?v=20261208g";
 });
 const detectiveAtlas=new Image(),wifeAtlas=new Image();
 let detectiveAtlasReady=null,wifeAtlasReady=null;
@@ -501,7 +507,7 @@ detectiveAtlas.onload=()=>{detectiveAtlasReady=prepareCharacterAtlas(detectiveAt
 wifeAtlas.onload=()=>{wifeAtlasReady=prepareCharacterAtlas(wifeAtlas);console.info("Sprites da esposa carregados",wifeAtlas.naturalWidth,wifeAtlas.naturalHeight);};
 detectiveAtlas.onerror=()=>console.warn("Não foi possível carregar assets/characters/detective_atlas.png");
 wifeAtlas.onerror=()=>console.warn("Não foi possível carregar assets/characters/wife_atlas.png");
-detectiveAtlas.src="assets/characters/detective_atlas.png?v=20261208d";
+detectiveAtlas.src="assets/characters/detective_atlas.png?v=20261208g";
 wifeAtlas.src="assets/characters/wife_atlas.png?v=20261208d";
 function drawCharacter(imageRow,frame,x,y,width,height,flip=false){
  const atlas=imageRow===1?wifeAtlasReady:detectiveAtlasReady;
@@ -517,7 +523,7 @@ function drawCharacter(imageRow,frame,x,y,width,height,flip=false){
   // da célula. Reaproveitamos o braço oposto espelhado apenas nessa pose parada,
   // preservando o desenho original e evitando a sensação de membro truncado.
   if(frame===0){
-   const sourceX=sx+34,sourceY=29,sourceW=12,sourceH=39;
+   const sourceX=sx+28,sourceY=27,sourceW=14,sourceH=43;
    const scaleX=width/CHARACTER_FRAME_W,scaleY=height/CHARACTER_FRAME_H;
    ctx.save();
    ctx.translate(x-width/2+14*scaleX,y-height+sourceY*scaleY);
@@ -528,7 +534,7 @@ function drawCharacter(imageRow,frame,x,y,width,height,flip=false){
  }
  ctx.restore();return true;
 }
-function drawWife(){if(state.story.disappearanceSeen||state.room!=="living")return;const x=475,y=485;ctx.fillStyle="#080d0dcc";ctx.beginPath();ctx.ellipse(x,y,19,6,0,0,Math.PI*2);ctx.fill();drawCharacter(1,0,x,y,88,164);}
+function drawWife(){if(state.story.disappearanceSeen||state.room!=="living")return;const x=475,y=485;ctx.fillStyle="#080d0dcc";ctx.beginPath();ctx.ellipse(x,y,19,6,0,0,Math.PI*2);ctx.fill();drawCharacter(1,0,x,y,96,180);}
 function drawRoom(){ctx.clearRect(0,0,W,H);const key=state.room==="bedroom"?(state.story.disappearanceSeen?"bedroomAfter":"bedroomBefore"):state.room;const img=sceneBackgrounds[key];if(img&&img.complete&&img.naturalWidth)ctx.drawImage(img,0,0,W,H);else{ctx.fillStyle="#211f1d";ctx.fillRect(0,0,W,H)}if(state.room==="living")drawWife();rooms[state.room].objects.forEach(o=>{const hx=o.hintX??o.x,hy=o.hintY??o.y;if(Math.hypot(state.player.x-hx,state.player.y-hy)<112){ctx.fillStyle="#ead9b6";ctx.font="12px Georgia";ctx.textAlign="center";ctx.shadowColor="#000";ctx.shadowBlur=5;ctx.fillText(o.label,hx,hy-12);ctx.shadowBlur=0;}});}
 function drawPlayer(dt){
  const p=state.player;
@@ -545,7 +551,7 @@ function drawPlayer(dt){
  const depth=.94+floorProgress*.20;
  // Altura calibrada pela mobília: o personagem deve ficar próximo à altura
  // visível de uma cadeira da mesa, sem parecer miniatura no novo cenário.
- const width=88*depth,height=166*depth;
+ const width=96*depth,height=184*depth;
  ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(p.x,p.y,18*depth,6*depth,0,0,Math.PI*2);ctx.fill();ctx.restore();
  const frame=p.moving?2+(Math.floor(performance.now()/145)%4):(p.dir==="east"||p.dir==="west"?1:0);
  if(!drawCharacter(0,frame,p.x,p.y,width,height,p.dir==="west")){
