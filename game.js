@@ -107,6 +107,21 @@ Object.values(rooms).forEach(room=>room.objects.forEach(o=>{
  o.approach=o.approach||{mode:o.type==="wall_object"?"floor_front":"nearest_walkable",radius:Math.max(64,o.r+30)};
 }));
 
+function setEntityFlag(id,flag,value=true){
+ if(id==="detective"){
+  state.player.entity.flags[flag]=value;
+  save();return value;
+ }
+ const live=Object.values(rooms).flatMap(room=>room.objects).find(o=>o.id===id);
+ if(live){live.flags=live.flags||{};live.flags[flag]=value;}
+ state.objectFlags[id]={...(state.objectFlags[id]||{}),[flag]:value};
+ save();return value;
+}
+function getEntityFlag(id,flag){
+ if(id==="detective")return !!state.player.entity.flags[flag];
+ const live=Object.values(rooms).flatMap(room=>room.objects).find(o=>o.id===id);
+ return !!(state.objectFlags[id]?.[flag]??live?.flags?.[flag]);
+}
 function addJournal(title,text){
  if(!state.journal.some(x=>x.title===title)){
   state.journal.push({title,text});showToast("ANOTAÇÃO ADICIONADA AO CADERNO");save();
@@ -291,7 +306,7 @@ function changeRoom(to){
  const portalObject=rooms[from].objects.find(o=>o.type==="door"&&((o.id==="hallDoor"&&to==="hall")||(o.id==="livingDoor"&&to==="living")||(o.id==="bedroomDoor"&&to==="bedroom")||(o.id==="bedroomHall"&&to==="hall")));
  if(portalObject){portalObject.flags.used=true;state.objectFlags[portalObject.id]={...portalObject.flags};}
  save();
- if(to==="bedroom"&&state.story.soundChecked&&!state.story.disappearanceSeen)revealDisappearance();
+ if(to==="bedroom"){state.player.entity.flags.enteredBedroom=true;save();if(state.story.soundChecked&&!state.story.disappearanceSeen)revealDisappearance();}
 }
 const OBJECT_EVENT_HANDLERS={
  talkToWife:o=>{o.flags.spokenTo=true;state.objectFlags[o.id]={...o.flags};talkToWife();},
@@ -342,7 +357,7 @@ function talkToWife(){
    ["ESPOSA","Então teremos de aceitar que o mistério ficará sem solução."],
    ["DETETIVE","Por enquanto, sim. E você? Como foi a escola?"]
   ],()=>{
-   addJournal("A chegada","Você voltou para casa depois de um dia de trabalho. Sua esposa estava esperando por você, como de costume.");
+   state.player.entity.flags.arrivedHome=true;setEntityFlag("wife","introduced",true);addJournal("A chegada","Você voltou para casa depois de um dia de trabalho. Sua esposa estava esperando por você, como de costume.");
    save();showToast("VOCÊ PODE EXPLORAR A CASA");
   });
  }else if(state.story.stage==="arrival"){
@@ -465,7 +480,7 @@ function startDinner(){
   ["DETETIVE","Prometo."],
   ["ESPOSA","Ótimo. Agora coma, antes que eu tenha de registrar uma ocorrência por abandono de ensopado."]
  ],()=>{
-  state.story.dinnerDone=true;state.story.stage="afterDinner";
+  state.story.dinnerDone=true;state.story.stage="afterDinner";setEntityFlag("dinner","mealCompleted",true);
   addJournal("O jantar","Durante o jantar, o casal conversou sobre a escola, a vizinhança e os pequenos planos para o dia seguinte. A esposa pediu que ele buscasse um livro para a aula.");
   save();showToast("A NOITE CONTINUA");
  });
@@ -487,7 +502,7 @@ function startNight(){
   ["DETETIVE","...Você ouviu isso?"]
  ],()=>{
   state.story.slept=true;state.story.stage="noise";
-  addJournal("O ruído da madrugada","Um barulho vindo do corredor despertou você. Sua esposa ainda estava ao seu lado quando você se levantou.");
+  state.player.entity.flags.heardNoise=true;addJournal("O ruído da madrugada","Um barulho vindo do corredor despertou você. Sua esposa ainda estava ao seu lado quando você se levantou.");
   save();showToast("INVESTIGUE A PORTA AO FUNDO DO CORREDOR");
  });
 }
@@ -506,7 +521,7 @@ function investigateNoise(){
 }
 function revealDisappearance(){
  if(state.story.disappearanceSeen)return;
- state.story.disappearanceSeen=true;state.story.stage="missing";
+ state.story.disappearanceSeen=true;setEntityFlag("wife","disappearanceObserved",true);state.story.stage="missing";
  sequence([
   ["NARRAÇÃO","Você atravessa o corredor depressa, mas tenta não fazer barulho. A casa continua mergulhada no silêncio."],
   ["DETETIVE","Querida? Já voltei."],
