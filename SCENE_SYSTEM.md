@@ -7,8 +7,7 @@
   - `hallway-1926.jpg`: corredor.
   - `bedroom-before-disappearance.jpg`: quarto antes do desaparecimento.
   - `bedroom-after-disappearance.jpg`: quarto depois do desaparecimento.
-- `assets/characters/detective/`: sprites direcionais do detetive (`walk-north/south/east/west.png`).
-- `assets/characters/wife/`: sprites direcionais da esposa.
+- `assets/characters/README.md`: como os sprites dos personagens estão organizados.
 - `assets/interiors/furniture/`: móveis em PNG com transparência.
 - `assets/source/character-frames/`: quadros individuais originais dos personagens.
 - `assets/source/furniture-sprite-sheet.png`: folha original de móveis.

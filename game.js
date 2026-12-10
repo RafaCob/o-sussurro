@@ -593,15 +593,15 @@ Object.entries(sceneBackgrounds).forEach(([key,img])=>{
 });
 const CHARACTER_FRAMES={detective:{},wife:{}};
 const CHARACTER_DIRECTIONS=["north","south","east","west"];
-const CHARACTER_FRAME_COUNTS={detective:8,wife:4};
+const CHARACTER_FRAME_COUNTS={detective:{north:8,south:8,east:6,west:6},wife:{north:4,south:4,east:4,west:4}};
 for(const character of ["detective","wife"]){
  for(const dir of CHARACTER_DIRECTIONS){
   CHARACTER_FRAMES[character][dir]=[];
-  for(let frame=1;frame<=CHARACTER_FRAME_COUNTS[character];frame++){
+  for(let frame=1;frame<=CHARACTER_FRAME_COUNTS[character][dir];frame++){
    const img=new Image();
    img.onload=()=>console.info("Frame carregado:",character,dir,frame,img.naturalWidth+"×"+img.naturalHeight);
    img.onerror=()=>console.warn("Falha no frame:",character,dir,frame);
-   img.src="assets/source/character-frames/"+character+"/"+dir+"-"+String(frame).padStart(2,"0")+".png?v=20261209p1";
+   img.src="assets/source/character-frames/"+character+"/"+dir+"-"+String(frame).padStart(2,"0")+".png?v=20261210p1";
    CHARACTER_FRAMES[character][dir].push(img);
   }
  }
@@ -676,7 +676,7 @@ function updatePlayer(dt){
   p.moving=p.path.length>0;
   if(!p.moving&&state.pendingObject){const targetObject=state.pendingObject;state.pendingObject=null;interact(targetObject)}
   p.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?"east":"west"):(dy>0?"south":"north");
-  if(p.moving){p.animElapsed+=dt;while(p.animElapsed>=0.09){p.animElapsed-=0.09;p.animFrame=(p.animFrame+1)%CHARACTER_FRAME_COUNTS.detective;}}else{p.animFrame=0;p.animElapsed=0;}
+  if(p.moving){p.animElapsed+=dt;while(p.animElapsed>=0.09){p.animElapsed-=0.09;p.animFrame=(p.animFrame+1)%CHARACTER_FRAME_COUNTS.detective[p.dir];}}else{p.animFrame=0;p.animElapsed=0;}
  }
  if(!walkable(p.x,p.y)){const safe=clampToWalkable(p.x,p.y);p.x=safe.x;p.y=safe.y;p.path=[];p.moving=false;state.pendingObject=null}
 }
