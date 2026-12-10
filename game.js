@@ -40,7 +40,7 @@ living:{name:"A CASA · SALA DE ESTAR",walk:{x:0,y:450,w:960,h:90},walkablePolyg
 {id:"bookcase",type:"furniture",x:575,y:350,r:42,label:"Cristaleira",hitRadius:68,hintX:575,hintY:425,approach:{mode:"floor_front",radius:100}},
 {id:"hallDoor",type:"door",x:945,y:455,touchX:940,touchY:490,r:48,label:"Passagem para o corredor",hitRadius:72,hintX:920,hintY:490,approach:{mode:"nearest_walkable",radius:70}}
 ]},
-hall:{name:"A CASA · CORREDOR",walk:{x:20,y:450,w:920,h:90},walkablePolygon:[{x:22,y:450},{x:938,y:450},{x:958,y:540},{x:2,y:540}],colliders:[],objects:[
+hall:{name:"A CASA · CORREDOR",walk:{x:20,y:492,w:920,h:48},walkablePolygon:[{x:22,y:492},{x:938,y:492},{x:958,y:540},{x:2,y:540}],colliders:[],objects:[
 {id:"livingDoor",type:"door",x:185,y:345,touchX:185,touchY:485,r:48,label:"Porta da sala de estar",hitRadius:76,hintX:185,hintY:485,approach:{mode:"nearest_walkable",radius:35}},
 {id:"noise",type:"clue",x:480,y:345,r:48,label:"Porta da frente · investigar o ruído",hitRadius:78,hintX:480,hintY:475,approach:{mode:"floor_front",radius:90}},
 {id:"bedroomDoor",type:"door",x:775,y:345,touchX:775,touchY:485,r:48,label:"Porta do quarto do casal",hitRadius:76,hintX:775,hintY:485,approach:{mode:"nearest_walkable",radius:35}}]},
