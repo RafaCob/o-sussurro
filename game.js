@@ -676,7 +676,7 @@ function updatePlayer(dt){
   p.moving=p.path.length>0;
   if(!p.moving&&state.pendingObject){const targetObject=state.pendingObject;state.pendingObject=null;interact(targetObject)}
   p.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?"east":"west"):(dy>0?"south":"north");
-  if(p.moving){p.animElapsed+=dt;while(p.animElapsed>=0.09){p.animElapsed-=0.09;p.animFrame=(p.animFrame+1)%CHARACTER_FRAME_COUNTS.detective[p.dir];}}else{p.animFrame=0;p.animElapsed=0;}
+  if(p.moving){const frameInterval=(p.dir==="east"||p.dir==="west")?0.12:0.09;p.animElapsed+=dt;while(p.animElapsed>=frameInterval){p.animElapsed-=frameInterval;p.animFrame=(p.animFrame+1)%CHARACTER_FRAME_COUNTS.detective[p.dir];}}else{p.animFrame=0;p.animElapsed=0;}
  }
  if(!walkable(p.x,p.y)){const safe=clampToWalkable(p.x,p.y);p.x=safe.x;p.y=safe.y;p.path=[];p.moving=false;state.pendingObject=null}
 }
