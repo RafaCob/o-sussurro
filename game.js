@@ -23,11 +23,11 @@ state.player.entity={id:"detective",kind:"character",properties:{role:"protagoni
 
 const rooms={
 living:{name:"A CASA · SALA DE ESTAR",walk:{x:0,y:450,w:960,h:90},walkablePolygon:[{x:10,y:450},{x:950,y:450},{x:960,y:540},{x:0,y:540}],colliders:[
-{id:"armchair_footprint",ownerId:"living_armchair",type:"furniture",x:78,y:500,w:100,h:16,blocksMovement:true},
-{id:"fireplace_footprint",ownerId:"fire",type:"environment",x:225,y:450,w:245,h:66,blocksMovement:true},
-{id:"dining_table_footprint",ownerId:"dinner",type:"furniture",x:700,y:485,w:20,h:55,blocksMovement:true},
-{id:"dining_table_far_leg",ownerId:"dinner",type:"furniture",x:885,y:485,w:20,h:55,blocksMovement:true},
-{id:"bookcase_footprint",ownerId:"bookcase",type:"furniture",x:515,y:475,w:125,h:35,blocksMovement:true}
+{id:"armchair_footprint",ownerId:"living_armchair",type:"furniture",x:78,y:502,w:100,h:12,blocksMovement:true},
+{id:"fireplace_footprint",ownerId:"fire",type:"environment",x:238,y:450,w:220,h:48,blocksMovement:true},
+{id:"dining_table_footprint",ownerId:"dinner",type:"furniture",x:705,y:492,w:16,h:43,blocksMovement:true},
+{id:"dining_table_far_leg",ownerId:"dinner",type:"furniture",x:888,y:492,w:16,h:43,blocksMovement:true},
+{id:"bookcase_footprint",ownerId:"bookcase",type:"furniture",x:545,y:492,w:95,h:18,blocksMovement:true}
 ],objects:[
 {id:"wife",type:"character",x:475,y:485,r:34,label:"Sua esposa",hitRadius:72,hintX:475,hintY:485,approach:{mode:"nearest_walkable",radius:76}},
 {id:"fire",type:"environment",x:350,y:385,r:42,label:"Lareira",hitRadius:66,hintX:350,hintY:425,approach:{mode:"floor_front",radius:80}},
@@ -46,11 +46,10 @@ hall:{name:"A CASA · CORREDOR",walk:{x:20,y:492,w:920,h:48},walkablePolygon:[{x
 {id:"bedroomDoor",type:"door",x:775,y:345,touchX:775,touchY:485,r:48,label:"Porta do quarto do casal",hitRadius:76,hintX:775,hintY:485,approach:{mode:"nearest_walkable",radius:35}}]},
 bedroom:{name:"A CASA · QUARTO DO CASAL",walk:{x:0,y:450,w:960,h:90},walkablePolygon:[{x:10,y:450},{x:950,y:450},{x:960,y:540},{x:0,y:540}],colliders:[
 {id:"dresser_collision",ownerId:"dresser",type:"furniture",x:55,y:485,w:190,h:15,blocksMovement:true},
-{id:"bed_collision",ownerId:"bed",type:"furniture",x:315,y:485,w:18,h:55,blocksMovement:true},
-{id:"bed_far_leg",ownerId:"bed",type:"furniture",x:600,y:485,w:18,h:55,blocksMovement:true},
+{id:"bed_collision",ownerId:"bed",type:"furniture",x:300,y:465,w:335,h:48,blocksMovement:true},
 {id:"bedside_collision",ownerId:"bedsideTable",type:"furniture",x:710,y:485,w:100,h:18,blocksMovement:true}
 ],objects:[
-{id:"bed",type:"furniture",x:465,y:405,r:78,label:"Cama do casal",hitRadius:96,hintX:465,hintY:510,approach:{mode:"nearest_walkable",radius:110}},
+{id:"bed",type:"furniture",x:465,y:405,r:78,label:"Cama do casal",hitRadius:96,touchX:465,touchY:490,touchRadius:75,hintX:465,hintY:510,approach:{mode:"nearest_walkable",radius:110}},
 {id:"window",type:"wall_object",x:790,y:195,r:50,label:"Janela",hitRadius:84,hintX:790,hintY:475,approach:{mode:"floor_front",radius:80}},
 {id:"trace",type:"floor_clue",x:815,y:455,r:38,label:"Água no assoalho",hitRadius:86,hintX:815,hintY:500,approach:{mode:"nearest_walkable",radius:58}},
 {id:"symbol",type:"floor_clue",x:715,y:505,r:34,label:"Livro caído",hitRadius:82,hintX:715,hintY:515,approach:{mode:"nearest_walkable",radius:58}},
@@ -100,7 +99,7 @@ const OBJECT_DEFINITIONS={
  living_sofa:{kind:"furniture",properties:{inspectable:true,blocksMovement:true,depthSorting:"y-axis"},flags:{inspected:false},colliderIds:["sofa_footprint"]},
  living_armchair:{kind:"furniture",properties:{inspectable:true,blocksMovement:true,depthSorting:"y-axis"},flags:{inspected:false},colliderIds:["armchair_footprint"]},
  bookcase:{kind:"furniture",properties:{inspectable:true,blocksMovement:true},flags:{inspected:false},colliderIds:["bookcase_footprint"]},
- bed:{kind:"furniture",properties:{usable:true,blocksMovement:true,interaction:"sleep",depthSorting:"y-axis"},flags:{used:false},triggers:{onInteract:"startNight"},colliderIds:["bed_collision","bed_far_leg"]}
+ bed:{kind:"furniture",properties:{usable:true,blocksMovement:true,interaction:"sleep",depthSorting:"y-axis"},flags:{used:false},triggers:{onInteract:"startNight"},colliderIds:["bed_collision"]}
 };
 Object.values(rooms).forEach(room=>room.objects.forEach(o=>{
  const def=OBJECT_DEFINITIONS[o.id]||{};
@@ -192,6 +191,8 @@ function insideWalk(x,y){
  return !room.walkablePolygon||pointInPolygon(x,y,room.walkablePolygon);
 }
 function blocked(x,y){
+ // A esposa ocupa o próprio espaço na sala: dá para circundá-la, mas não atravessá-la.
+ if(state.room==="living"&&!state.story.disappearanceSeen&&Math.abs(x-475)<20&&y>492&&y<518)return true;
  return rooms[state.room].colliders.some(o=>o.blocksMovement&&
   x>o.x-14&&x<o.x+o.w+14&&y>o.y-11&&y<o.y+o.h+8);
 }
@@ -489,7 +490,7 @@ function startDinner(){
  ],()=>{
   state.story.dinnerDone=true;state.story.stage="afterDinner";setEntityFlag("dinner","mealCompleted",true);
   addJournal("O jantar","Durante o jantar, o casal conversou sobre a escola, a vizinhança e os pequenos planos para o dia seguinte. A esposa pediu que ele buscasse um livro para a aula.");
-  save();showToast("A NOITE CONTINUA");
+  save();showToast("A NOITE CONTINUA · VÁ AO QUARTO E DURMA");
  });
 }
 function startNight(){
@@ -635,7 +636,7 @@ const SCENE_PROP_DEFINITIONS={
  bedroom_rug:{kind:"decoration",properties:{inspectable:false,depthSorting:"y-axis"},flags:{}},
  dresser:{kind:"furniture",properties:{inspectable:true,blocksMovement:true,depthSorting:"y-axis"},flags:{inspected:false},colliderIds:["dresser_collision"]},
  wardrobe:{kind:"furniture",properties:{inspectable:true,blocksMovement:true,depthSorting:"y-axis"},flags:{inspected:false},colliderIds:["wardrobe_collision"]},
- bed:{kind:"furniture",properties:{usable:true,blocksMovement:true,depthSorting:"y-axis",interaction:"sleep"},flags:{used:false},colliderIds:["bed_collision","bed_far_leg"]},
+ bed:{kind:"furniture",properties:{usable:true,blocksMovement:true,depthSorting:"y-axis",interaction:"sleep"},flags:{used:false},colliderIds:["bed_collision"]},
  bedsideTable:{kind:"furniture",properties:{inspectable:true,blocksMovement:true,depthSorting:"y-axis"},flags:{inspected:false},colliderIds:["bedside_collision"]}
 };
 Object.values(SCENE_PROPS).flat().forEach(prop=>{
