@@ -24,19 +24,19 @@ state.player.entity={id:"detective",kind:"character",properties:{role:"protagoni
 const rooms={
 living:{name:"A CASA · SALA DE ESTAR",walk:{x:0,y:450,w:960,h:90},walkablePolygon:[{x:10,y:450},{x:950,y:450},{x:960,y:540},{x:0,y:540}],colliders:[
 {id:"armchair_footprint",ownerId:"living_armchair",type:"furniture",x:65,y:450,w:135,h:62,blocksMovement:true},
-{id:"fireplace_footprint",ownerId:"fire",type:"environment",x:240,y:450,w:215,h:55,blocksMovement:true},
+{id:"fireplace_footprint",ownerId:"fire",type:"environment",x:240,y:450,w:215,h:38,blocksMovement:true},
 {id:"dining_table_footprint",ownerId:"dinner",type:"furniture",x:705,y:492,w:16,h:43,blocksMovement:true},
 {id:"dining_table_far_leg",ownerId:"dinner",type:"furniture",x:888,y:492,w:16,h:43,blocksMovement:true},
-{id:"bookcase_footprint",ownerId:"bookcase",type:"furniture",x:515,y:450,w:125,h:55,blocksMovement:true}
+{id:"bookcase_footprint",ownerId:"bookcase",type:"furniture",x:515,y:450,w:125,h:38,blocksMovement:true}
 ],objects:[
-{id:"wife",type:"character",x:480,y:505,r:34,label:"Sua esposa",hitRadius:72,hintX:480,hintY:520,approach:{mode:"nearest_walkable",radius:76}},
+{id:"wife",type:"character",x:480,y:497,r:34,label:"Sua esposa",hitRadius:72,hintX:480,hintY:512,approach:{mode:"nearest_walkable",radius:76}},
 {id:"fire",type:"environment",x:350,y:385,r:42,label:"Lareira",hitRadius:66,hintX:350,hintY:425,approach:{mode:"floor_front",radius:80}},
 {id:"portrait",type:"wall_object",x:338,y:158,r:38,label:"Retrato na parede",hitRadius:64,hintX:338,hintY:425,approach:{mode:"floor_front",radius:90}},
 {id:"photoSummer",type:"wall_object",x:620,y:170,r:42,label:"Quadro da costa",hitRadius:66,hintX:620,hintY:425,approach:{mode:"floor_front",radius:90}},
 {id:"clock",type:"wall_object",x:350,y:345,r:32,label:"Relógio sobre a lareira",hitRadius:62,hintX:350,hintY:425,approach:{mode:"floor_front",radius:75}},
 {id:"schoolwork",type:"surface_object",x:770,y:405,r:35,label:"Livros e papéis da escola",hitRadius:66,hintX:770,hintY:485,approach:{mode:"floor_front",radius:80}},
 {id:"letter",type:"surface_object",x:825,y:405,r:24,label:"Bilhete sobre o aparador",hitRadius:54,hintX:825,hintY:485,approach:{mode:"floor_front",radius:80}},
-{id:"dinner",type:"furniture",x:800,y:435,r:58,label:"Mesa de jantar",hitRadius:76,hintX:800,hintY:520,approach:{mode:"nearest_walkable",radius:135}},
+{id:"dinner",type:"furniture",x:800,y:435,r:58,label:"Mesa de jantar",hitRadius:76,touchX:800,touchY:490,touchRadius:85,hintX:800,hintY:520,approach:{mode:"nearest_walkable",radius:135}},
 {id:"bookcase",type:"furniture",x:575,y:350,r:42,label:"Cristaleira",hitRadius:68,hintX:575,hintY:425,approach:{mode:"floor_front",radius:100}},
 {id:"hallDoor",type:"door",x:945,y:455,touchX:940,touchY:490,r:48,label:"Passagem para o corredor",hitRadius:72,hintX:920,hintY:490,approach:{mode:"nearest_walkable",radius:70}}
 ]},
@@ -192,7 +192,7 @@ function insideWalk(x,y){
 }
 function blocked(x,y){
  // A esposa ocupa o próprio espaço na sala: dá para circundá-la, mas não atravessá-la.
- if(state.room==="living"&&!state.story.disappearanceSeen&&Math.abs(x-480)<14&&y>502&&y<528)return true;
+ if(state.room==="living"&&!state.story.disappearanceSeen&&Math.abs(x-480)<14&&y>494&&y<520)return true;
  return rooms[state.room].colliders.some(o=>o.blocksMovement&&
   x>o.x-14&&x<o.x+o.w+14&&y>o.y-11&&y<o.y+o.h+8);
 }
@@ -614,8 +614,8 @@ const SCENE_PROPS={
  living:[
   {id:"living_rug",asset:"tapete",x:190,y:540,w:650,h:92,layer:"floor"},
   {id:"living_armchair",asset:"poltrona",x:58,y:520,w:150,h:180},
-  {id:"fire",asset:"lareira",x:225,y:515,w:245,h:205},
-  {id:"bookcase",asset:"cristaleira",x:500,y:515,w:155,h:215},
+  {id:"fire",asset:"lareira",x:225,y:492,w:245,h:205},
+  {id:"bookcase",asset:"cristaleira",x:500,y:492,w:155,h:215},
   {id:"dinner",asset:"mesa_jantar",x:650,y:535,w:310,h:175}
  ],
  hall:[],
@@ -695,7 +695,7 @@ function drawSceneEntities(t){
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,prop.x,prop.y-prop.h,prop.w,prop.h);ctx.restore();
  }}));
  if(!state.story.disappearanceSeen&&(state.room==="living"||state.room==="bedroom")){
-  const wifePos=state.room==="living"?{x:480,y:520}:{x:600,y:510};
+  const wifePos=state.room==="living"?{x:480,y:512}:{x:600,y:510};
   const wifeDir="south";
   const wifeFrame=0;
   entities.push({sortY:wifePos.y,draw:()=>drawCharacterEntity("wife",wifeDir,wifeFrame,wifePos.x,wifePos.y,1)});
