@@ -4,6 +4,19 @@
 const canvas=document.getElementById("game-canvas");
 const ctx=canvas.getContext("2d");
 const W=960,H=540,CELL=12,GRID_W=80,GRID_H=45;
+// Tela cheia em celular deitado: o jogo lógico continua 960×540 (16:9), mas o canvas
+// alarga até a proporção do aparelho (até ~20:9) e o fundo cobre a largura extra;
+// o cenário jogável fica centralizado com uma margem de cada lado.
+let VIEW_W=960,VIEW_OFF=0;
+function fitScreen(){
+ const landscape=innerWidth>=innerHeight;
+ const aspect=landscape?innerWidth/Math.max(1,innerHeight):16/9;
+ VIEW_W=landscape?Math.min(1188,Math.round(540*aspect)):960;
+ VIEW_OFF=(VIEW_W-W)/2;
+ const c=$("game-canvas");if(c&&c.width!==VIEW_W)c.width=VIEW_W;
+ document.documentElement.style.setProperty("--ga",(VIEW_W/H).toFixed(4));
+}
+addEventListener("resize",fitScreen);addEventListener("orientationchange",()=>setTimeout(fitScreen,300));
 const $=id=>document.getElementById(id);
 
 const freshStory=()=>({
@@ -171,9 +184,20 @@ function entry(t,d){return '<div class="panel-entry"><strong>'+escapeHTML(t)+'</
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function closePanel(){state.panel=null;$("panel").classList.add("hidden")}
 $("panel-close").addEventListener("click",closePanel);
-document.querySelectorAll(".hud-button").forEach(b=>b.addEventListener("click",()=>{
+document.querySelectorAll(".hud-button[data-panel]").forEach(b=>b.addEventListener("click",()=>{
  const n=b.dataset.panel;if(state.panel===n)closePanel();else{closePanel();openPanel(n)}
 }));
+// Tela cheia: no Android/PC usa a API de fullscreen; no iPhone o Safari não permite
+// fullscreen de elemento — lá, vale adicionar à tela de início para abrir sem o navegador.
+$("fullscreen-button").addEventListener("click",()=>{
+ const shell=$("game-shell");
+ if(document.fullscreenElement){document.exitFullscreen();return}
+ const req=shell.requestFullscreen||shell.webkitRequestFullscreen;
+ if(req){Promise.resolve(req.call(shell)).catch(()=>showToast("ESTE NAVEGADOR NÃO PERMITE TELA CHEIA"));return}
+ if(/iPhone|iPad/.test(navigator.userAgent))showToast("NO IPHONE: ADICIONE À TELA DE INÍCIO PARA TELA CHEIA");
+ else showToast("ESTE NAVEGADOR NÃO PERMITE TELA CHEIA");
+});
+document.addEventListener("fullscreenchange",()=>setTimeout(fitScreen,200));
 
 // O ponto de referência do personagem é o centro dos pés. A área caminhável é um polígono independente da arte.
 function pointInPolygon(x,y,polygon){
@@ -693,11 +717,16 @@ function drawDirectionalSprite(character,dir,frame,x,y,height){
  return false;
 }
 function drawRoom(t){
- ctx.clearRect(0,0,W,H);
+ ctx.clearRect(0,0,VIEW_W,H);
  const key=state.room==="bedroom"?(state.story.disappearanceSeen?"bedroomAfter":"bedroomBefore"):state.room;
  const img=sceneBackgrounds[key];
- if(img&&img.complete&&img.naturalWidth)ctx.drawImage(img,0,0,W,H);
- else{ctx.fillStyle="#211f1d";ctx.fillRect(0,0,W,H)}
+ if(img&&img.complete&&img.naturalWidth){
+  // O fundo cobre a largura extra da tela (cover), sem esticar o cenário jogável.
+  const s=Math.max(VIEW_W/img.naturalWidth,H/img.naturalHeight);
+  const dw=img.naturalWidth*s,dh=img.naturalHeight*s;
+  ctx.drawImage(img,(VIEW_W-dw)/2,(H-dh)/2,dw,dh);
+ }else{ctx.fillStyle="#211f1d";ctx.fillRect(0,0,VIEW_W,H)}
+ ctx.save();ctx.translate(VIEW_OFF,0);
  rooms[state.room].objects.forEach(o=>{
   if(!objectInScene(o))return;
   const hx=o.hintX??o.x,hy=o.hintY??o.y;
@@ -706,6 +735,7 @@ function drawRoom(t){
    ctx.fillText(o.label,hx,hy-12);ctx.shadowBlur=0;
   }
  });
+ ctx.restore();
 }
 function updatePlayer(dt){
  const p=state.player;
@@ -774,7 +804,9 @@ function drawGlows(t){
  });
 }
 function render(t){
- const dt=Math.min(.04,(t-state.lastTime)/1000||0);updatePlayer(dt);drawRoom(t);drawSceneEntities(t);drawGlows(t);state.lastTime=t;requestAnimationFrame(render);
+ const dt=Math.min(.04,(t-state.lastTime)/1000||0);updatePlayer(dt);drawRoom(t);
+ ctx.save();ctx.translate(VIEW_OFF,0);drawSceneEntities(t);drawGlows(t);ctx.restore();
+ state.lastTime=t;requestAnimationFrame(render);
 }
 function save(){
  const data={room:state.room,player:{x:state.player.x,y:state.player.y},journal:state.journal,inventory:state.inventory,story:state.story,objectFlags:state.objectFlags,playerEntityFlags:state.player.entity.flags};
@@ -808,11 +840,13 @@ function startPrologue(){
   ["DETETIVE","A luz está acesa. Ela ainda deve estar acordada."]
  ],()=>{state.started=true;showToast("EXPLORE A SALA E CONVERSE COM SUA ESPOSA");addJournal("Blackmoor, 1926","Depois de um dia de trabalho como detetive particular, você voltou para casa. Sua esposa ainda está acordada.")});
 }
+fitScreen();
 load();
 if(!state.journal.length)startPrologue();
 canvas.addEventListener("pointerdown",e=>{
  if(state.panel||state.dialogue)return;
- const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
+ const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*VIEW_W-VIEW_OFF,y=(e.clientY-r.top)/r.height*H;
+ if(x<0||x>W)return;
  // As portas são zonas amplas e explícitas: um toque na abertura troca de cômodo sem exigir precisão milimétrica.
  const portal=portalAt(x,y);
  if(portal){changeRoom(portal.to);return;}
