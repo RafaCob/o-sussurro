@@ -51,9 +51,9 @@ bedroom:{name:"A CASA · QUARTO DO CASAL",walk:{x:0,y:450,w:960,h:90},walkablePo
 ],objects:[
 {id:"bed",type:"furniture",x:465,y:405,r:78,label:"Cama do casal",hitRadius:96,touchX:465,touchY:475,touchRadius:75,hintX:465,hintY:505,approach:{mode:"nearest_walkable",radius:110}},
 {id:"window",type:"wall_object",x:790,y:195,r:50,label:"Janela",hitRadius:84,hintX:790,hintY:475,approach:{mode:"floor_front",radius:80}},
-{id:"trace",type:"floor_clue",x:815,y:455,r:38,label:"Água no assoalho",hitRadius:86,hintX:815,hintY:500,approach:{mode:"nearest_walkable",radius:58}},
-{id:"symbol",type:"floor_clue",x:715,y:505,r:34,label:"Livro caído",hitRadius:82,hintX:715,hintY:515,approach:{mode:"nearest_walkable",radius:58}},
-{id:"bedroomPainting",type:"wall_object",x:180,y:220,r:38,label:"Quadro da costa",hitRadius:66,hintX:180,hintY:475,approach:{mode:"floor_front",radius:90}},
+{id:"trace",type:"floor_clue",x:815,y:455,r:38,label:"Água no assoalho",hitRadius:86,touchX:815,touchY:500,touchRadius:45,hintX:815,hintY:500,approach:{mode:"nearest_walkable",radius:58}},
+{id:"symbol",type:"floor_clue",x:715,y:505,r:34,label:"Livro caído",hitRadius:82,touchX:715,touchY:510,touchRadius:40,hintX:715,hintY:515,approach:{mode:"nearest_walkable",radius:58}},
+{id:"bedroomPainting",type:"wall_object",x:180,y:220,r:38,label:"Quadro da costa",hitRadius:66,touchRadius:30,hintX:180,hintY:475,approach:{mode:"floor_front",radius:90}},
 {id:"dresser",type:"furniture",x:150,y:405,r:48,label:"Escrivaninha",hitRadius:76,hintX:150,hintY:475,approach:{mode:"floor_front",radius:70}},
 {id:"bedsideTable",type:"furniture",x:750,y:405,r:34,label:"Criado-mudo e livros",hitRadius:70,hintX:750,hintY:475,approach:{mode:"floor_front",radius:65}},
 {id:"bedroomHall",type:"door",x:35,y:350,touchX:75,touchY:485,r:42,label:"Porta para o corredor",hitRadius:78,hintX:75,hintY:485,approach:{mode:"nearest_walkable",radius:35}}
@@ -259,14 +259,16 @@ function findPath(sx,sy,ex,ey){
  return [];
 }
 function approachPoint(o){
- // Objetos de parede usam um ponto de aproximação no piso, nunca a coordenada visual do objeto.
+ // Objetos de parede usam um ponto de aproximação no piso, nunca a coordenada visual do objeto:
+ // a âncora é o topo do piso, não a altura do objeto na parede.
  const floor=rooms[state.room].walk;
  const radius=o.approach?.radius??Math.max(64,o.r+30);
+ const anchorY=Math.max(floor.y+12,o.y);
  const candidates=[];
  for(let i=0;i<32;i++){
   const a=i*Math.PI/16;
   const x=Math.max(floor.x+18,Math.min(floor.x+floor.w-18,o.x+Math.cos(a)*radius));
-  const y=Math.max(floor.y+12,Math.min(floor.y+floor.h-12,o.y+Math.sin(a)*radius));
+  const y=Math.max(floor.y+12,Math.min(floor.y+floor.h-12,anchorY+Math.sin(a)*radius));
   if(!walkable(x,y))continue;
   const route=findPath(state.player.x,state.player.y,x,y);
   const distance=Math.hypot(x-state.player.x,y-state.player.y);
@@ -275,13 +277,15 @@ function approachPoint(o){
  }
  candidates.sort((a,b)=>a.cost-b.cost);
  if(candidates.length)return candidates[0];
- // Último recurso: procurar uma célula caminhável próxima, em vez de enviar o personagem contra a parede.
- for(let r=1;r<12;r++){
-  for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){
-   const px=o.x+x*CELL,py=Math.max(floor.y+12,Math.min(floor.y+floor.h-12,o.y+y*CELL));
-   if(walkable(px,py)){
-    const route=findPath(state.player.x,state.player.y,px,py);
-    if(route.length||Math.hypot(px-state.player.x,py-state.player.y)<=34)return{x:px,y:py,route};
+ // Último recurso: varrer a faixa de piso em busca da célula caminhável mais próxima do objeto.
+ for(let py=floor.y+12;py<=floor.y+floor.h-12;py+=CELL){
+  for(let dx=0;dx<=30;dx++){
+   for(const px of [o.x+dx*CELL,o.x-dx*CELL]){
+    if(px<floor.x+5||px>floor.x+floor.w-5)continue;
+    if(walkable(px,py)){
+     const route=findPath(state.player.x,state.player.y,px,py);
+     if(route.length||Math.hypot(px-state.player.x,py-state.player.y)<=34)return{x:px,y:py,route};
+    }
    }
   }
  }
@@ -637,7 +641,7 @@ BOOK_FRAME.src="assets/source/character-frames/detective/book-01.png?v=20261211p
 function idleImage(){
  const t=state.player.idleTime;
  // Depois de 5s parado, ele pega o livro por 2,5s e guarda; repete a cada 15s parado.
- if(t>=5&&((t-5)%15)<2.5)return BOOK_FRAME;
+ if(t>=10&&((t-10)%10)<2.5)return BOOK_FRAME;
  return IDLE_FRAMES[Math.floor(t/0.45)%4]||IDLE_FRAMES[0];
 }
 const FURNITURE_IMAGES={};
