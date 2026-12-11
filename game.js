@@ -362,8 +362,8 @@ function talkToWife(){
  if(!state.story.wifeMet){
   state.story.wifeMet=true;
   sequence([
-   ["ESPOSA","Aí está você. Já estava começando a achar que a chuva tinha levado meu detetive favorito."],
-   ["DETETIVE","A chuva tentou. Mas descobriu que eu sou mais teimoso do que pareço."],
+   ["ESPOSA","Aí está você. Já estava começando a achar que a noite tinha levado meu detetive favorito."],
+   ["DETETIVE","A noite tentou. Mas descobriu que eu sou mais teimoso do que pareço."],
    ["ESPOSA","Isso eu posso confirmar. Seu casaco está encharcado. Pendure-o perto da lareira antes que transforme a casa numa poça."],
    ["DETETIVE","Boa noite para você também."],
    ["ESPOSA","Boa noite. Venha cá."],
@@ -444,7 +444,7 @@ function inspectFire(){
   sequence([
    ["DETETIVE","O fogo está quase no fim. Ela deve ter colocado mais lenha antes de eu chegar."],
    ["DETETIVE","Há algo tranquilizador em encontrar a casa exatamente como se espera."]
-  ],()=>addJournal("A lareira","A lareira foi alimentada recentemente. A casa está quente e acolhedora apesar da chuva."));
+  ],()=>addJournal("A lareira","A lareira foi alimentada recentemente. A casa está quente e acolhedora apesar do frio lá fora."));
  }else say("DETETIVE","As brasas ainda mantêm a sala aquecida.");
 }
 function inspectBookcase(){sequence([["DETETIVE","Alguns romances, um atlas e os livros que ela usa para preparar as aulas."],["DETETIVE","Ela sempre diz que uma boa história pode levar alguém para muito longe, mesmo sem sair de casa."]],()=>addJournal("A estante","A estante reúne romances do casal, um atlas e livros de leitura usados pela esposa em suas aulas."));}
@@ -510,11 +510,11 @@ function startNight(){
  sequence([
   ["ESPOSA","Foi um dia comprido."],
   ["DETETIVE","Foi. Mas agora estou em casa."],
-  ["ESPOSA","Amanhã podemos caminhar até o cais, se a chuva der uma trégua."],
+  ["ESPOSA","Amanhã podemos caminhar até o cais, se o tempo continuar firme assim."],
   ["DETETIVE","E depois buscar o livro para sua aula."],
   ["ESPOSA","Não se esqueça. Boa noite."],
   ["DETETIVE","Boa noite."],
-  ["NARRAÇÃO","A casa adormece aos poucos. A chuva continua batendo nas vidraças."],
+  ["NARRAÇÃO","A casa adormece aos poucos. Lá fora, a noite está seca e silenciosa."],
   ["NARRAÇÃO","Algum tempo depois, um ruído seco atravessa o silêncio. Como madeira batendo contra madeira."],
   ["DETETIVE","...Você ouviu isso?"]
  ],()=>{
@@ -529,19 +529,20 @@ function investigateNoise(){
   ["DETETIVE","Veio da porta ao fundo do corredor. As portas laterais dão para a sala e para o nosso quarto."],
   ["DETETIVE","A tranca está no lugar. Não parece que alguém entrou."],
   ["DETETIVE","Talvez tenha sido o vento. Esta casa estala quando a temperatura cai."],
-  ["DETETIVE","É melhor voltar. Ela acordou com o barulho e deve estar me esperando."]
+  ["NARRAÇÃO","Então, atrás dele, um som abafado vem do quarto — madeira batendo, tecido arrastando, algo caindo no assoalho."],
+  ["DETETIVE","Querida?!"]
  ],()=>{
   state.story.soundChecked=true;state.story.stage="return";
-  addJournal("A porta da frente","A porta está trancada por dentro. Não há sinal evidente de arrombamento, embora o ruído tenha vindo daquela direção.");
-  save();showToast("VOLTE AO QUARTO · SAÍDA À DIREITA");
+  addJournal("A porta da frente","A porta está trancada por dentro. Não há sinal evidente de arrombamento. Foi então que um segundo ruído veio do quarto.");
+  save();showToast("CORRA PARA O QUARTO · SAÍDA À DIREITA");
  });
 }
 function revealDisappearance(){
  if(state.story.disappearanceSeen)return;
  state.story.disappearanceSeen=true;setEntityFlag("wife","disappearanceObserved",true);state.story.stage="missing";
  sequence([
-  ["NARRAÇÃO","Você atravessa o corredor depressa, mas tenta não fazer barulho. A casa continua mergulhada no silêncio."],
-  ["DETETIVE","Querida? Já voltei."],
+  ["NARRAÇÃO","Você volta pelo corredor o mais rápido que consegue. O silêncio que se segue é pior que o ruído."],
+  ["DETETIVE","Querida?!"],
   ["DETETIVE","...Não."],
   ["DETETIVE","O lado dela está vazio."],
   ["DETETIVE","O lençol está amarrotado. Ela estava aqui há pouco..."],
@@ -557,13 +558,13 @@ function revealDisappearance(){
  });
 }
 function inspectWindow(){
- if(!state.story.disappearanceSeen){say("DETETIVE","A janela está fechada. A chuva ainda cai lá fora.");return}
+ if(!state.story.disappearanceSeen){say("DETETIVE","A janela está fechada. A noite lá fora está seca e quieta.");return}
  if(!state.story.windowChecked){
   state.story.windowChecked=true;
   sequence([
    ["DETETIVE","A trava não está quebrada. Não há marcas de ferramenta."],
    ["DETETIVE","Mas eu tenho certeza de que fechei esta janela."],
-   ["DETETIVE","O parapeito está molhado... e isso não parece água da chuva."]
+   ["DETETIVE","O parapeito está molhado... mas não choveu. De onde veio esta água?"]
   ],()=>{addJournal("A janela aberta","A janela estava fechada antes de dormir. A trava não apresenta sinais de arrombamento. Há umidade salgada no parapeito.");addItem("Fragmento de tecido úmido","Um pequeno fiapo preso à madeira do parapeito. Está frio e cheira a maresia.");checkPrologueEnd()});
  }else say("DETETIVE","A janela continua aberta. O cheiro de maresia é forte demais para esta altura da rua.");
 }
@@ -573,9 +574,9 @@ function inspectTrace(){
   state.story.traceChecked=true;
   sequence([
    ["DETETIVE","Água no assoalho. Uma trilha fina, como se algo molhado tivesse sido arrastado."],
-   ["DETETIVE","É água salgada. Consigo sentir o cheiro."],
+   ["DETETIVE","É água salgada. Consigo sentir o cheiro. E não choveu a noite inteira..."],
    ["DETETIVE","Mas não há pegadas. Nem as dela."]
-  ],()=>{addJournal("O rastro no assoalho","Uma trilha úmida atravessa parte do quarto. A água tem cheiro de sal, como a água do mar. Não há pegadas nítidas.");checkPrologueEnd()});
+  ],()=>{addJournal("O rastro no assoalho","Uma trilha úmida atravessa parte do quarto. A água tem cheiro de sal, como a água do mar — e a casa fica longe da costa. Não choveu naquela noite. Não há pegadas nítidas.");checkPrologueEnd()});
  }else say("DETETIVE","A água salgada ainda está no assoalho. Não consigo entender como chegou aqui.");
 }
 function inspectSymbol(){if(!state.story.disappearanceSeen){say("DETETIVE","O quarto está como deixamos antes de dormir.");return}if(!state.story.symbolChecked){state.story.symbolChecked=true;sequence([["DETETIVE","Este livro estava na cômoda. Como foi parar no chão, tão longe?"],["DETETIVE","As páginas estão abertas, mas não há nada marcado. Parece ter caído durante alguma coisa... ou alguém o derrubou."],["DETETIVE","Vou registrar isso. Talvez tenha alguma relação com o que aconteceu aqui."]],()=>{addJournal("O livro caído","Um dos livros que ficavam sobre a cômoda foi encontrado no chão, afastado do móvel. As páginas estão abertas. O objeto parece ter sido derrubado durante o desaparecimento.");addItem("Livro encontrado no chão","Um livro retirado do quarto, encontrado caído perto da cama.");checkPrologueEnd()});}else say("DETETIVE","O livro continua no chão. Não parece ter caído sozinho.");}
@@ -599,7 +600,7 @@ const sceneFiles={living:"living-room-1926.jpg",hall:"hallway-1926.jpg",bedroomB
 Object.entries(sceneBackgrounds).forEach(([key,img])=>{
  img.onload=()=>console.info("Cenário carregado:",key,img.naturalWidth+"×"+img.naturalHeight);
  img.onerror=()=>console.error("Falha ao carregar cenário:",key,"assets/scenes/"+sceneFiles[key]);
- img.src="assets/scenes/"+sceneFiles[key]+"?v=20261211p2";
+ img.src="assets/scenes/"+sceneFiles[key]+"?v=20261211p3";
 });
 const CHARACTER_FRAMES={detective:{},wife:{}};
 const CHARACTER_DIRECTIONS=["north","south","east","west"];
@@ -745,7 +746,7 @@ function load(){
 function startPrologue(){
  if(state.story.stage!=="arrival"||state.journal.length)return;
  sequence([
-  ["NARRAÇÃO","Blackmoor, Inglaterra. 1926. A chuva acompanha o fim de mais um dia."],
+  ["NARRAÇÃO","Blackmoor, Inglaterra. 1926. Uma noite seca e fria acompanha o fim de mais um dia."],
   ["NARRAÇÃO","Você passou as últimas horas seguindo pistas de um caso pequeno. Nada que merecesse ser lembrado. Nada que não pudesse esperar até amanhã."],
   ["DETETIVE","Finalmente em casa."],
   ["DETETIVE","A luz está acesa. Ela ainda deve estar acordada."]
