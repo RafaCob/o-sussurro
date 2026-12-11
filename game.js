@@ -19,7 +19,7 @@ const state={
  pendingObject:null,objectFlags:{},started:false
 };
 
-state.player.entity={id:"detective",kind:"character",properties:{role:"protagonist",age:32,occupation:"detetive particular",movement:"tap-to-walk",collisionAnchor:"feet"},flags:{controlled:true,arrivedHome:false,slept:false,heardNoise:false,enteredBedroom:false}};
+state.player.entity={id:"detective",kind:"character",properties:{role:"protagonist",age:32,occupation:"detetive particular",movement:"tap-to-walk",collisionAnchor:"feet"},flags:{controlled:true,arrivedHome:false,slept:false,wifeGone:false,heardNoise:false,enteredBedroom:false}};
 
 const rooms={
 living:{name:"A CASA · SALA DE ESTAR",walk:{x:0,y:450,w:960,h:90},walkablePolygon:[{x:10,y:450},{x:950,y:450},{x:960,y:540},{x:0,y:540}],colliders:[
@@ -323,6 +323,7 @@ function changeRoom(to){
  const portalObject=rooms[from].objects.find(o=>o.type==="door"&&((o.id==="hallDoor"&&to==="hall")||(o.id==="livingDoor"&&to==="living")||(o.id==="bedroomDoor"&&to==="bedroom")||(o.id==="bedroomHall"&&to==="hall")));
  if(portalObject){portalObject.flags.used=true;state.objectFlags[portalObject.id]={...portalObject.flags};}
  save();
+ if(from==="bedroom"&&to==="hall"&&state.story.slept){state.player.entity.flags.wifeGone=true;save();}
  if(to==="bedroom"){state.player.entity.flags.enteredBedroom=true;save();if(state.story.soundChecked&&!state.story.disappearanceSeen)revealDisappearance();}
 }
 const OBJECT_EVENT_HANDLERS={
@@ -351,8 +352,14 @@ const OBJECT_EVENT_BY_ID={
  trace:"inspectTrace",symbol:"inspectSymbol",bedroomPainting:"inspectBedroomPainting",
  dresser:"inspectDresser",bedsideTable:"inspectBedsideTable"
 };
+// Ponto já visitado: a luz de interação some depois da primeira vez.
+function everInteracted(o){
+ if(state.story.interacted?.[o.id])return true;
+ const f=o.flags||{};return !!(f.inspected||f.spokenTo||f.used||f.mealCompleted||f.mealStarted);
+}
 function interact(o){
  if(!o||!o.interactive)return;
+ state.story.interacted=state.story.interacted||{};state.story.interacted[o.id]=true;
  const eventName=o.triggers?.onInteract||OBJECT_EVENT_BY_ID[o.id];
  const handler=OBJECT_EVENT_HANDLERS[eventName];
  if(handler){handler(o);save();}
@@ -665,7 +672,7 @@ function drawDirectionalSprite(character,dir,frame,x,y,height){
  }
  return false;
 }
-function drawRoom(){
+function drawRoom(t){
  ctx.clearRect(0,0,W,H);
  const key=state.room==="bedroom"?(state.story.disappearanceSeen?"bedroomAfter":"bedroomBefore"):state.room;
  const img=sceneBackgrounds[key];
@@ -674,6 +681,15 @@ function drawRoom(){
  rooms[state.room].objects.forEach(o=>{
   if(!objectInScene(o))return;
   const hx=o.hintX??o.x,hy=o.hintY??o.y;
+  // Sinalizador suave: uma luzinha pulsando sobre o ponto quando ele se aproxima,
+  // só na primeira vez — depois de interagir, a luz não volta.
+  if(o.interactive&&o.type!=="door"&&!everInteracted(o)&&Math.hypot(state.player.x-hx,state.player.y-hy)<220){
+   const pulse=.30+.18*Math.sin((t||0)/320),gx=hx,gy=hy-8;
+   const g=ctx.createRadialGradient(gx,gy,2,gx,gy,26);
+   g.addColorStop(0,`rgba(255,214,130,${pulse})`);g.addColorStop(1,"rgba(255,214,130,0)");
+   ctx.save();ctx.fillStyle=g;ctx.beginPath();ctx.arc(gx,gy,26,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle=`rgba(255,226,160,${Math.min(1,pulse+.25)})`;ctx.beginPath();ctx.arc(gx,gy,3.5,0,Math.PI*2);ctx.fill();ctx.restore();
+  }
   if(Math.hypot(state.player.x-hx,state.player.y-hy)<112){
    ctx.fillStyle="#ead9b6";ctx.font="12px Georgia";ctx.textAlign="center";ctx.shadowColor="#000";ctx.shadowBlur=5;
    ctx.fillText(o.label,hx,hy-12);ctx.shadowBlur=0;
@@ -706,8 +722,9 @@ function drawSceneEntities(t){
   const img=FURNITURE_IMAGES[assetId];if(!img||!img.complete||!img.naturalWidth)return;
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,prop.x,prop.y-prop.h,prop.w,prop.h);ctx.restore();
  }}));
- // A esposa está num cômodo só: sala antes do jantar, quarto depois dele, e em nenhum depois de dormir.
- const wifeRoom=hasSlept()||state.story.disappearanceSeen?null:(state.story.dinnerDone?"bedroom":"living");
+ // A esposa está num cômodo só: sala antes do jantar, quarto depois dele,
+ // e some do quarto só no momento em que ele sai para o corredor.
+ const wifeRoom=state.story.disappearanceSeen||state.player.entity.flags.wifeGone?null:(hasSlept()?"bedroom":(state.story.dinnerDone?"bedroom":"living"));
  if(wifeRoom===state.room){
   const wifePos=state.room==="living"?{x:480,y:512}:{x:600,y:510};
   const wifeDir="south";
@@ -718,7 +735,7 @@ function drawSceneEntities(t){
  entities.sort((a,b)=>a.sortY-b.sortY);entities.forEach(e=>e.draw());
 }
 function render(t){
- const dt=Math.min(.04,(t-state.lastTime)/1000||0);updatePlayer(dt);drawRoom();drawSceneEntities(t);state.lastTime=t;requestAnimationFrame(render);
+ const dt=Math.min(.04,(t-state.lastTime)/1000||0);updatePlayer(dt);drawRoom(t);drawSceneEntities(t);state.lastTime=t;requestAnimationFrame(render);
 }
 function save(){
  const data={room:state.room,player:{x:state.player.x,y:state.player.y},journal:state.journal,inventory:state.inventory,story:state.story,objectFlags:state.objectFlags,playerEntityFlags:state.player.entity.flags};
