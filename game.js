@@ -731,16 +731,6 @@ function drawRoom(t){
    ctx.drawImage(img,iw-strip,0,strip,ih,VIEW_OFF+W,0,VIEW_OFF,H);
   }
  }else{ctx.fillStyle="#211f1d";ctx.fillRect(0,0,VIEW_W,H)}
- ctx.save();ctx.translate(VIEW_OFF,0);
- rooms[state.room].objects.forEach(o=>{
-  if(!objectInScene(o))return;
-  const hx=o.hintX??o.x,hy=o.hintY??o.y;
-  if(Math.hypot(state.player.x-hx,state.player.y-hy)<112){
-   ctx.fillStyle="#ead9b6";ctx.font="12px Georgia";ctx.textAlign="center";ctx.shadowColor="#000";ctx.shadowBlur=5;
-   ctx.fillText(o.label,hx,hy-12);ctx.shadowBlur=0;
-  }
- });
- ctx.restore();
 }
 function updatePlayer(dt){
  const p=state.player;
