@@ -13,7 +13,7 @@ const freshStory=()=>({
 });
 const state={
  room:"living",
- player:{x:420,y:515,speed:112,dir:"south",moving:false,path:[],animFrame:0,animElapsed:0},
+ player:{x:420,y:515,speed:112,dir:"south",moving:false,path:[],animFrame:0,animElapsed:0,idleTime:0},
  panel:null,dialogue:null,dialogueQueue:[],dialogueOnClose:null,
  journal:[],inventory:[],story:freshStory(),toastTimer:0,lastTime:0,
  pendingObject:null,objectFlags:{},started:false
@@ -624,6 +624,22 @@ for(const character of ["detective","wife"]){
   }
  }
 }
+// Repouso do detetive: 4 quadros de respiração e 1 de pegar o livro, usados quando ele fica parado.
+const IDLE_FRAMES=[],BOOK_FRAME=new Image();
+for(let frame=1;frame<=4;frame++){
+ const img=new Image();
+ img.onerror=()=>console.warn("Falha no frame de repouso:",frame);
+ img.src="assets/source/character-frames/detective/idle-"+String(frame).padStart(2,"0")+".png?v=20261211p1";
+ IDLE_FRAMES.push(img);
+}
+BOOK_FRAME.onerror=()=>console.warn("Falha no frame do livro");
+BOOK_FRAME.src="assets/source/character-frames/detective/book-01.png?v=20261211p1";
+function idleImage(){
+ const t=state.player.idleTime;
+ // Depois de 5s parado, ele pega o livro por 2,5s e guarda; repete a cada 15s parado.
+ if(t>=5&&((t-5)%15)<2.5)return BOOK_FRAME;
+ return IDLE_FRAMES[Math.floor(t/0.45)%4]||IDLE_FRAMES[0];
+}
 const FURNITURE_IMAGES={};
 const FURNITURE_FILES=["sofa","poltrona","lareira","mesa_jantar","cristaleira","tapete","cama_casal","guarda_roupa","escrivaninha","mesa_cabeceira","cama_desarrumada","escrivaninha_pos","mesa_cabeceira_lamparina_apagada","tapete_dobrado"];
 FURNITURE_FILES.forEach(id=>{const img=new Image();img.onload=()=>console.info("Móvel carregado:",id);img.onerror=()=>console.warn("Falha ao carregar móvel:",id);img.src="assets/interiors/furniture/"+id+".png?v=20261211p2";FURNITURE_IMAGES[id]=img;});
@@ -704,7 +720,7 @@ function updatePlayer(dt){
   p.moving=p.path.length>0;
   if(!p.moving&&state.pendingObject){const targetObject=state.pendingObject;state.pendingObject=null;interact(targetObject)}
   p.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?"east":"west"):(dy>0?"south":"north");
-  if(p.moving){const frameInterval=(p.dir==="east"||p.dir==="west")?0.12:0.09;p.animElapsed+=dt;while(p.animElapsed>=frameInterval){p.animElapsed-=frameInterval;p.animFrame=(p.animFrame+1)%CHARACTER_FRAME_COUNTS.detective[p.dir];}}else{p.animFrame=0;p.animElapsed=0;}
+  if(p.moving){p.idleTime=0;const frameInterval=(p.dir==="east"||p.dir==="west")?0.12:0.09;p.animElapsed+=dt;while(p.animElapsed>=frameInterval){p.animElapsed-=frameInterval;p.animFrame=(p.animFrame+1)%CHARACTER_FRAME_COUNTS.detective[p.dir];}}else{p.animFrame=0;p.animElapsed=0;p.idleTime+=dt;}
  }
  if(!walkable(p.x,p.y)){const safe=clampToWalkable(p.x,p.y);p.x=safe.x;p.y=safe.y;p.path=[];p.moving=false;state.pendingObject=null}
 }
@@ -731,7 +747,16 @@ function drawSceneEntities(t){
   const wifeFrame=0;
   entities.push({sortY:wifePos.y,draw:()=>drawCharacterEntity("wife",wifeDir,wifeFrame,wifePos.x,wifePos.y,1)});
  }
- entities.push({sortY:p.y,draw:()=>drawCharacterEntity("detective",p.dir,p.moving?p.animFrame:0,p.x,p.y,depth)});
+ if(!p.moving){
+  const img=idleImage(),h=174*depth;
+  entities.push({sortY:p.y,draw:()=>{
+   if(img&&img.complete&&img.naturalWidth&&img.naturalHeight){
+    const w=h*(img.naturalWidth/img.naturalHeight);
+    ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(p.x,p.y,15*depth,5*depth,0,0,Math.PI*2);ctx.fill();ctx.restore();
+    ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,p.x-w/2,p.y-h,w,h);ctx.restore();
+   }else drawCharacterEntity("detective",p.dir,0,p.x,p.y,depth);
+  }});
+ }else entities.push({sortY:p.y,draw:()=>drawCharacterEntity("detective",p.dir,p.animFrame,p.x,p.y,depth)});
  entities.sort((a,b)=>a.sortY-b.sortY);entities.forEach(e=>e.draw());
 }
 function render(t){
