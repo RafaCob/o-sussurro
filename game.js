@@ -176,7 +176,7 @@ function openPanel(name){
  if(name==="menu"){
   content.innerHTML='<p class="panel-copy">O progresso e as descobertas são salvos neste aparelho.</p><div class="panel-entry"><button id="save-now" class="text-button" style="position:static;padding:8px 0">SALVAR AGORA</button></div><div class="panel-entry"><button id="reset-game" class="text-button" style="position:static;padding:8px 0;color:#c88f7d">RECOMEÇAR PRÓLOGO</button></div>';
   content.querySelector("#save-now").onclick=()=>{save();showToast("PROGRESSO SALVO")};
-  content.querySelector("#reset-game").onclick=()=>{if(confirm("Recomeçar o prólogo e apagar o progresso salvo?")){localStorage.removeItem("osussurro-save");location.reload()}};
+  content.querySelector("#reset-game").onclick=()=>{if(confirm("Recomeçar o prólogo e apagar o progresso salvo?"))resetPrologue()};
  }
  panel.classList.remove("hidden");
 }
@@ -825,6 +825,21 @@ function load(){
   $("location-label").textContent=rooms[state.room].name;
   return true;
  }catch(e){console.warn("Save inválido; iniciando novo prólogo.",e);return false}
+}
+// Recomeça o prólogo sem recarregar a página: zera a história, as flags do
+// detetive e de cada objeto, o caderno, o inventário e o save, e volta o
+// jogador para a sala de estar no ponto de chegada.
+function resetPrologue(){
+ state.dialogueOnClose=null;state.dialogue=null;state.dialogueQueue=[];
+ $("dialogue").classList.add("hidden");closePanel();
+ state.room="living";
+ const p=state.player;p.x=420;p.y=515;p.dir="south";p.moving=false;p.path=[];p.animFrame=0;p.animElapsed=0;p.idleTime=0;
+ p.entity.flags={controlled:true,arrivedHome:false,slept:false,wifeGone:false,heardNoise:false,enteredBedroom:false};
+ state.journal=[];state.inventory=[];state.story=freshStory();state.objectFlags={};state.started=false;state.pendingObject=null;
+ Object.values(rooms).forEach(room=>room.objects.forEach(o=>{o.flags={}}));
+ $("location-label").textContent=rooms.living.name;
+ localStorage.removeItem("osussurro-save");
+ startPrologue();
 }
 function startPrologue(){
  if(state.story.stage!=="arrival"||state.journal.length)return;
