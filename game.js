@@ -721,10 +721,15 @@ function drawRoom(t){
  const key=state.room==="bedroom"?(state.story.disappearanceSeen?"bedroomAfter":"bedroomBefore"):state.room;
  const img=sceneBackgrounds[key];
  if(img&&img.complete&&img.naturalWidth){
-  // O fundo cobre a largura extra da tela (cover), sem esticar o cenário jogável.
-  const s=Math.max(VIEW_W/img.naturalWidth,H/img.naturalHeight);
-  const dw=img.naturalWidth*s,dh=img.naturalHeight*s;
-  ctx.drawImage(img,(VIEW_W-dw)/2,(H-dh)/2,dw,dh);
+  // O cenário central fica sempre em 960×540, alinhado com os móveis e o
+  // personagem; as margens laterais da tela larga só repetem a borda da
+  // parede (estender a imagem inteira desalinhava fundo e cenário).
+  ctx.drawImage(img,VIEW_OFF,0,W,H);
+  if(VIEW_OFF>0){
+   const iw=img.naturalWidth,ih=img.naturalHeight,strip=60;
+   ctx.drawImage(img,0,0,strip,ih,0,0,VIEW_OFF,H);
+   ctx.drawImage(img,iw-strip,0,strip,ih,VIEW_OFF+W,0,VIEW_OFF,H);
+  }
  }else{ctx.fillStyle="#211f1d";ctx.fillRect(0,0,VIEW_W,H)}
  ctx.save();ctx.translate(VIEW_OFF,0);
  rooms[state.room].objects.forEach(o=>{
