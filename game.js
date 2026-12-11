@@ -697,15 +697,6 @@ function drawRoom(t){
  rooms[state.room].objects.forEach(o=>{
   if(!objectInScene(o))return;
   const hx=o.hintX??o.x,hy=o.hintY??o.y;
-  // Sinalizador suave: uma luzinha pulsando sobre o ponto quando ele se aproxima,
-  // só na primeira vez — depois de interagir, a luz não volta.
-  if(o.interactive&&o.type!=="door"&&!everInteracted(o)&&Math.hypot(state.player.x-hx,state.player.y-hy)<220){
-   const pulse=.30+.18*Math.sin((t||0)/320),gx=hx,gy=hy-8;
-   const g=ctx.createRadialGradient(gx,gy,2,gx,gy,26);
-   g.addColorStop(0,`rgba(255,214,130,${pulse})`);g.addColorStop(1,"rgba(255,214,130,0)");
-   ctx.save();ctx.fillStyle=g;ctx.beginPath();ctx.arc(gx,gy,26,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle=`rgba(255,226,160,${Math.min(1,pulse+.25)})`;ctx.beginPath();ctx.arc(gx,gy,3.5,0,Math.PI*2);ctx.fill();ctx.restore();
-  }
   if(Math.hypot(state.player.x-hx,state.player.y-hy)<112){
    ctx.fillStyle="#ead9b6";ctx.font="12px Georgia";ctx.textAlign="center";ctx.shadowColor="#000";ctx.shadowBlur=5;
    ctx.fillText(o.label,hx,hy-12);ctx.shadowBlur=0;
@@ -720,8 +711,10 @@ function updatePlayer(dt){
   p.moving=p.path.length>0;
   if(!p.moving&&state.pendingObject){const targetObject=state.pendingObject;state.pendingObject=null;interact(targetObject)}
   p.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?"east":"west"):(dy>0?"south":"north");
-  if(p.moving){p.idleTime=0;const frameInterval=(p.dir==="east"||p.dir==="west")?0.12:0.09;p.animElapsed+=dt;while(p.animElapsed>=frameInterval){p.animElapsed-=frameInterval;p.animFrame=(p.animFrame+1)%CHARACTER_FRAME_COUNTS.detective[p.dir];}}else{p.animFrame=0;p.animElapsed=0;p.idleTime+=dt;}
+  if(p.moving){const frameInterval=(p.dir==="east"||p.dir==="west")?0.12:0.09;p.animElapsed+=dt;while(p.animElapsed>=frameInterval){p.animElapsed-=frameInterval;p.animFrame=(p.animFrame+1)%CHARACTER_FRAME_COUNTS.detective[p.dir];}}
  }
+ // O tempo parado conta sempre que ele não está andando (antes, só contava dentro do passo).
+ if(p.moving){p.idleTime=0}else{p.animFrame=0;p.animElapsed=0;p.idleTime+=dt;}
  if(!walkable(p.x,p.y)){const safe=clampToWalkable(p.x,p.y);p.x=safe.x;p.y=safe.y;p.path=[];p.moving=false;state.pendingObject=null}
 }
 function drawCharacterEntity(kind,dir,frame,x,y,depth){
@@ -759,8 +752,25 @@ function drawSceneEntities(t){
  }else entities.push({sortY:p.y,draw:()=>drawCharacterEntity("detective",p.dir,p.animFrame,p.x,p.y,depth)});
  entities.sort((a,b)=>a.sortY-b.sortY);entities.forEach(e=>e.draw());
 }
+// Sinalizador suave, por cima de tudo: uma luzinha pulsando sobre o ponto quando ele se
+// aproxima, só na primeira vez — depois de interagir, a luz não volta. A luz fica sobre o
+// objeto em si (janela, foto, relógio), não no chão em frente a ele.
+function drawGlows(t){
+ rooms[state.room].objects.forEach(o=>{
+  if(!o.interactive||o.type==="door"||!objectInScene(o)||everInteracted(o))return;
+  const hx=o.hintX??o.x,hy=o.hintY??o.y;
+  if(Math.hypot(state.player.x-hx,state.player.y-hy)>=220)return;
+  const gx=o.type==="floor_clue"?hx:(o.type==="character"?o.x:o.x);
+  const gy=o.type==="floor_clue"?hy:(o.type==="character"?o.y-40:o.y);
+  const pulse=.30+.18*Math.sin((t||0)/320);
+  const g=ctx.createRadialGradient(gx,gy,2,gx,gy,26);
+  g.addColorStop(0,`rgba(255,214,130,${pulse})`);g.addColorStop(1,"rgba(255,214,130,0)");
+  ctx.save();ctx.fillStyle=g;ctx.beginPath();ctx.arc(gx,gy,26,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=`rgba(255,226,160,${Math.min(1,pulse+.25)})`;ctx.beginPath();ctx.arc(gx,gy,3.5,0,Math.PI*2);ctx.fill();ctx.restore();
+ });
+}
 function render(t){
- const dt=Math.min(.04,(t-state.lastTime)/1000||0);updatePlayer(dt);drawRoom(t);drawSceneEntities(t);state.lastTime=t;requestAnimationFrame(render);
+ const dt=Math.min(.04,(t-state.lastTime)/1000||0);updatePlayer(dt);drawRoom(t);drawSceneEntities(t);drawGlows(t);state.lastTime=t;requestAnimationFrame(render);
 }
 function save(){
  const data={room:state.room,player:{x:state.player.x,y:state.player.y},journal:state.journal,inventory:state.inventory,story:state.story,objectFlags:state.objectFlags,playerEntityFlags:state.player.entity.flags};
