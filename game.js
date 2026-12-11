@@ -839,6 +839,7 @@ function resetPrologue(){
  Object.values(rooms).forEach(room=>room.objects.forEach(o=>{o.flags={}}));
  $("location-label").textContent=rooms.living.name;
  localStorage.removeItem("osussurro-save");
+ showToast("PRÓLOGO RECOMEÇADO");
  startPrologue();
 }
 function startPrologue(){
