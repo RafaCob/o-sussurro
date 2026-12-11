@@ -192,9 +192,16 @@ function insideWalk(x,y){
 }
 // Flag do detetive: só depois de dormir o ruído existe para investigar e o quarto muda.
 function hasSlept(){return state.story.slept||state.player.entity.flags.slept}
+// Presença coerente com a história: cada objeto só existe no momento em que a narrativa o coloca em cena.
+function objectInScene(o){
+ if(o.id==="noise")return hasSlept()&&!state.story.soundChecked;
+ if(o.id==="wife")return !hasSlept()&&!state.story.disappearanceSeen&&!state.story.dinnerDone;
+ if(o.id==="trace"||o.id==="symbol")return state.story.disappearanceSeen;
+ return true;
+}
 function blocked(x,y){
  // A esposa ocupa o próprio espaço na sala: dá para circundá-la, mas não atravessá-la.
- if(state.room==="living"&&!state.story.disappearanceSeen&&Math.abs(x-480)<14&&y>494&&y<520)return true;
+ if(state.room==="living"&&!state.story.dinnerDone&&!hasSlept()&&Math.abs(x-480)<14&&y>494&&y<520)return true;
  return rooms[state.room].colliders.some(o=>o.blocksMovement&&
   x>o.x-14&&x<o.x+o.w+14&&y>o.y-11&&y<o.y+o.h+8);
 }
@@ -297,7 +304,7 @@ function nearestObject(x,y){
  return rooms[state.room].objects.map(o=>{
   const tx=o.touchX??o.x,ty=o.touchY??o.y;
   return {...o,d:Math.hypot(x-tx,y-ty),touchRadius:o.touchRadius??radiusByType[o.type]??24};
- }).filter(o=>o.interactive&&o.d<=o.touchRadius&&(o.id!=="noise"||hasSlept())).sort((a,b)=>a.d-b.d)[0];
+ }).filter(o=>o.interactive&&o.d<=o.touchRadius&&objectInScene(o)).sort((a,b)=>a.d-b.d)[0];
 }
 function changeRoom(to){
  const from=state.room;if(!rooms[to]||to===from)return;
@@ -522,7 +529,7 @@ function investigateNoise(){
   ["DETETIVE","Veio da porta ao fundo do corredor. As portas laterais dão para a sala e para o nosso quarto."],
   ["DETETIVE","A tranca está no lugar. Não parece que alguém entrou."],
   ["DETETIVE","Talvez tenha sido o vento. Esta casa estala quando a temperatura cai."],
-  ["DETETIVE","É melhor voltar. Não quero acordá-la por nada."]
+  ["DETETIVE","É melhor voltar. Ela acordou com o barulho e deve estar me esperando."]
  ],()=>{
   state.story.soundChecked=true;state.story.stage="return";
   addJournal("A porta da frente","A porta está trancada por dentro. Não há sinal evidente de arrombamento, embora o ruído tenha vindo daquela direção.");
@@ -588,11 +595,11 @@ function checkPrologueEnd(){
 }
 
 const sceneBackgrounds={living:new Image(),hall:new Image(),bedroomBefore:new Image(),bedroomAfter:new Image()};
-const sceneFiles={living:"living-room-1926.jpg",hall:"hallway-1926.jpg",bedroomBefore:"bedroom-before-disappearance.jpg",bedroomAfter:"bedroom-before-disappearance.jpg"};
+const sceneFiles={living:"living-room-1926.jpg",hall:"hallway-1926.jpg",bedroomBefore:"bedroom-before-disappearance.jpg",bedroomAfter:"bedroom-after-disappearance.jpg"};
 Object.entries(sceneBackgrounds).forEach(([key,img])=>{
  img.onload=()=>console.info("Cenário carregado:",key,img.naturalWidth+"×"+img.naturalHeight);
  img.onerror=()=>console.error("Falha ao carregar cenário:",key,"assets/scenes/"+sceneFiles[key]);
- img.src="assets/scenes/"+sceneFiles[key]+"?v=20261208p4";
+ img.src="assets/scenes/"+sceneFiles[key]+"?v=20261211p2";
 });
 const CHARACTER_FRAMES={detective:{},wife:{}};
 const CHARACTER_DIRECTIONS=["north","south","east","west"];
@@ -664,7 +671,7 @@ function drawRoom(){
  if(img&&img.complete&&img.naturalWidth)ctx.drawImage(img,0,0,W,H);
  else{ctx.fillStyle="#211f1d";ctx.fillRect(0,0,W,H)}
  rooms[state.room].objects.forEach(o=>{
-  if(o.id==="noise"&&!hasSlept())return;
+  if(!objectInScene(o))return;
   const hx=o.hintX??o.x,hy=o.hintY??o.y;
   if(Math.hypot(state.player.x-hx,state.player.y-hy)<112){
    ctx.fillStyle="#ead9b6";ctx.font="12px Georgia";ctx.textAlign="center";ctx.shadowColor="#000";ctx.shadowBlur=5;
@@ -698,7 +705,9 @@ function drawSceneEntities(t){
   const img=FURNITURE_IMAGES[assetId];if(!img||!img.complete||!img.naturalWidth)return;
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,prop.x,prop.y-prop.h,prop.w,prop.h);ctx.restore();
  }}));
- if(!state.story.disappearanceSeen&&(state.room==="living"||state.room==="bedroom")){
+ // A esposa está num cômodo só: sala antes do jantar, quarto depois dele, e em nenhum depois de dormir.
+ const wifeRoom=hasSlept()||state.story.disappearanceSeen?null:(state.story.dinnerDone?"bedroom":"living");
+ if(wifeRoom===state.room){
   const wifePos=state.room==="living"?{x:480,y:512}:{x:600,y:510};
   const wifeDir="south";
   const wifeFrame=0;
