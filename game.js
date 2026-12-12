@@ -22,6 +22,7 @@ const $=id=>document.getElementById(id);
 const freshStory=()=>({
  stage:"arrival",wifeMet:false,dinnerDone:false,slept:false,soundChecked:false,
  disappearanceSeen:false,windowChecked:false,traceChecked:false,symbolChecked:false,
+ drawingSeen:false,
  photos:{summer:false,wedding:false,school:false},portrait:false,fireplace:false,clock:false,letter:false
 });
 const state={
@@ -49,6 +50,7 @@ living:{name:"A CASA · SALA DE ESTAR",walk:{x:0,y:450,w:960,h:90},walkablePolyg
 {id:"clock",type:"wall_object",x:350,y:345,r:32,label:"Relógio sobre a lareira",hitRadius:62,hintX:350,hintY:425,approach:{mode:"floor_front",radius:75}},
 {id:"schoolwork",type:"surface_object",x:770,y:405,r:35,label:"Livros e papéis da escola",hitRadius:66,hintX:770,hintY:485,approach:{mode:"floor_front",radius:80}},
 {id:"letter",type:"surface_object",x:825,y:405,r:24,label:"Bilhete sobre o aparador",hitRadius:54,hintX:825,hintY:485,approach:{mode:"floor_front",radius:80}},
+{id:"drawing",type:"surface_object",x:700,y:400,r:26,label:"Desenho do aluno",hitRadius:58,hintX:700,hintY:495,approach:{mode:"floor_front",radius:85}},
 {id:"dinner",type:"furniture",x:800,y:435,r:58,label:"Mesa de jantar",hitRadius:76,touchX:800,touchY:475,touchRadius:85,hintX:800,hintY:520,approach:{mode:"nearest_walkable",radius:135}},
 {id:"bookcase",type:"furniture",x:575,y:350,r:42,label:"Cristaleira",hitRadius:68,hintX:575,hintY:425,approach:{mode:"floor_front",radius:100}},
 {id:"hallDoor",type:"door",x:945,y:455,touchX:940,touchY:490,r:48,label:"Passagem para o corredor",hitRadius:72,hintX:920,hintY:490,approach:{mode:"nearest_walkable",radius:70}}
@@ -65,7 +67,7 @@ bedroom:{name:"A CASA · QUARTO DO CASAL",walk:{x:0,y:450,w:960,h:90},walkablePo
 {id:"bed",type:"furniture",x:465,y:405,r:78,label:"Cama do casal",hitRadius:96,touchX:465,touchY:475,touchRadius:75,hintX:465,hintY:505,approach:{mode:"nearest_walkable",radius:110}},
 {id:"window",type:"wall_object",x:790,y:195,r:50,label:"Janela",hitRadius:84,hintX:790,hintY:475,approach:{mode:"floor_front",radius:80}},
 {id:"trace",type:"floor_clue",x:815,y:455,r:38,label:"Água no assoalho",hitRadius:86,touchX:815,touchY:500,touchRadius:45,hintX:815,hintY:500,approach:{mode:"nearest_walkable",radius:58}},
-{id:"symbol",type:"floor_clue",x:715,y:505,r:34,label:"Livro caído",hitRadius:82,touchX:715,touchY:510,touchRadius:40,hintX:715,hintY:515,approach:{mode:"nearest_walkable",radius:58}},
+{id:"symbol",type:"wall_object",x:660,y:240,r:40,label:"Símbolo na parede",hitRadius:84,touchX:660,touchY:240,touchRadius:44,hintX:660,hintY:475,approach:{mode:"floor_front",radius:85}},
 {id:"bedroomPainting",type:"wall_object",x:180,y:220,r:38,label:"Quadro da costa",hitRadius:66,touchRadius:30,hintX:180,hintY:475,approach:{mode:"floor_front",radius:90}},
 {id:"dresser",type:"furniture",x:150,y:405,r:48,label:"Escrivaninha",hitRadius:76,hintX:150,hintY:475,approach:{mode:"floor_front",radius:70}},
 {id:"bedsideTable",type:"furniture",x:750,y:405,r:34,label:"Criado-mudo e livros",hitRadius:70,hintX:750,hintY:475,approach:{mode:"floor_front",radius:65}},
@@ -100,6 +102,7 @@ const OBJECT_DEFINITIONS={
  photoSummer:{kind:"wall-object",properties:{inspectable:true,location:"living-wall",memoryObject:true},flags:{inspected:false}},
  schoolwork:{kind:"surface-object",properties:{inspectable:true,ownerId:"wife",narrativeRole:"teacher-work"},flags:{inspected:false}},
  letter:{kind:"surface-object",properties:{inspectable:true,location:"sideboard"},flags:{inspected:false}},
+ drawing:{kind:"surface-object",properties:{inspectable:true,location:"sideboard",narrativeRole:"student-drawing-clue"},flags:{inspected:false}},
  clock:{kind:"wall-object",properties:{inspectable:true,mechanical:true},flags:{inspected:false}},
  noise:{kind:"clue",properties:{narrativeTrigger:true,requiresStage:"noise"},flags:{investigated:false}},
  window:{kind:"wall-object",properties:{inspectable:true,clueSource:true},flags:{inspected:false}},
@@ -351,8 +354,13 @@ function changeRoom(to){
  const portalObject=rooms[from].objects.find(o=>o.type==="door"&&((o.id==="hallDoor"&&to==="hall")||(o.id==="livingDoor"&&to==="living")||(o.id==="bedroomDoor"&&to==="bedroom")||(o.id==="bedroomHall"&&to==="hall")));
  if(portalObject){portalObject.flags.used=true;state.objectFlags[portalObject.id]={...portalObject.flags};}
  save();
- if(from==="bedroom"&&to==="hall"&&state.story.slept){state.player.entity.flags.wifeGone=true;save();}
- if(to==="bedroom"){state.player.entity.flags.enteredBedroom=true;save();if(state.story.soundChecked&&!state.story.disappearanceSeen)revealDisappearance();}
+ // O sequestro só acontece enquanto ele investiga a porta da frente. Se ele
+ // voltar ao quarto antes disso, ela continua lá e o quarto está normal.
+ if(to==="bedroom"){
+  state.player.entity.flags.enteredBedroom=true;save();
+  if(state.story.soundChecked&&!state.story.disappearanceSeen)revealDisappearance();
+  else if(state.story.stage==="noise")say("ESPOSA","E então? Era alguma coisa? ...Você está me assustando com essa cara. Vai ver o que foi, eu fico aqui.");
+ }
 }
 const OBJECT_EVENT_HANDLERS={
  talkToWife:o=>{o.flags.spokenTo=true;state.objectFlags[o.id]={...o.flags};talkToWife();},
@@ -363,6 +371,7 @@ const OBJECT_EVENT_HANDLERS={
  inspectSchoolwork:()=>inspectSchoolwork(),
  inspectClock:()=>inspectClock(),
  inspectLetter:()=>inspectLetter(),
+ inspectDrawing:()=>inspectDrawing(),
  startDinner:o=>{o.flags.mealStarted=true;state.objectFlags[o.id]={...o.flags};startDinner();},
  startNight:o=>{o.flags.used=true;state.objectFlags[o.id]={...o.flags};startNight();},
  investigateNoise:()=>investigateNoise(),
@@ -375,7 +384,7 @@ const OBJECT_EVENT_HANDLERS={
 };
 const OBJECT_EVENT_BY_ID={
  wife:"talkToWife",fire:"inspectFire",bookcase:"inspectBookcase",photoSummer:"inspectPhotoSummer",
- portrait:"inspectPortrait",schoolwork:"inspectSchoolwork",clock:"inspectClock",letter:"inspectLetter",
+ portrait:"inspectPortrait",schoolwork:"inspectSchoolwork",clock:"inspectClock",letter:"inspectLetter",drawing:"inspectDrawing",
  dinner:"startDinner",bed:"startNight",noise:"investigateNoise",window:"inspectWindow",
  trace:"inspectTrace",symbol:"inspectSymbol",bedroomPainting:"inspectBedroomPainting",
  dresser:"inspectDresser",bedsideTable:"inspectBedsideTable"
@@ -399,7 +408,7 @@ function talkToWife(){
   sequence([
    ["ESPOSA","Aí está você. Já estava começando a achar que a noite tinha levado meu detetive favorito."],
    ["DETETIVE","A noite tentou. Mas descobriu que eu sou mais teimoso do que pareço."],
-   ["ESPOSA","Isso eu posso confirmar. Seu casaco está encharcado. Pendure-o perto da lareira antes que transforme a casa numa poça."],
+   ["ESPOSA","Isso eu posso confirmar. Pendure o casaco perto da lareira, você está tremendo de frio."],
    ["DETETIVE","Boa noite para você também."],
    ["ESPOSA","Boa noite. Venha cá."],
    ["ESPOSA","Foi um dia difícil? Você está com aquela expressão de quem passou horas ouvindo pessoas dizerem que não sabem de nada."],
@@ -407,19 +416,26 @@ function talkToWife(){
    ["ESPOSA","Um caso complexo. Espero que tenha cobrado honorários à altura."],
    ["DETETIVE","O gato não quis dar depoimento."],
    ["ESPOSA","Então teremos de aceitar que o mistério ficará sem solução."],
-   ["DETETIVE","Por enquanto, sim. E você? Como foi a escola?"]
+   ["DETETIVE","Um ano de detetive e é isso que eu tenho para mostrar. Gatos em armários."],
+   ["ESPOSA","Um ano de contas pagas, meu bem. Quando a fábrica fechou as portas para você, foi a sua teimosia que manteve esta casa de pé. Não diminua isso."],
+   ["DETETIVE","Foi você que manteve esta casa de pé. Eu só aprendi a procurar gatos."],
+   ["ESPOSA","Então somos uma boa dupla. E você? Quer saber como foi a escola?"]
   ],()=>{
    state.player.entity.flags.arrivedHome=true;setEntityFlag("wife","introduced",true);addJournal("A chegada","Você voltou para casa depois de um dia de trabalho. Sua esposa estava esperando por você, como de costume.");
    save();showToast("VOCÊ PODE EXPLORAR A CASA");
   });
- }else if(state.story.stage==="arrival"){
+ }else if(state.story.stage==="arrival"&&!state.story.drawingSeen){
+  state.story.drawingSeen=true;
   sequence([
-   ["ESPOSA","Eu estava corrigindo alguns exercícios. As crianças escreveram histórias sobre o mar. Uma delas terminou com um peixe que queria ser carteiro."],
-   ["DETETIVE","E conseguiu o emprego?"],
-   ["ESPOSA","Foi promovido a capitão do correio. A turma inteira ficou muito orgulhosa."],
-   ["DETETIVE","Parece uma carreira mais promissora do que a minha."],
-   ["ESPOSA","Você faz um trabalho importante. Mesmo quando o caso é um gato dentro de um armário."]
-  ]);
+   ["ESPOSA","Eu estava corrigindo alguns exercícios. As crianças escreveram histórias sobre o mar — nenhuma delas viu o mar de verdade, então imagina o tamanho das ondas."],
+   ["ESPOSA","Mas olha este desenho que um dos meus alunos fez para mim."],
+   ["DETETIVE","Nossa. Que esquisito."],
+   ["ESPOSA","Você não viu nada. Outro aluno desenhou algo que parecia um macaco tocando trompete."],
+   ["DETETIVE","Tá. Mas esse aqui é macabro."],
+   ["ESPOSA","É só um desenho, meu bem. Crianças desenham o que sonham."],
+   ["DETETIVE","Então esse menino anda sonhando coisas bem estranhas."],
+   ["ESPOSA","Vou deixar o desenho ali no aparador. Amanhã eu devolvo para ele, com um elogio. Crianças precisam ser elogiadas."]
+  ],()=>{addJournal("O desenho do aluno","Um dos alunos da esposa fez um desenho estranho, quase macabro, com um símbolo que o detetive não soube identificar. Ela o deixou sobre o aparador da sala.");save()});
  }else{
   sequence([
    ["ESPOSA","Está tudo bem. Só quero aproveitar um pouco a noite com você."],
@@ -432,11 +448,11 @@ function inspectPhoto(which){
  if(which==="summer"&&!p.summer){
   p.summer=true;
   sequence([
-   ["DETETIVE","Nosso primeiro verão em Blackmoor. O vento quase levou o chapéu dela naquele dia."],
+   ["DETETIVE","Nosso primeiro verão juntos. A única vez que vimos o mar. O vento quase levou o chapéu dela naquele dia."],
    ["ESPOSA","E você correu atrás dele pela metade da praia. Ainda tenho areia daquele passeio dentro de uma caixa, em algum lugar."],
    ["DETETIVE","Você disse que era uma lembrança romântica."],
-   ["ESPOSA","Era. Principalmente porque você voltou com o chapéu e sem um sapato."]
-  ],()=>addJournal("Fotografia — o primeiro verão","A fotografia registra um passeio à beira-mar. No verso, a esposa escreveu: “Nosso primeiro verão em Blackmoor”. O casal parece genuinamente feliz."));
+   ["ESPOSA","Era. Principalmente porque você voltou com o chapéu e sem um sapato. Um dia a gente volta lá."]
+  ],()=>addJournal("Fotografia — o primeiro verão","A fotografia registra uma viagem à costa, anos atrás — a única vez que o casal viu o mar. No verso, a esposa escreveu: “Nosso primeiro verão”. O casal parece genuinamente feliz."));
  }else if(which==="wedding"&&!p.wedding){
   p.wedding=true;
   sequence([
@@ -458,7 +474,7 @@ function inspectPhoto(which){
    ["ESPOSA","Gosto. Às vezes penso que uma criança só precisa que alguém tenha paciência suficiente para escutá-la."]
   ],()=>addJournal("Fotografia — a escola","Uma fotografia da esposa com seus alunos. Ela fala deles com carinho e lembra até das pequenas travessuras."));
  }else{
-  const text=which==="summer"?"Uma lembrança do primeiro verão do casal em Blackmoor.":which==="wedding"?"A fotografia do casamento. Uma promessa de dançar juntos, mesmo com os pés pisados.":"A esposa com sua turma de alunos. Ela guarda carinho por cada criança.";
+  const text=which==="summer"?"Uma lembrança do primeiro verão do casal, na única viagem que fizeram à costa.":which==="wedding"?"A fotografia do casamento. Uma promessa de dançar juntos, mesmo com os pés pisados.":"A esposa com sua turma de alunos. Ela guarda carinho por cada criança.";
   say("DETETIVE",text);
  }
 }
@@ -505,6 +521,25 @@ function inspectLetter(){
   ],()=>{addJournal("Bilhete sobre a aula","A esposa pediu que ele busque um livro de leitura para a aula seguinte e que não trabalhe até tarde.");addItem("Bilhete da esposa","Lembrete sobre o livro de leitura e o pedido para voltar cedo.");});
  }else say("DETETIVE","O livro de leitura. Não posso esquecer.");
 }
+function inspectDrawing(){
+ if(state.story.disappearanceSeen){
+  sequence([
+   ["DETETIVE","O desenho do aluno dela. Continua aqui, sobre o aparador."],
+   ["DETETIVE","Aquele símbolo... Eu já vi isso hoje. Na parede do quarto."],
+   ["DETETIVE","Preciso levar isto comigo. É a única ligação que eu tenho."]
+  ],()=>{addItem("Desenho do aluno","O desenho macabro que um aluno entregou à esposa. O símbolo desenhado é o mesmo encontrado na parede do quarto.");addJournal("O desenho, outra vez","O símbolo no desenho do aluno é o mesmo marcado na parede do quarto na noite do desaparecimento. O detetive guardou o desenho.");save()});
+  return;
+ }
+ if(!state.story.drawingSeen){
+  state.story.drawingSeen=true;
+  sequence([
+   ["DETETIVE","Que desenho é esse?"],
+   ["ESPOSA","Um dos meus alunos fez para mim. Esquisito, não é?"],
+   ["DETETIVE","Macabro, eu diria."],
+   ["ESPOSA","Você não viu nada. Outro desenhou um macaco tocando trompete."]
+  ],()=>{addJournal("O desenho do aluno","Um dos alunos da esposa fez um desenho estranho, quase macabro, com um símbolo que o detetive não soube identificar. Ela o deixou sobre o aparador da sala.");save()});
+ }else say("DETETIVE","O desenho do aluno dela. Continua me incomodando, sem eu saber por quê.");
+}
 function startDinner(){
  if(state.story.dinnerDone){say("DETETIVE","A mesa ainda guarda o calor da refeição. Foi bom ter passado a noite com ela.");return}
  if(!state.story.wifeMet){
@@ -545,13 +580,15 @@ function startNight(){
  sequence([
   ["ESPOSA","Foi um dia comprido."],
   ["DETETIVE","Foi. Mas agora estou em casa."],
-  ["ESPOSA","Amanhã podemos caminhar até o cais, se o tempo continuar firme assim."],
+  ["ESPOSA","Amanhã podemos caminhar até o parque, se o tempo continuar firme assim."],
   ["DETETIVE","E depois buscar o livro para sua aula."],
   ["ESPOSA","Não se esqueça. Boa noite."],
   ["DETETIVE","Boa noite."],
   ["NARRAÇÃO","A casa adormece aos poucos. Lá fora, a noite está seca e silenciosa."],
   ["NARRAÇÃO","Algum tempo depois, um ruído seco atravessa o silêncio. Como madeira batendo contra madeira."],
-  ["DETETIVE","...Você ouviu isso?"]
+  ["DETETIVE","...Você ouviu isso?"],
+  ["ESPOSA","Ouvi. Veio do corredor. ...Não foi a casa estalando, foi?"],
+  ["DETETIVE","Fica aqui. Vou ver o que é e já volto."]
  ],()=>{
   state.story.slept=true;state.story.stage="noise";
   state.player.entity.flags.slept=true;state.player.entity.flags.heardNoise=true;addJournal("O ruído da madrugada","Um barulho vindo do corredor despertou você. Sua esposa ainda estava ao seu lado quando você se levantou.");
@@ -565,10 +602,11 @@ function investigateNoise(){
   ["DETETIVE","A tranca está no lugar. Não parece que alguém entrou."],
   ["DETETIVE","Talvez tenha sido o vento. Esta casa estala quando a temperatura cai."],
   ["NARRAÇÃO","Então, atrás dele, um som abafado vem do quarto — madeira batendo, tecido arrastando, algo caindo no assoalho."],
+  ["NARRAÇÃO","E um grito. O grito dela, cortado no meio."],
   ["DETETIVE","Querida?!"]
  ],()=>{
-  state.story.soundChecked=true;state.story.stage="return";
-  addJournal("A porta da frente","A porta está trancada por dentro. Não há sinal evidente de arrombamento. Foi então que um segundo ruído veio do quarto.");
+  state.story.soundChecked=true;state.story.stage="return";state.player.entity.flags.wifeGone=true;
+  addJournal("A porta da frente","A porta está trancada por dentro. Não há sinal evidente de arrombamento. Foi então que um segundo ruído veio do quarto — e o grito dela.");
   save();showToast("CORRA PARA O QUARTO · SAÍDA À DIREITA");
  });
 }
@@ -579,6 +617,7 @@ function revealDisappearance(){
   ["NARRAÇÃO","Você volta pelo corredor o mais rápido que consegue. O silêncio que se segue é pior que o ruído."],
   ["DETETIVE","Querida?!"],
   ["DETETIVE","...Não."],
+  ["DETETIVE","Ela gritou. Eu ouvi ela gritar."],
   ["DETETIVE","O lado dela está vazio."],
   ["DETETIVE","O lençol está amarrotado. Ela estava aqui há pouco..."],
   ["DETETIVE","Querida?"],
@@ -601,7 +640,7 @@ function inspectWindow(){
    ["DETETIVE","Mas eu tenho certeza de que fechei esta janela."],
    ["DETETIVE","O parapeito está molhado... mas não choveu. De onde veio esta água?"]
   ],()=>{addJournal("A janela aberta","A janela estava fechada antes de dormir. A trava não apresenta sinais de arrombamento. Há umidade salgada no parapeito.");addItem("Fragmento de tecido úmido","Um pequeno fiapo preso à madeira do parapeito. Está frio e cheira a maresia.");checkPrologueEnd()});
- }else say("DETETIVE","A janela continua aberta. O cheiro de maresia é forte demais para esta altura da rua.");
+ }else say("DETETIVE","A janela continua aberta. Cheiro de maresia... em Blackmoor. Isso não faz sentido nenhum.");
 }
 function inspectTrace(){
  if(!state.story.disappearanceSeen){say("DETETIVE","O chão está seco.");return}
@@ -614,19 +653,32 @@ function inspectTrace(){
   ],()=>{addJournal("O rastro no assoalho","Uma trilha úmida atravessa parte do quarto. A água tem cheiro de sal, como a água do mar — e a casa fica longe da costa. Não choveu naquela noite. Não há pegadas nítidas.");checkPrologueEnd()});
  }else say("DETETIVE","A água salgada ainda está no assoalho. Não consigo entender como chegou aqui.");
 }
-function inspectSymbol(){if(!state.story.disappearanceSeen){say("DETETIVE","O quarto está como deixamos antes de dormir.");return}if(!state.story.symbolChecked){state.story.symbolChecked=true;sequence([["DETETIVE","Este livro estava na cômoda. Como foi parar no chão, tão longe?"],["DETETIVE","As páginas estão abertas, mas não há nada marcado. Parece ter caído durante alguma coisa... ou alguém o derrubou."],["DETETIVE","Vou registrar isso. Talvez tenha alguma relação com o que aconteceu aqui."]],()=>{addJournal("O livro caído","Um dos livros que ficavam sobre a cômoda foi encontrado no chão, afastado do móvel. As páginas estão abertas. O objeto parece ter sido derrubado durante o desaparecimento.");addItem("Livro encontrado no chão","Um livro retirado do quarto, encontrado caído perto da cama.");checkPrologueEnd()});}else say("DETETIVE","O livro continua no chão. Não parece ter caído sozinho.");}
-function inspectBedroomPainting(){sequence([["DETETIVE","Um quadro da costa. O mar parece tranquilo nesta pintura, quase diferente do que ouvimos lá fora."],["DETETIVE","Ela gosta de deixar alguma lembrança de Blackmoor por perto."]],()=>addJournal("O quadro do quarto","Uma pequena paisagem costeira pendurada acima da cômoda. A imagem lembra a costa de Blackmoor."));}
+function inspectSymbol(){
+ if(!state.story.disappearanceSeen){say("DETETIVE","O quarto está como deixamos antes de dormir.");return}
+ if(!state.story.symbolChecked){
+  state.story.symbolChecked=true;
+  const lines=[
+   ["DETETIVE","Há um símbolo marcado na parede. Não estava aqui quando fomos dormir."],
+   ["DETETIVE","Está úmido ao toque. Como se tivesse sido desenhado com água... água salgada."]
+  ];
+  if(state.story.drawingSeen)lines.push(["DETETIVE","Espera. Eu conheço este símbolo. É o mesmo do desenho que o aluno dela fez. O desenho macabro, no aparador da sala."]);
+  else lines.push(["DETETIVE","Não reconheço este símbolo. Mas alguém o deixou aqui de propósito."]);
+  sequence(lines,()=>{addJournal("O símbolo na parede","Um símbolo foi marcado na parede do quarto, úmido como o rastro no assoalho."+(state.story.drawingSeen?" É o mesmo símbolo do desenho que um aluno entregou à esposa naquela tarde.":""));checkPrologueEnd()});
+ }else say("DETETIVE","O símbolo continua na parede. Preciso descobrir o que ele significa.");
+}
+function inspectBedroomPainting(){sequence([["DETETIVE","Um quadro do mar. Ela comprou numa feira, anos atrás — disse que era o mar mais perto que Blackmoor já teve."],["DETETIVE","Ela sempre quis morar perto da costa. Um dia, quem sabe."]],()=>addJournal("O quadro do quarto","Uma pequena paisagem do mar pendurada no quarto. Blackmoor fica longe da costa; o quadro é o jeito dela de ter o mar por perto."));}
 function inspectDresser(){sequence([["DETETIVE","A cômoda dela. As coisas estão organizadas como sempre: escova, pequenos frascos e papéis dobrados."],["DETETIVE","Não há sinal de que alguém tenha remexido nas gavetas."]],()=>addJournal("A cômoda","A cômoda permanece organizada. Não há sinais evidentes de que tenha sido aberta às pressas."));}
 function inspectBedsideTable(){sequence([["DETETIVE","O livro que ela estava lendo ficou ao lado da lamparina. A página está marcada."],["DETETIVE","Acho que ela pretendia continuar amanhã."]],()=>addJournal("O criado-mudo","Um livro permanece ao lado da lamparina, com a página marcada. A esposa provavelmente estava lendo antes de dormir."));}
 function checkPrologueEnd(){
  if(state.story.windowChecked&&state.story.traceChecked&&state.story.symbolChecked&&state.story.stage!=="prologueComplete"){
   state.story.stage="prologueComplete";
   sequence([
-   ["NARRAÇÃO","Você registra cada detalhe. A janela aberta. A água salgada. O livro caído no chão."],
+   ["NARRAÇÃO","Você registra cada detalhe. A janela aberta. A água salgada. O símbolo na parede."],
    ["DETETIVE","A porta estava trancada. Não há sinais de invasão. E ela simplesmente desapareceu."],
+   ["DETETIVE","Não tenho arma, não tenho treinamento, não tenho nem um caso grande no currículo. Só tenho isto: três pistas que não deveriam existir."],
    ["DETETIVE","Vou encontrá-la. Não importa o que aconteceu aqui."],
    ["NARRAÇÃO","Naquela madrugada, a busca por sua esposa começou. E Blackmoor deixou de parecer a cidade tranquila que você conhecia."]
-  ],()=>{addJournal("Fim do prólogo","A esposa desapareceu sem explicação. A investigação começa com três elementos: uma janela aberta, água salgada no assoalho e um livro encontrado longe de seu lugar.");save();showToast("PRÓLOGO CONCLUÍDO · A INVESTIGAÇÃO COMEÇA")});
+  ],()=>{addJournal("Fim do prólogo","A esposa desapareceu sem explicação. A investigação começa com três elementos: uma janela aberta, água salgada no assoalho e um símbolo marcado na parede — o mesmo do desenho do aluno.");save();showToast("PRÓLOGO CONCLUÍDO · A INVESTIGAÇÃO COMEÇA")});
  }
 }
 
@@ -845,11 +897,13 @@ function resetPrologue(){
 function startPrologue(){
  if(state.story.stage!=="arrival"||state.journal.length)return;
  sequence([
-  ["NARRAÇÃO","Blackmoor, Inglaterra. 1926. Uma noite seca e fria acompanha o fim de mais um dia."],
-  ["NARRAÇÃO","Você passou as últimas horas seguindo pistas de um caso pequeno. Nada que merecesse ser lembrado. Nada que não pudesse esperar até amanhã."],
+  ["NARRAÇÃO","Blackmoor, Inglaterra. 1926. Uma cidade longe do mar, numa noite seca e fria."],
+  ["NARRAÇÃO","Você trabalhou numa fábrica de tecidos desde os catorze anos. A crise do carvão tomou seu emprego, e o auxílio do governo nunca veio — nenhuma fábrica contratava, e você não tinha como provar que procurava."],
+  ["NARRAÇÃO","Há um ano, você é detetive particular. Sem arma, sem treinamento, sem um único caso grande. Só casos pequenos, que pagam as contas."],
+  ["NARRAÇÃO","Hoje foi mais um dia deles: pistas que não levam a nada e vizinhos procurando o que perderam."],
   ["DETETIVE","Finalmente em casa."],
   ["DETETIVE","A luz está acesa. Ela ainda deve estar acordada."]
- ],()=>{state.started=true;showToast("EXPLORE A SALA E CONVERSE COM SUA ESPOSA");addJournal("Blackmoor, 1926","Depois de um dia de trabalho como detetive particular, você voltou para casa. Sua esposa ainda está acordada.")});
+ ],()=>{state.started=true;showToast("EXPLORE A SALA E CONVERSE COM SUA ESPOSA");addJournal("Blackmoor, 1926","Operário de fábrica de tecidos desde os catorze anos, demitido na crise do carvão e sem conseguir o auxílio do governo, você virou detetive particular há um ano. Sua esposa, professora, sustenta a casa com você. Blackmoor fica longe do mar — e naquela noite, não choveu.")});
 }
 fitScreen();
 load();
