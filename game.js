@@ -23,7 +23,7 @@ const freshStory=()=>({
  stage:"arrival",wifeMet:false,dinnerDone:false,slept:false,soundChecked:false,
  disappearanceSeen:false,windowChecked:false,traceChecked:false,symbolChecked:false,
  drawingSeen:false,
- photos:{summer:false,wedding:false,school:false},portrait:false,fireplace:false,clock:false,letter:false
+ photos:{summer:false,wedding:false,school:false,factory:false},portrait:false,fireplace:false,clock:false,letter:false
 });
 const state={
  room:"living",
@@ -47,6 +47,7 @@ living:{name:"A CASA · SALA DE ESTAR",walk:{x:0,y:450,w:960,h:90},walkablePolyg
 {id:"fire",type:"environment",x:350,y:385,r:42,label:"Lareira",hitRadius:66,hintX:350,hintY:425,approach:{mode:"floor_front",radius:80}},
 {id:"portrait",type:"wall_object",x:338,y:158,r:38,label:"Retrato na parede",hitRadius:64,hintX:338,hintY:425,approach:{mode:"floor_front",radius:90}},
 {id:"photoSummer",type:"wall_object",x:620,y:170,r:42,label:"Quadro da costa",hitRadius:66,hintX:620,hintY:425,approach:{mode:"floor_front",radius:90}},
+{id:"photoFactory",type:"wall_object",x:480,y:165,r:34,label:"Fotografia da fábrica",hitRadius:60,hintX:480,hintY:425,approach:{mode:"floor_front",radius:90}},
 {id:"clock",type:"wall_object",x:350,y:345,r:32,label:"Relógio sobre a lareira",hitRadius:62,hintX:350,hintY:425,approach:{mode:"floor_front",radius:75}},
 {id:"schoolwork",type:"surface_object",x:770,y:405,r:35,label:"Livros e papéis da escola",hitRadius:66,hintX:770,hintY:485,approach:{mode:"floor_front",radius:80}},
 {id:"letter",type:"surface_object",x:825,y:405,r:24,label:"Bilhete sobre o aparador",hitRadius:54,hintX:825,hintY:485,approach:{mode:"floor_front",radius:80}},
@@ -103,6 +104,7 @@ const OBJECT_DEFINITIONS={
  schoolwork:{kind:"surface-object",properties:{inspectable:true,ownerId:"wife",narrativeRole:"teacher-work"},flags:{inspected:false}},
  letter:{kind:"surface-object",properties:{inspectable:true,location:"sideboard"},flags:{inspected:false}},
  drawing:{kind:"surface-object",properties:{inspectable:true,location:"sideboard",narrativeRole:"student-drawing-clue"},flags:{inspected:false}},
+ photoFactory:{kind:"wall-object",properties:{inspectable:true,memoryObject:true},flags:{inspected:false}},
  clock:{kind:"wall-object",properties:{inspectable:true,mechanical:true},flags:{inspected:false}},
  noise:{kind:"clue",properties:{narrativeTrigger:true,requiresStage:"noise"},flags:{investigated:false}},
  window:{kind:"wall-object",properties:{inspectable:true,clueSource:true},flags:{inspected:false}},
@@ -372,6 +374,7 @@ const OBJECT_EVENT_HANDLERS={
  inspectClock:()=>inspectClock(),
  inspectLetter:()=>inspectLetter(),
  inspectDrawing:()=>inspectDrawing(),
+ inspectFactoryPhoto:()=>inspectFactoryPhoto(),
  startDinner:o=>{o.flags.mealStarted=true;state.objectFlags[o.id]={...o.flags};startDinner();},
  startNight:o=>{o.flags.used=true;state.objectFlags[o.id]={...o.flags};startNight();},
  investigateNoise:()=>investigateNoise(),
@@ -384,7 +387,7 @@ const OBJECT_EVENT_HANDLERS={
 };
 const OBJECT_EVENT_BY_ID={
  wife:"talkToWife",fire:"inspectFire",bookcase:"inspectBookcase",photoSummer:"inspectPhotoSummer",
- portrait:"inspectPortrait",schoolwork:"inspectSchoolwork",clock:"inspectClock",letter:"inspectLetter",drawing:"inspectDrawing",
+ portrait:"inspectPortrait",schoolwork:"inspectSchoolwork",clock:"inspectClock",letter:"inspectLetter",drawing:"inspectDrawing",photoFactory:"inspectFactoryPhoto",
  dinner:"startDinner",bed:"startNight",noise:"investigateNoise",window:"inspectWindow",
  trace:"inspectTrace",symbol:"inspectSymbol",bedroomPainting:"inspectBedroomPainting",
  dresser:"inspectDresser",bedsideTable:"inspectBedsideTable"
@@ -478,6 +481,26 @@ function inspectPhoto(which){
   say("DETETIVE",text);
  }
 }
+function inspectFactoryPhoto(){
+ const p=state.story.photos;
+ if(p.factory){say("DETETIVE","A fábrica. Dezoito anos da minha vida naquela fotografia.");return}
+ p.factory=true;
+ if(!state.story.dinnerDone&&!state.story.disappearanceSeen){
+  sequence([
+   ["DETETIVE","A foto da fábrica. Eu tinha o quê, vinte anos? Carregava bobina desde os catorze e ainda parecia um menino."],
+   ["ESPOSA","Você odiava aquela foto. Fui eu que insisti em pendurar."],
+   ["DETETIVE","Quando a crise do carvão fechou os portões, eu achei que nunca mais ia trabalhar. Nem o auxílio eu consegui — nenhuma fábrica contratava, e eu não tinha como provar que estava procurando."],
+   ["ESPOSA","E olha para nós agora. Não estamos ricos, mas estamos de pé. Muito melhores do que naquela época."],
+   ["DETETIVE","Graças a você. Seu salário de professora segurou esta casa enquanto eu aprendia a ser detetive."],
+   ["ESPOSA","Graças a nós dois, meu bem. Você só precisava de uma chance."]
+  ],()=>addJournal("Fotografia — a fábrica","Ele trabalhou numa fábrica de tecidos desde os catorze anos. A crise do carvão tomou o emprego dele, e o auxílio do governo nunca veio. Foi o salário de professora dela que sustentou a casa até ele se firmar como detetive particular, há um ano."));
+ }else{
+  sequence([
+   ["DETETIVE","A foto da fábrica. Dezoito anos carregando bobina, e a crise do carvão levou tudo num inverno."],
+   ["DETETIVE","Foi ela que segurou esta casa. Eu devo tudo a ela."]
+  ],()=>addJournal("Fotografia — a fábrica","Ele trabalhou numa fábrica de tecidos desde os catorze anos. A crise do carvão tomou o emprego dele, e o auxílio do governo nunca veio. Foi o salário de professora dela que sustentou a casa até ele se firmar como detetive particular, há um ano."));
+ }
+}
 function inspectPortrait(){
  if(!state.story.portrait){
   state.story.portrait=true;
@@ -498,7 +521,7 @@ function inspectFire(){
   ],()=>addJournal("A lareira","A lareira foi alimentada recentemente. A casa está quente e acolhedora apesar do frio lá fora."));
  }else say("DETETIVE","As brasas ainda mantêm a sala aquecida.");
 }
-function inspectBookcase(){sequence([["DETETIVE","Alguns romances, um atlas e os livros que ela usa para preparar as aulas."],["DETETIVE","Ela sempre diz que uma boa história pode levar alguém para muito longe, mesmo sem sair de casa."]],()=>addJournal("A estante","A estante reúne romances do casal, um atlas e livros de leitura usados pela esposa em suas aulas."));}
+function inspectBookcase(){sequence([["DETETIVE","Alguns romances, um atlas e os livros que ela usa para preparar as aulas."],["DETETIVE","E ali, escondido entre eles, o manual de investigação que comprei de segunda mão quando comecei. Um ano atrás, eu não sabia nem por onde começar um caso."],["DETETIVE","Ela sempre diz que uma boa história pode levar alguém para muito longe, mesmo sem sair de casa."]],()=>addJournal("A estante","A estante reúne romances do casal, um atlas, os livros de aula da esposa — e o manual de investigação de segunda mão que ele comprou ao virar detetive particular, há um ano."));}
 function inspectSchoolwork(){sequence([["DETETIVE","Os livros e as folhas que ela separou para a aula de amanhã."],["DETETIVE","Há anotações nas margens. Ela prepara cada aula com o mesmo cuidado com que organiza a casa."]],()=>addJournal("Os materiais da escola","Livros de leitura e folhas corrigidas mostram o cuidado da esposa com suas aulas."));}
 function inspectClock(){
  if(!state.story.clock){
@@ -897,13 +920,10 @@ function resetPrologue(){
 function startPrologue(){
  if(state.story.stage!=="arrival"||state.journal.length)return;
  sequence([
-  ["NARRAÇÃO","Blackmoor, Inglaterra. 1926. Uma cidade longe do mar, numa noite seca e fria."],
-  ["NARRAÇÃO","Você trabalhou numa fábrica de tecidos desde os catorze anos. A crise do carvão tomou seu emprego, e o auxílio do governo nunca veio — nenhuma fábrica contratava, e você não tinha como provar que procurava."],
-  ["NARRAÇÃO","Há um ano, você é detetive particular. Sem arma, sem treinamento, sem um único caso grande. Só casos pequenos, que pagam as contas."],
-  ["NARRAÇÃO","Hoje foi mais um dia deles: pistas que não levam a nada e vizinhos procurando o que perderam."],
+  ["NARRAÇÃO","Blackmoor, Inglaterra. 1926. Uma noite seca e fria, longe do mar."],
   ["DETETIVE","Finalmente em casa."],
   ["DETETIVE","A luz está acesa. Ela ainda deve estar acordada."]
- ],()=>{state.started=true;showToast("EXPLORE A SALA E CONVERSE COM SUA ESPOSA");addJournal("Blackmoor, 1926","Operário de fábrica de tecidos desde os catorze anos, demitido na crise do carvão e sem conseguir o auxílio do governo, você virou detetive particular há um ano. Sua esposa, professora, sustenta a casa com você. Blackmoor fica longe do mar — e naquela noite, não choveu.")});
+ ],()=>{state.started=true;showToast("EXPLORE A SALA E CONVERSE COM SUA ESPOSA");addJournal("Blackmoor, 1926","Você voltou para casa depois de mais um dia de trabalho. Sua esposa ainda está acordada. Blackmoor fica longe do mar — e naquela noite, não choveu.")});
 }
 fitScreen();
 load();
