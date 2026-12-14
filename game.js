@@ -36,7 +36,7 @@ const state={
 state.player.entity={id:"detective",kind:"character",properties:{role:"protagonist",age:32,occupation:"detetive particular",movement:"tap-to-walk",collisionAnchor:"feet"},flags:{controlled:true,arrivedHome:false,slept:false,wifeGone:false,heardNoise:false,enteredBedroom:false}};
 
 const rooms={
-living:{name:"A CASA · SALA DE ESTAR",walk:{x:0,y:450,w:960,h:90},walkablePolygon:[{x:10,y:450},{x:950,y:450},{x:960,y:540},{x:0,y:540}],colliders:[
+living:{name:"A CASA · SALA DE ESTAR",walk:{x:0,y:472,w:960,h:68},walkablePolygon:[{x:10,y:450},{x:950,y:450},{x:960,y:540},{x:0,y:540}],colliders:[
 {id:"armchair_footprint",ownerId:"living_armchair",type:"furniture",x:65,y:450,w:135,h:62,blocksMovement:true},
 {id:"fireplace_footprint",ownerId:"fire",type:"environment",x:240,y:450,w:215,h:38,blocksMovement:true},
 {id:"dining_table_footprint",ownerId:"dinner",type:"furniture",x:705,y:470,w:16,h:35,blocksMovement:true},
@@ -56,11 +56,11 @@ living:{name:"A CASA · SALA DE ESTAR",walk:{x:0,y:450,w:960,h:90},walkablePolyg
 {id:"bookcase",type:"furniture",x:575,y:350,r:42,label:"Cristaleira",hitRadius:68,hintX:575,hintY:425,approach:{mode:"floor_front",radius:100}},
 {id:"hallDoor",type:"door",x:945,y:455,touchX:940,touchY:490,r:48,label:"Passagem para o corredor",hitRadius:72,hintX:920,hintY:490,approach:{mode:"nearest_walkable",radius:70}}
 ]},
-hall:{name:"A CASA · CORREDOR",walk:{x:20,y:492,w:920,h:48},walkablePolygon:[{x:22,y:492},{x:938,y:492},{x:958,y:540},{x:2,y:540}],colliders:[],objects:[
+hall:{name:"A CASA · CORREDOR",walk:{x:20,y:500,w:920,h:40},walkablePolygon:[{x:22,y:492},{x:938,y:492},{x:958,y:540},{x:2,y:540}],colliders:[],objects:[
 {id:"livingDoor",type:"door",x:85,y:345,touchX:85,touchY:485,r:48,label:"Porta da sala de estar",hitRadius:76,hintX:85,hintY:485,approach:{mode:"nearest_walkable",radius:35}},
 {id:"noise",type:"clue",x:480,y:345,r:48,label:"Porta da frente · investigar o ruído",hitRadius:78,hintX:480,hintY:475,approach:{mode:"floor_front",radius:90}},
 {id:"bedroomDoor",type:"door",x:875,y:345,touchX:875,touchY:485,r:48,label:"Porta do quarto do casal",hitRadius:76,hintX:875,hintY:485,approach:{mode:"nearest_walkable",radius:35}}]},
-bedroom:{name:"A CASA · QUARTO DO CASAL",walk:{x:0,y:450,w:960,h:90},walkablePolygon:[{x:10,y:450},{x:950,y:450},{x:960,y:540},{x:0,y:540}],colliders:[
+bedroom:{name:"A CASA · QUARTO DO CASAL",walk:{x:0,y:472,w:960,h:68},walkablePolygon:[{x:10,y:450},{x:950,y:450},{x:960,y:540},{x:0,y:540}],colliders:[
 {id:"dresser_collision",ownerId:"dresser",type:"furniture",x:40,y:450,w:232,h:55,blocksMovement:true},
 {id:"bed_collision",ownerId:"bed",type:"furniture",x:300,y:450,w:335,h:42,blocksMovement:true},
 {id:"bedside_collision",ownerId:"bedsideTable",type:"furniture",x:635,y:450,w:180,h:55,blocksMovement:true}
@@ -255,7 +255,7 @@ function clampToWalkable(x,y){
    if(walkable(nx,ny))return{x:nx,y:ny};
   }
  }
- return{x:480,y:430};
+ return{x:480,y:515};
 }
 function cell(x,y){return{x:Math.max(0,Math.min(GRID_W-1,Math.floor((x-GRID_X0)/CELL))),y:Math.max(0,Math.min(GRID_H-1,Math.floor(y/CELL)))}}
 function center(c){return{x:GRID_X0+c.x*CELL+CELL/2,y:c.y*CELL+CELL/2}}
@@ -332,7 +332,7 @@ function approachPoint(o){
 function moveTo(x,y,pending=null){
  const room=rooms[state.room],floor=room.walk;
  // Toques na parede não viram caminhadas forçadas até o rodapé: o jogador precisa tocar no piso.
- if(y<floor.y-8)return;
+ if(y<floor.y-16)return;
  const tx=Math.max(floor.x+5-VIEW_OFF,Math.min(floor.x+floor.w-5+VIEW_OFF,x));
  const ty=Math.max(floor.y+5,Math.min(floor.y+floor.h-5,y));
  const p=state.player,route=findPath(p.x,p.y,tx,ty);
@@ -926,13 +926,13 @@ function load(){
   const d=JSON.parse(localStorage.getItem("osussurro-save"));if(!d)return false;
   if(rooms[d.room])state.room=d.room;
   if(!d.story){
-   state.room="living";state.player.x=480;state.player.y=430;
+   state.room="living";state.player.x=480;state.player.y=515;
    state.journal=[];state.inventory=[];state.story=freshStory();
    $("location-label").textContent=rooms.living.name;
    localStorage.removeItem("osussurro-save");
    return false;
   }
-  const safe=clampToWalkable(d.player?.x??480,d.player?.y??430);
+  const safe=clampToWalkable(d.player?.x??480,d.player?.y??515);
   state.player.x=safe.x;state.player.y=safe.y;
   state.journal=d.journal??[];state.inventory=d.inventory??[];state.objectFlags=d.objectFlags??{};state.player.entity.flags={...state.player.entity.flags,...(d.playerEntityFlags||{})};Object.values(rooms).forEach(room=>room.objects.forEach(o=>{o.flags={...(o.flags||{}),...(state.objectFlags[o.id]||{})}}));
   state.story={...freshStory(),...(d.story??{}),photos:{...freshStory().photos,...(d.story?.photos??{})}};
