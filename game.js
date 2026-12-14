@@ -37,29 +37,29 @@ state.player.entity={id:"detective",kind:"character",properties:{role:"protagoni
 
 const rooms={
 living:{name:"A CASA · SALA DE ESTAR",walk:{x:0,y:472,w:960,h:68},walkablePolygon:[{x:10,y:450},{x:950,y:450},{x:960,y:540},{x:0,y:540}],colliders:[
-{id:"armchair_footprint",ownerId:"living_armchair",type:"furniture",x:65,y:450,w:135,h:62,blocksMovement:true},
-{id:"fireplace_footprint",ownerId:"fire",type:"environment",x:240,y:450,w:215,h:38,blocksMovement:true},
-{id:"dining_table_footprint",ownerId:"dinner",type:"furniture",x:705,y:470,w:16,h:35,blocksMovement:true},
-{id:"dining_table_far_leg",ownerId:"dinner",type:"furniture",x:888,y:470,w:16,h:35,blocksMovement:true},
-{id:"bookcase_footprint",ownerId:"bookcase",type:"furniture",x:515,y:450,w:125,h:38,blocksMovement:true}
+{id:"armchair_footprint",ownerId:"living_armchair",type:"furniture",x:32,y:450,w:135,h:62,blocksMovement:true},
+{id:"fireplace_footprint",ownerId:"fire",type:"environment",x:225,y:450,w:215,h:38,blocksMovement:true},
+{id:"dining_table_footprint",ownerId:"dinner",type:"furniture",x:725,y:470,w:16,h:35,blocksMovement:true},
+{id:"dining_table_far_leg",ownerId:"dinner",type:"furniture",x:905,y:470,w:16,h:35,blocksMovement:true},
+{id:"bookcase_footprint",ownerId:"bookcase",type:"furniture",x:510,y:450,w:125,h:38,blocksMovement:true}
 ],objects:[
 {id:"wife",type:"character",x:480,y:497,r:34,label:"Sua esposa",hitRadius:72,hintX:480,hintY:512,approach:{mode:"nearest_walkable",radius:76}},
-{id:"fire",type:"environment",x:350,y:385,r:42,label:"Lareira",hitRadius:66,hintX:350,hintY:425,approach:{mode:"floor_front",radius:80}},
+{id:"fire",type:"environment",x:332,y:385,r:42,label:"Lareira",hitRadius:66,hintX:332,hintY:425,approach:{mode:"floor_front",radius:80}},
 {id:"portrait",type:"wall_object",x:170,y:215,r:38,label:"Retrato na parede",hitRadius:64,hintX:170,hintY:425,approach:{mode:"floor_front",radius:90}},
 {id:"photoSummer",type:"wall_object",x:672,y:216,r:42,label:"Quadro da costa",hitRadius:66,hintX:672,hintY:425,approach:{mode:"floor_front",radius:90}},
 {id:"photoFactory",type:"wall_object",x:420,y:210,r:34,label:"Fotografia da fábrica",hitRadius:60,hintX:420,hintY:425,approach:{mode:"floor_front",radius:90}},
-{id:"clock",type:"wall_object",x:350,y:345,r:32,label:"Relógio sobre a lareira",hitRadius:62,hintX:350,hintY:425,approach:{mode:"floor_front",radius:75}},
-{id:"schoolwork",type:"surface_object",x:770,y:405,r:35,label:"Livros e papéis da escola",hitRadius:66,hintX:770,hintY:485,approach:{mode:"floor_front",radius:80}},
-{id:"letter",type:"surface_object",x:825,y:405,r:24,label:"Bilhete sobre o aparador",hitRadius:54,hintX:825,hintY:485,approach:{mode:"floor_front",radius:80}},
-{id:"drawing",type:"surface_object",x:700,y:400,r:26,label:"Desenho do aluno",hitRadius:58,hintX:700,hintY:495,approach:{mode:"floor_front",radius:85}},
-{id:"dinner",type:"furniture",x:800,y:435,r:58,label:"Mesa de jantar",hitRadius:76,touchX:800,touchY:475,touchRadius:85,hintX:800,hintY:520,approach:{mode:"nearest_walkable",radius:135}},
-{id:"bookcase",type:"furniture",x:575,y:350,r:42,label:"Cristaleira",hitRadius:68,hintX:575,hintY:425,approach:{mode:"floor_front",radius:100}},
+{id:"clock",type:"wall_object",x:332,y:345,r:32,label:"Relógio sobre a lareira",hitRadius:62,hintX:332,hintY:425,approach:{mode:"floor_front",radius:75}},
+{id:"schoolwork",type:"surface_object",x:775,y:405,r:35,label:"Livros e papéis da escola",hitRadius:66,hintX:775,hintY:485,approach:{mode:"floor_front",radius:80}},
+{id:"letter",type:"surface_object",x:850,y:405,r:24,label:"Bilhete sobre o aparador",hitRadius:54,hintX:850,hintY:485,approach:{mode:"floor_front",radius:80}},
+{id:"drawing",type:"surface_object",x:715,y:400,r:26,label:"Desenho do aluno",hitRadius:58,hintX:715,hintY:495,approach:{mode:"floor_front",radius:85}},
+{id:"dinner",type:"furniture",x:822,y:435,r:58,label:"Mesa de jantar",hitRadius:76,touchX:822,touchY:475,touchRadius:85,hintX:822,hintY:520,approach:{mode:"nearest_walkable",radius:135}},
+{id:"bookcase",type:"furniture",x:572,y:350,r:42,label:"Cristaleira",hitRadius:68,hintX:572,hintY:425,approach:{mode:"floor_front",radius:100}},
 {id:"hallDoor",type:"door",x:945,y:455,touchX:940,touchY:490,r:48,label:"Passagem para o corredor",hitRadius:72,hintX:920,hintY:490,approach:{mode:"nearest_walkable",radius:70}}
 ]},
 hall:{name:"A CASA · CORREDOR",walk:{x:20,y:500,w:920,h:40},walkablePolygon:[{x:22,y:492},{x:938,y:492},{x:958,y:540},{x:2,y:540}],colliders:[],objects:[
-{id:"livingDoor",type:"door",x:85,y:345,touchX:85,touchY:485,r:48,label:"Porta da sala de estar",hitRadius:76,hintX:85,hintY:485,approach:{mode:"nearest_walkable",radius:35}},
+{id:"livingDoor",type:"door",x:132,y:380,touchX:132,touchY:485,r:48,label:"Porta da sala de estar",hitRadius:76,hintX:132,hintY:485,approach:{mode:"nearest_walkable",radius:35}},
 {id:"noise",type:"clue",x:480,y:345,r:48,label:"Porta da frente · investigar o ruído",hitRadius:78,hintX:480,hintY:475,approach:{mode:"floor_front",radius:90}},
-{id:"bedroomDoor",type:"door",x:875,y:345,touchX:875,touchY:485,r:48,label:"Porta do quarto do casal",hitRadius:76,hintX:875,hintY:485,approach:{mode:"nearest_walkable",radius:35}}]},
+{id:"bedroomDoor",type:"door",x:828,y:380,touchX:828,touchY:485,r:48,label:"Porta do quarto do casal",hitRadius:76,hintX:828,hintY:485,approach:{mode:"nearest_walkable",radius:35}}]},
 bedroom:{name:"A CASA · QUARTO DO CASAL",walk:{x:0,y:472,w:960,h:68},walkablePolygon:[{x:10,y:450},{x:950,y:450},{x:960,y:540},{x:0,y:540}],colliders:[
 {id:"dresser_collision",ownerId:"dresser",type:"furniture",x:40,y:450,w:232,h:55,blocksMovement:true},
 {id:"bed_collision",ownerId:"bed",type:"furniture",x:325,y:455,w:285,h:50,blocksMovement:true},
@@ -81,8 +81,8 @@ bedroom:{name:"A CASA · QUARTO DO CASAL",walk:{x:0,y:472,w:960,h:68},walkablePo
 const ROOM_PORTALS={
  living:[{id:"living_to_hall",x:835,y:350,w:125,h:190,to:"hall"}],
  hall:[
-  {id:"hall_to_living",x:0,y:350,w:190,h:190,to:"living"},
-  {id:"hall_to_bedroom",x:770,y:350,w:190,h:190,to:"bedroom"}
+  {id:"hall_to_living",x:0,y:350,w:230,h:190,to:"living"},
+  {id:"hall_to_bedroom",x:730,y:350,w:230,h:190,to:"bedroom"}
  ],
  bedroom:[{id:"bedroom_to_hall",x:0,y:350,w:145,h:190,to:"hall"}]
 };
@@ -753,7 +753,7 @@ const sceneFiles={living:"living-room-1926.jpg",hall:"hallway-1926.jpg",bedroomB
 Object.entries(sceneBackgrounds).forEach(([key,img])=>{
  img.onload=()=>console.info("Cenário carregado:",key,img.naturalWidth+"×"+img.naturalHeight);
  img.onerror=()=>console.error("Falha ao carregar cenário:",key,"assets/scenes/"+sceneFiles[key]);
- img.src="assets/scenes/"+sceneFiles[key]+"?v=20261214p3";
+ img.src="assets/scenes/"+sceneFiles[key]+"?v=20261214p4";
 });
 const CHARACTER_FRAMES={detective:{},wife:{}};
 const CHARACTER_DIRECTIONS=["north","south","east","west"];
@@ -791,11 +791,11 @@ const FURNITURE_FILES=["sofa","poltrona","lareira","mesa_jantar","cristaleira","
 FURNITURE_FILES.forEach(id=>{const img=new Image();img.onload=()=>console.info("Móvel carregado:",id);img.onerror=()=>console.warn("Falha ao carregar móvel:",id);img.src="assets/interiors/furniture/"+id+".png?v=20261214p1";FURNITURE_IMAGES[id]=img;});
 const SCENE_PROPS={
  living:[
-  {id:"living_rug",asset:"tapete",x:200,y:540,w:560,h:58,layer:"floor"},
-  {id:"living_armchair",asset:"poltrona",x:58,y:520,w:150,h:180},
-  {id:"fire",asset:"lareira",x:225,y:492,w:245,h:205},
-  {id:"bookcase",asset:"cristaleira",x:500,y:492,w:155,h:215},
-  {id:"dinner",asset:"mesa_jantar",x:650,y:512,w:310,h:175},
+  {id:"living_rug",asset:"tapete",x:150,y:540,w:660,h:58,layer:"floor"},
+  {id:"living_armchair",asset:"poltrona",x:25,y:520,w:150,h:180},
+  {id:"fire",asset:"lareira",x:210,y:492,w:245,h:205},
+  {id:"bookcase",asset:"cristaleira",x:495,y:492,w:155,h:215},
+  {id:"dinner",asset:"mesa_jantar",x:685,y:512,w:275,h:160},
   {id:"photoFactory",asset:"foto_fabrica",x:385,y:254,w:70,h:89}
  ],
  hall:[],
@@ -869,7 +869,7 @@ function drawSceneEntities(t){
  const p=state.player,floorTop=rooms[state.room].walk.y;
  const depth=.94+Math.max(0,Math.min(1,(p.y-floorTop)/Math.max(1,540-floorTop)))*.20;
  const entities=[];
- (SCENE_PROPS[state.room]||[]).forEach(prop=>entities.push({sortY:prop.layer==="floor"?0:(prop.y??prop.sortY??0),draw:()=>{
+ (SCENE_PROPS[state.room]||[]).forEach(prop=>entities.push({sortY:prop.layer==="floor"?0:((prop.y??prop.sortY??0)-18),draw:()=>{
   const assetId=(state.room==="bedroom"&&state.story.disappearanceSeen&&prop.assetAfter)?prop.assetAfter:prop.asset;
   const img=FURNITURE_IMAGES[assetId];if(!img||!img.complete||!img.naturalWidth)return;
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,prop.x,prop.y-prop.h,prop.w,prop.h);ctx.restore();
