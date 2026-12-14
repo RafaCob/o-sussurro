@@ -787,19 +787,20 @@ function idleImage(){
  return IDLE_FRAMES[Math.floor(t/0.45)%4]||IDLE_FRAMES[0];
 }
 const FURNITURE_IMAGES={};
-const FURNITURE_FILES=["sofa","poltrona","lareira","mesa_jantar","cristaleira","tapete","cama_casal","guarda_roupa","escrivaninha","mesa_cabeceira","cama_desarrumada","escrivaninha_pos","mesa_cabeceira_lamparina_apagada","tapete_dobrado"];
-FURNITURE_FILES.forEach(id=>{const img=new Image();img.onload=()=>console.info("Móvel carregado:",id);img.onerror=()=>console.warn("Falha ao carregar móvel:",id);img.src="assets/interiors/furniture/"+id+".png?v=20261211p2";FURNITURE_IMAGES[id]=img;});
+const FURNITURE_FILES=["sofa","poltrona","lareira","mesa_jantar","cristaleira","tapete","cama_casal","guarda_roupa","escrivaninha","mesa_cabeceira","cama_desarrumada","escrivaninha_pos","mesa_cabeceira_lamparina_apagada","tapete_dobrado","foto_fabrica"];
+FURNITURE_FILES.forEach(id=>{const img=new Image();img.onload=()=>console.info("Móvel carregado:",id);img.onerror=()=>console.warn("Falha ao carregar móvel:",id);img.src="assets/interiors/furniture/"+id+".png?v=20261214p1";FURNITURE_IMAGES[id]=img;});
 const SCENE_PROPS={
  living:[
-  {id:"living_rug",asset:"tapete",x:190,y:540,w:650,h:92,layer:"floor"},
+  {id:"living_rug",asset:"tapete",x:200,y:540,w:560,h:58,layer:"floor"},
   {id:"living_armchair",asset:"poltrona",x:58,y:520,w:150,h:180},
   {id:"fire",asset:"lareira",x:225,y:492,w:245,h:205},
   {id:"bookcase",asset:"cristaleira",x:500,y:492,w:155,h:215},
-  {id:"dinner",asset:"mesa_jantar",x:650,y:512,w:310,h:175}
+  {id:"dinner",asset:"mesa_jantar",x:650,y:512,w:310,h:175},
+  {id:"photoFactory",asset:"foto_fabrica",x:385,y:254,w:70,h:89}
  ],
  hall:[],
  bedroom:[
-  {id:"bedroom_rug",asset:"tapete",assetAfter:"tapete_dobrado",x:145,y:540,w:665,h:95,layer:"floor"},
+  {id:"bedroom_rug",asset:"tapete",assetAfter:"tapete_dobrado",x:190,y:540,w:580,h:58,layer:"floor"},
   {id:"dresser",asset:"escrivaninha",assetAfter:"escrivaninha_pos",x:22,y:510,w:260,h:155},
   {id:"bed",asset:"cama_casal",assetAfter:"cama_desarrumada",x:287,y:500,w:360,h:207},
   {id:"bedsideTable",asset:"mesa_cabeceira",assetAfter:"mesa_cabeceira_lamparina_apagada",x:685,y:510,w:135,h:105}
