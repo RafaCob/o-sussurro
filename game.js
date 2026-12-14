@@ -30,7 +30,7 @@ const state={
  player:{x:420,y:515,speed:112,dir:"south",moving:false,path:[],animFrame:0,animElapsed:0,idleTime:0},
  panel:null,dialogue:null,dialogueQueue:[],dialogueOnClose:null,
  journal:[],inventory:[],story:freshStory(),toastTimer:0,lastTime:0,
- pendingObject:null,objectFlags:{},started:false
+ pendingObject:null,pendingRoom:null,objectFlags:{},started:false
 };
 
 state.player.entity={id:"detective",kind:"character",properties:{role:"protagonist",age:32,occupation:"detetive particular",movement:"tap-to-walk",collisionAnchor:"feet"},flags:{controlled:true,arrivedHome:false,slept:false,wifeGone:false,heardNoise:false,enteredBedroom:false}};
@@ -329,7 +329,7 @@ function approachPoint(o){
  }
  return null;
 }
-function moveTo(x,y,pending=null){
+function moveTo(x,y,pending=null,pendingRoom=null){
  const room=rooms[state.room],floor=room.walk;
  // Toques na parede não viram caminhadas forçadas até o rodapé: o jogador precisa tocar no piso.
  if(y<floor.y-16)return;
@@ -337,7 +337,8 @@ function moveTo(x,y,pending=null){
  const ty=Math.max(floor.y+5,Math.min(floor.y+floor.h-5,y));
  const p=state.player,route=findPath(p.x,p.y,tx,ty);
  if(!route.length&&Math.hypot(p.x-tx,p.y-ty)>18){showToast("CAMINHO BLOQUEADO");return}
- p.path=route;p.moving=p.path.length>0;state.pendingObject=pending;
+ p.path=route;p.moving=p.path.length>0;state.pendingObject=pending;state.pendingRoom=pendingRoom;
+ if(!p.moving&&pendingRoom){state.pendingRoom=null;changeRoom(pendingRoom);return}
  if(!p.moving&&pending){interact(pending);state.pendingObject=null}
 }
 function nearestObject(x,y){
@@ -351,7 +352,7 @@ function nearestObject(x,y){
 function changeRoom(to){
  const from=state.room;if(!rooms[to]||to===from)return;
  state.room=to;
- const p=state.player;p.path=[];p.moving=false;state.pendingObject=null;p.dir="south";
+ const p=state.player;p.path=[];p.moving=false;state.pendingObject=null;state.pendingRoom=null;p.dir="south";
  // Entradas posicionam o personagem ao lado da porta correspondente, não no extremo oposto do cômodo.
  const spawns={
   "living:hall":{x:110,y:520},
@@ -852,13 +853,14 @@ function updatePlayer(dt){
   const target=p.path[0],dx=target.x-p.x,dy=target.y-p.y,d=Math.hypot(dx,dy),step=p.speed*dt;
   if(d<=step+1){p.x=target.x;p.y=target.y;p.path.shift()}else{p.x+=dx/d*step;p.y+=dy/d*step}
   p.moving=p.path.length>0;
+  if(!p.moving&&state.pendingRoom){const to=state.pendingRoom;state.pendingRoom=null;changeRoom(to);return}
   if(!p.moving&&state.pendingObject){const targetObject=state.pendingObject;state.pendingObject=null;interact(targetObject)}
   p.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?"east":"west"):(dy>0?"south":"north");
   if(p.moving){const frameInterval=(p.dir==="east"||p.dir==="west")?0.12:0.09;p.animElapsed+=dt;while(p.animElapsed>=frameInterval){p.animElapsed-=frameInterval;p.animFrame=(p.animFrame+1)%CHARACTER_FRAME_COUNTS.detective[p.dir];}}
  }
  // O tempo parado conta sempre que ele não está andando (antes, só contava dentro do passo).
  if(p.moving){p.idleTime=0}else{p.animFrame=0;p.animElapsed=0;p.idleTime+=dt;}
- if(!walkable(p.x,p.y)){const safe=clampToWalkable(p.x,p.y);p.x=safe.x;p.y=safe.y;p.path=[];p.moving=false;state.pendingObject=null}
+ if(!walkable(p.x,p.y)){const safe=clampToWalkable(p.x,p.y);p.x=safe.x;p.y=safe.y;p.path=[];p.moving=false;state.pendingObject=null;state.pendingRoom=null}
 }
 function drawCharacterEntity(kind,dir,frame,x,y,depth){
  const h=(kind==="detective"?174:166)*depth;
@@ -949,7 +951,7 @@ function resetPrologue(){
  state.room="living";
  const p=state.player;p.x=420;p.y=515;p.dir="south";p.moving=false;p.path=[];p.animFrame=0;p.animElapsed=0;p.idleTime=0;
  p.entity.flags={controlled:true,arrivedHome:false,slept:false,wifeGone:false,heardNoise:false,enteredBedroom:false};
- state.journal=[];state.inventory=[];state.story=freshStory();state.objectFlags={};state.started=false;state.pendingObject=null;
+ state.journal=[];state.inventory=[];state.story=freshStory();state.objectFlags={};state.started=false;state.pendingObject=null;state.pendingRoom=null;
  Object.values(rooms).forEach(room=>room.objects.forEach(o=>{o.flags={}}));
  $("location-label").textContent=rooms.living.name;
  localStorage.removeItem("osussurro-save");
@@ -971,9 +973,15 @@ canvas.addEventListener("pointerdown",e=>{
  if(state.panel||state.dialogue)return;
  const r=canvas.getBoundingClientRect();let x=(e.clientX-r.left)/r.width*VIEW_W-VIEW_OFF;const y=(e.clientY-r.top)/r.height*H;
  x=Math.max(-VIEW_OFF,Math.min(W+VIEW_OFF,x));
- // As portas são zonas amplas e explícitas: um toque na abertura troca de cômodo sem exigir precisão milimétrica.
+ // Tocar na saída manda o detetive caminhar até o ponto tocado;
+ // a troca de cômodo só acontece quando ele chega à porta.
  const portal=portalAt(x,y);
- if(portal){changeRoom(portal.to);return;}
+ if(portal){
+  const floor=rooms[state.room].walk;
+  const ty=Math.max(floor.y+10,Math.min(floor.y+floor.h-10,y));
+  moveTo(x,ty,null,portal.to);
+  return;
+ }
  const room=rooms[state.room];
  // Só objetos com área de toque pequena podem capturar o toque. O restante do piso é sempre navegação.
  const o=nearestObject(x,y);
