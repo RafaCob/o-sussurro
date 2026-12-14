@@ -62,13 +62,13 @@ hall:{name:"A CASA · CORREDOR",walk:{x:20,y:500,w:920,h:40},walkablePolygon:[{x
 {id:"bedroomDoor",type:"door",x:875,y:345,touchX:875,touchY:485,r:48,label:"Porta do quarto do casal",hitRadius:76,hintX:875,hintY:485,approach:{mode:"nearest_walkable",radius:35}}]},
 bedroom:{name:"A CASA · QUARTO DO CASAL",walk:{x:0,y:472,w:960,h:68},walkablePolygon:[{x:10,y:450},{x:950,y:450},{x:960,y:540},{x:0,y:540}],colliders:[
 {id:"dresser_collision",ownerId:"dresser",type:"furniture",x:40,y:450,w:232,h:55,blocksMovement:true},
-{id:"bed_collision",ownerId:"bed",type:"furniture",x:300,y:450,w:335,h:42,blocksMovement:true},
+{id:"bed_collision",ownerId:"bed",type:"furniture",x:325,y:455,w:285,h:50,blocksMovement:true},
 {id:"bedside_collision",ownerId:"bedsideTable",type:"furniture",x:635,y:450,w:180,h:55,blocksMovement:true}
 ],objects:[
 {id:"bed",type:"furniture",x:465,y:405,r:78,label:"Cama do casal",hitRadius:96,touchX:465,touchY:475,touchRadius:75,hintX:465,hintY:505,approach:{mode:"nearest_walkable",radius:110}},
 {id:"window",type:"wall_object",x:770,y:216,r:50,label:"Janela",hitRadius:84,hintX:770,hintY:475,approach:{mode:"floor_front",radius:80}},
 {id:"trace",type:"floor_clue",x:815,y:455,r:38,label:"Água no assoalho",hitRadius:86,touchX:815,touchY:500,touchRadius:45,hintX:815,hintY:500,approach:{mode:"nearest_walkable",radius:58}},
-{id:"symbol",type:"wall_object",x:660,y:240,r:40,label:"Símbolo na parede",hitRadius:84,touchX:660,touchY:240,touchRadius:44,hintX:660,hintY:475,approach:{mode:"floor_front",radius:85}},
+{id:"symbol",type:"wall_object",x:770,y:398,r:40,label:"Símbolo na parede",hitRadius:84,touchX:770,touchY:398,touchRadius:44,hintX:770,hintY:490,approach:{mode:"floor_front",radius:85}},
 {id:"bedroomPainting",type:"wall_object",x:222,y:230,r:38,label:"Quadro da costa",hitRadius:66,touchRadius:30,hintX:222,hintY:475,approach:{mode:"floor_front",radius:90}},
 {id:"dresser",type:"furniture",x:150,y:405,r:48,label:"Escrivaninha",hitRadius:76,hintX:150,hintY:475,approach:{mode:"floor_front",radius:70}},
 {id:"bedsideTable",type:"furniture",x:750,y:405,r:34,label:"Criado-mudo e livros",hitRadius:70,hintX:750,hintY:475,approach:{mode:"floor_front",radius:65}},
@@ -753,7 +753,7 @@ const sceneFiles={living:"living-room-1926.jpg",hall:"hallway-1926.jpg",bedroomB
 Object.entries(sceneBackgrounds).forEach(([key,img])=>{
  img.onload=()=>console.info("Cenário carregado:",key,img.naturalWidth+"×"+img.naturalHeight);
  img.onerror=()=>console.error("Falha ao carregar cenário:",key,"assets/scenes/"+sceneFiles[key]);
- img.src="assets/scenes/"+sceneFiles[key]+"?v=20261214p2";
+ img.src="assets/scenes/"+sceneFiles[key]+"?v=20261214p3";
 });
 const CHARACTER_FRAMES={detective:{},wife:{}};
 const CHARACTER_DIRECTIONS=["north","south","east","west"];
@@ -801,9 +801,9 @@ const SCENE_PROPS={
  hall:[],
  bedroom:[
   {id:"bedroom_rug",asset:"tapete",assetAfter:"tapete_dobrado",x:190,y:540,w:580,h:58,layer:"floor"},
-  {id:"dresser",asset:"escrivaninha",assetAfter:"escrivaninha_pos",x:22,y:510,w:260,h:155},
-  {id:"bed",asset:"cama_casal",assetAfter:"cama_desarrumada",x:287,y:500,w:360,h:207},
-  {id:"bedsideTable",asset:"mesa_cabeceira",assetAfter:"mesa_cabeceira_lamparina_apagada",x:685,y:510,w:135,h:105}
+  {id:"dresser",asset:"escrivaninha",assetAfter:"escrivaninha_pos",x:22,y:530,w:260,h:155},
+  {id:"bed",asset:"cama_casal",assetAfter:"cama_desarrumada",x:317,y:518,w:300,h:172},
+  {id:"bedsideTable",asset:"mesa_cabeceira",assetAfter:"mesa_cabeceira_lamparina_apagada",x:685,y:530,w:135,h:105}
  ]
 };
 const SCENE_PROP_DEFINITIONS={
@@ -878,7 +878,7 @@ function drawSceneEntities(t){
  // e some do quarto só no momento em que ele sai para o corredor.
  const wifeRoom=state.story.disappearanceSeen||state.player.entity.flags.wifeGone?null:(hasSlept()?"bedroom":(state.story.dinnerDone?"bedroom":"living"));
  if(wifeRoom===state.room){
-  const wifePos=state.room==="living"?{x:480,y:512}:{x:600,y:510};
+  const wifePos=state.room==="living"?{x:480,y:512}:{x:648,y:512};
   const wifeDir="south";
   const wifeFrame=0;
   entities.push({sortY:wifePos.y,draw:()=>drawCharacterEntity("wife",wifeDir,wifeFrame,wifePos.x,wifePos.y,1)});
