@@ -3,7 +3,7 @@
 
 const canvas=document.getElementById("game-canvas");
 const ctx=canvas.getContext("2d");
-const W=960,H=540,CELL=12,GRID_W=80,GRID_H=45;
+const W=960,H=540,CELL=12,GRID_X0=-132,GRID_W=102,GRID_H=45;
 // Tela cheia em celular deitado: o jogo lógico continua 960×540 (16:9), mas o canvas
 // alarga até a proporção do aparelho (até ~20:9) e o fundo cobre a largura extra;
 // o cenário jogável fica centralizado com uma margem de cada lado.
@@ -11,7 +11,7 @@ let VIEW_W=960,VIEW_OFF=0;
 function fitScreen(){
  const landscape=innerWidth>=innerHeight;
  const aspect=landscape?innerWidth/Math.max(1,innerHeight):16/9;
- VIEW_W=landscape?Math.min(1188,Math.round(540*aspect)):960;
+ VIEW_W=landscape?Math.min(1200,Math.round(540*aspect)):960;
  VIEW_OFF=(VIEW_W-W)/2;
  const c=$("game-canvas");if(c&&c.width!==VIEW_W)c.width=VIEW_W;
  document.documentElement.style.setProperty("--ga",(VIEW_W/H).toFixed(4));
@@ -45,9 +45,9 @@ living:{name:"A CASA · SALA DE ESTAR",walk:{x:0,y:450,w:960,h:90},walkablePolyg
 ],objects:[
 {id:"wife",type:"character",x:480,y:497,r:34,label:"Sua esposa",hitRadius:72,hintX:480,hintY:512,approach:{mode:"nearest_walkable",radius:76}},
 {id:"fire",type:"environment",x:350,y:385,r:42,label:"Lareira",hitRadius:66,hintX:350,hintY:425,approach:{mode:"floor_front",radius:80}},
-{id:"portrait",type:"wall_object",x:338,y:158,r:38,label:"Retrato na parede",hitRadius:64,hintX:338,hintY:425,approach:{mode:"floor_front",radius:90}},
-{id:"photoSummer",type:"wall_object",x:620,y:170,r:42,label:"Quadro da costa",hitRadius:66,hintX:620,hintY:425,approach:{mode:"floor_front",radius:90}},
-{id:"photoFactory",type:"wall_object",x:480,y:165,r:34,label:"Fotografia da fábrica",hitRadius:60,hintX:480,hintY:425,approach:{mode:"floor_front",radius:90}},
+{id:"portrait",type:"wall_object",x:170,y:215,r:38,label:"Retrato na parede",hitRadius:64,hintX:170,hintY:425,approach:{mode:"floor_front",radius:90}},
+{id:"photoSummer",type:"wall_object",x:672,y:216,r:42,label:"Quadro da costa",hitRadius:66,hintX:672,hintY:425,approach:{mode:"floor_front",radius:90}},
+{id:"photoFactory",type:"wall_object",x:420,y:210,r:34,label:"Fotografia da fábrica",hitRadius:60,hintX:420,hintY:425,approach:{mode:"floor_front",radius:90}},
 {id:"clock",type:"wall_object",x:350,y:345,r:32,label:"Relógio sobre a lareira",hitRadius:62,hintX:350,hintY:425,approach:{mode:"floor_front",radius:75}},
 {id:"schoolwork",type:"surface_object",x:770,y:405,r:35,label:"Livros e papéis da escola",hitRadius:66,hintX:770,hintY:485,approach:{mode:"floor_front",radius:80}},
 {id:"letter",type:"surface_object",x:825,y:405,r:24,label:"Bilhete sobre o aparador",hitRadius:54,hintX:825,hintY:485,approach:{mode:"floor_front",radius:80}},
@@ -57,19 +57,19 @@ living:{name:"A CASA · SALA DE ESTAR",walk:{x:0,y:450,w:960,h:90},walkablePolyg
 {id:"hallDoor",type:"door",x:945,y:455,touchX:940,touchY:490,r:48,label:"Passagem para o corredor",hitRadius:72,hintX:920,hintY:490,approach:{mode:"nearest_walkable",radius:70}}
 ]},
 hall:{name:"A CASA · CORREDOR",walk:{x:20,y:492,w:920,h:48},walkablePolygon:[{x:22,y:492},{x:938,y:492},{x:958,y:540},{x:2,y:540}],colliders:[],objects:[
-{id:"livingDoor",type:"door",x:185,y:345,touchX:185,touchY:485,r:48,label:"Porta da sala de estar",hitRadius:76,hintX:185,hintY:485,approach:{mode:"nearest_walkable",radius:35}},
+{id:"livingDoor",type:"door",x:85,y:345,touchX:85,touchY:485,r:48,label:"Porta da sala de estar",hitRadius:76,hintX:85,hintY:485,approach:{mode:"nearest_walkable",radius:35}},
 {id:"noise",type:"clue",x:480,y:345,r:48,label:"Porta da frente · investigar o ruído",hitRadius:78,hintX:480,hintY:475,approach:{mode:"floor_front",radius:90}},
-{id:"bedroomDoor",type:"door",x:775,y:345,touchX:775,touchY:485,r:48,label:"Porta do quarto do casal",hitRadius:76,hintX:775,hintY:485,approach:{mode:"nearest_walkable",radius:35}}]},
+{id:"bedroomDoor",type:"door",x:875,y:345,touchX:875,touchY:485,r:48,label:"Porta do quarto do casal",hitRadius:76,hintX:875,hintY:485,approach:{mode:"nearest_walkable",radius:35}}]},
 bedroom:{name:"A CASA · QUARTO DO CASAL",walk:{x:0,y:450,w:960,h:90},walkablePolygon:[{x:10,y:450},{x:950,y:450},{x:960,y:540},{x:0,y:540}],colliders:[
 {id:"dresser_collision",ownerId:"dresser",type:"furniture",x:40,y:450,w:232,h:55,blocksMovement:true},
 {id:"bed_collision",ownerId:"bed",type:"furniture",x:300,y:450,w:335,h:42,blocksMovement:true},
 {id:"bedside_collision",ownerId:"bedsideTable",type:"furniture",x:635,y:450,w:180,h:55,blocksMovement:true}
 ],objects:[
 {id:"bed",type:"furniture",x:465,y:405,r:78,label:"Cama do casal",hitRadius:96,touchX:465,touchY:475,touchRadius:75,hintX:465,hintY:505,approach:{mode:"nearest_walkable",radius:110}},
-{id:"window",type:"wall_object",x:790,y:195,r:50,label:"Janela",hitRadius:84,hintX:790,hintY:475,approach:{mode:"floor_front",radius:80}},
+{id:"window",type:"wall_object",x:770,y:216,r:50,label:"Janela",hitRadius:84,hintX:770,hintY:475,approach:{mode:"floor_front",radius:80}},
 {id:"trace",type:"floor_clue",x:815,y:455,r:38,label:"Água no assoalho",hitRadius:86,touchX:815,touchY:500,touchRadius:45,hintX:815,hintY:500,approach:{mode:"nearest_walkable",radius:58}},
 {id:"symbol",type:"wall_object",x:660,y:240,r:40,label:"Símbolo na parede",hitRadius:84,touchX:660,touchY:240,touchRadius:44,hintX:660,hintY:475,approach:{mode:"floor_front",radius:85}},
-{id:"bedroomPainting",type:"wall_object",x:180,y:220,r:38,label:"Quadro da costa",hitRadius:66,touchRadius:30,hintX:180,hintY:475,approach:{mode:"floor_front",radius:90}},
+{id:"bedroomPainting",type:"wall_object",x:222,y:230,r:38,label:"Quadro da costa",hitRadius:66,touchRadius:30,hintX:222,hintY:475,approach:{mode:"floor_front",radius:90}},
 {id:"dresser",type:"furniture",x:150,y:405,r:48,label:"Escrivaninha",hitRadius:76,hintX:150,hintY:475,approach:{mode:"floor_front",radius:70}},
 {id:"bedsideTable",type:"furniture",x:750,y:405,r:34,label:"Criado-mudo e livros",hitRadius:70,hintX:750,hintY:475,approach:{mode:"floor_front",radius:65}},
 {id:"bedroomHall",type:"door",x:35,y:350,touchX:75,touchY:485,r:42,label:"Porta para o corredor",hitRadius:78,hintX:75,hintY:485,approach:{mode:"nearest_walkable",radius:35}}
@@ -81,13 +81,16 @@ bedroom:{name:"A CASA · QUARTO DO CASAL",walk:{x:0,y:450,w:960,h:90},walkablePo
 const ROOM_PORTALS={
  living:[{id:"living_to_hall",x:835,y:350,w:125,h:190,to:"hall"}],
  hall:[
-  {id:"hall_to_living",x:105,y:350,w:160,h:190,to:"living"},
-  {id:"hall_to_bedroom",x:695,y:350,w:165,h:190,to:"bedroom"}
+  {id:"hall_to_living",x:0,y:350,w:190,h:190,to:"living"},
+  {id:"hall_to_bedroom",x:770,y:350,w:190,h:190,to:"bedroom"}
  ],
  bedroom:[{id:"bedroom_to_hall",x:0,y:350,w:145,h:190,to:"hall"}]
 };
 function portalAt(x,y){
- return (ROOM_PORTALS[state.room]||[]).find(p=>x>=p.x&&x<=p.x+p.w&&y>=p.y&&y<=p.y+p.h)||null;
+ return (ROOM_PORTALS[state.room]||[]).find(p=>{
+  const x0=p.x<=145?p.x-VIEW_OFF:p.x, x1=p.x+p.w>=815?p.x+p.w+VIEW_OFF:p.x+p.w;
+  return x>=x0&&x<=x1&&y>=p.y&&y<=p.y+p.h;
+ })||null;
 }
 // Cada hotspot conserva seus metadados no próprio registro; o padrão de aproximação é calculado por categoria.
 const OBJECT_DEFINITIONS={
@@ -216,11 +219,17 @@ function pointInPolygon(x,y,polygon){
 }
 function insideWalk(x,y){
  const room=rooms[state.room],a=room.walk;
- if(x<a.x+4||x>a.x+a.w-4||y<a.y+4||y>a.y+a.h-4)return false;
+ if(y<a.y+4||y>a.y+a.h-4)return false;
+ // Em telas largas a área jogável continua pelas margens laterais.
+ if(x<a.x+4-VIEW_OFF||x>a.x+a.w-4+VIEW_OFF)return false;
+ if(x<a.x||x>a.x+a.w)return true;
  return !room.walkablePolygon||pointInPolygon(x,y,room.walkablePolygon);
 }
 // Flag do detetive: só depois de dormir o ruído existe para investigar e o quarto muda.
 function hasSlept(){return state.story.slept||state.player.entity.flags.slept}
+// A esposa só fala nos objetos da sala enquanto está nela: antes do jantar.
+// Depois ela está no quarto — e, após o desaparecimento, não pode responder.
+function wifeInLivingRoom(){return !state.story.dinnerDone&&!hasSlept()&&!state.story.disappearanceSeen}
 // Presença coerente com a história: cada objeto só existe no momento em que a narrativa o coloca em cena.
 function objectInScene(o){
  if(o.id==="noise")return hasSlept()&&!state.story.soundChecked;
@@ -234,10 +243,10 @@ function blocked(x,y){
  return rooms[state.room].colliders.some(o=>o.blocksMovement&&
   x>o.x-14&&x<o.x+o.w+14&&y>o.y-11&&y<o.y+o.h+8);
 }
-function walkable(x,y){return x>=10&&x<=W-10&&y>=10&&y<=H-10&&insideWalk(x,y)&&!blocked(x,y)}
+function walkable(x,y){return x>=-VIEW_OFF+10&&x<=W+VIEW_OFF-10&&y>=10&&y<=H-10&&insideWalk(x,y)&&!blocked(x,y)}
 function clampToWalkable(x,y){
  const room=rooms[state.room],a=room.walk;
- let px=Math.max(a.x+12,Math.min(a.x+a.w-12,x));
+ let px=Math.max(a.x+12-VIEW_OFF,Math.min(a.x+a.w-12+VIEW_OFF,x));
  let py=Math.max(a.y+12,Math.min(a.y+a.h-12,y));
  if(walkable(px,py))return{x:px,y:py};
  for(let radius=1;radius<18;radius++){
@@ -248,8 +257,8 @@ function clampToWalkable(x,y){
  }
  return{x:480,y:430};
 }
-function cell(x,y){return{x:Math.max(0,Math.min(GRID_W-1,Math.floor(x/CELL))),y:Math.max(0,Math.min(GRID_H-1,Math.floor(y/CELL)))}}
-function center(c){return{x:c.x*CELL+CELL/2,y:c.y*CELL+CELL/2}}
+function cell(x,y){return{x:Math.max(0,Math.min(GRID_W-1,Math.floor((x-GRID_X0)/CELL))),y:Math.max(0,Math.min(GRID_H-1,Math.floor(y/CELL)))}}
+function center(c){return{x:GRID_X0+c.x*CELL+CELL/2,y:c.y*CELL+CELL/2}}
 function findPath(sx,sy,ex,ey){
  const start=cell(sx,sy),goal=cell(ex,ey),key=c=>c.x+","+c.y;
  const nearest=c=>{
@@ -324,7 +333,7 @@ function moveTo(x,y,pending=null){
  const room=rooms[state.room],floor=room.walk;
  // Toques na parede não viram caminhadas forçadas até o rodapé: o jogador precisa tocar no piso.
  if(y<floor.y-8)return;
- const tx=Math.max(floor.x+5,Math.min(floor.x+floor.w-5,x));
+ const tx=Math.max(floor.x+5-VIEW_OFF,Math.min(floor.x+floor.w-5+VIEW_OFF,x));
  const ty=Math.max(floor.y+5,Math.min(floor.y+floor.h-5,y));
  const p=state.player,route=findPath(p.x,p.y,tx,ty);
  if(!route.length&&Math.hypot(p.x-tx,p.y-ty)>18){showToast("CAMINHO BLOQUEADO");return}
@@ -345,10 +354,10 @@ function changeRoom(to){
  const p=state.player;p.path=[];p.moving=false;state.pendingObject=null;p.dir="south";
  // Entradas posicionam o personagem ao lado da porta correspondente, não no extremo oposto do cômodo.
  const spawns={
-  "living:hall":{x:185,y:520},
+  "living:hall":{x:110,y:520},
   "hall:living":{x:900,y:520},
   "hall:bedroom":{x:105,y:520},
-  "bedroom:hall":{x:775,y:520}
+  "bedroom:hall":{x:850,y:520}
  };
  const spawn=spawns[from+":"+to]||{x:480,y:515};
  const safe=clampToWalkable(spawn.x,spawn.y);p.x=safe.x;p.y=safe.y;
@@ -450,6 +459,13 @@ function inspectPhoto(which){
  const p=state.story.photos;
  if(which==="summer"&&!p.summer){
   p.summer=true;
+  if(!wifeInLivingRoom()){
+   sequence([
+    ["DETETIVE","Nosso primeiro verão juntos. A única vez que vimos o mar. O vento quase levou o chapéu dela naquele dia, e eu voltei sem um sapato."],
+    ["DETETIVE","Ela disse que um dia a gente volta lá."]
+   ],()=>addJournal("Fotografia — o primeiro verão","A fotografia registra uma viagem à costa, anos atrás — a única vez que o casal viu o mar. No verso, a esposa escreveu: “Nosso primeiro verão”. O casal parece genuinamente feliz."));
+   return;
+  }
   sequence([
    ["DETETIVE","Nosso primeiro verão juntos. A única vez que vimos o mar. O vento quase levou o chapéu dela naquele dia."],
    ["ESPOSA","E você correu atrás dele pela metade da praia. Ainda tenho areia daquele passeio dentro de uma caixa, em algum lugar."],
@@ -504,6 +520,13 @@ function inspectFactoryPhoto(){
 function inspectPortrait(){
  if(!state.story.portrait){
   state.story.portrait=true;
+  if(!wifeInLivingRoom()){
+   sequence([
+    ["DETETIVE","O retrato dela. Foi feito alguns anos atrás, mas ainda reconheço esse jeito sério de olhar para a câmera."],
+    ["DETETIVE","Ela estava tentando não rir. Nunca foi muito boa em ficar parada."]
+   ],()=>addJournal("O retrato da esposa","Um retrato emoldurado da esposa ocupa a parede da sala. A imagem lembra ao detetive a leveza e o humor dela."));
+   return;
+  }
   sequence([
    ["DETETIVE","O retrato dela. Foi feito alguns anos atrás, mas ainda reconheço esse jeito sério de olhar para a câmera."],
    ["ESPOSA","Eu estava tentando não rir. O fotógrafo pediu que eu ficasse imóvel por quase um minuto."],
@@ -526,6 +549,13 @@ function inspectSchoolwork(){sequence([["DETETIVE","Os livros e as folhas que el
 function inspectClock(){
  if(!state.story.clock){
   state.story.clock=true;
+  if(!wifeInLivingRoom()){
+   sequence([
+    ["DETETIVE","O relógio continua adiantado quatro minutos."],
+    ["DETETIVE","Ela se recusa a acertá-lo. Diz que, toda semana, eu chego em casa — talvez o relógio esteja certo."]
+   ],()=>addJournal("O relógio","O relógio da sala adianta quatro minutos. A esposa se recusa, brincando, a acertá-lo."));
+   return;
+  }
   sequence([
    ["DETETIVE","O relógio continua adiantado quatro minutos."],
    ["ESPOSA","Eu sei que você está olhando para ele. Não vou acertá-lo."],
@@ -546,15 +576,25 @@ function inspectLetter(){
 }
 function inspectDrawing(){
  if(state.story.disappearanceSeen){
-  sequence([
-   ["DETETIVE","O desenho do aluno dela. Continua aqui, sobre o aparador."],
-   ["DETETIVE","Aquele símbolo... Eu já vi isso hoje. Na parede do quarto."],
-   ["DETETIVE","Preciso levar isto comigo. É a única ligação que eu tenho."]
-  ],()=>{addItem("Desenho do aluno","O desenho macabro que um aluno entregou à esposa. O símbolo desenhado é o mesmo encontrado na parede do quarto.");addJournal("O desenho, outra vez","O símbolo no desenho do aluno é o mesmo marcado na parede do quarto na noite do desaparecimento. O detetive guardou o desenho.");save()});
+  const sawSymbol=state.story.symbolChecked;
+  const lines=[
+   ["DETETIVE","O desenho do aluno dela. Continua aqui, sobre o aparador."]
+  ];
+  if(sawSymbol)lines.push(["DETETIVE","Aquele símbolo... Eu já vi isso hoje. Na parede do quarto."],
+   ["DETETIVE","Preciso levar isto comigo. É a única ligação que eu tenho."]);
+  else lines.push(["DETETIVE","Depois do que aconteceu esta noite, não consigo olhar para isto como um desenho qualquer. Vou levar comigo."]);
+  sequence(lines,()=>{state.story.drawingSeen=true;addItem("Desenho do aluno",sawSymbol?"O desenho macabro que um aluno entregou à esposa. O símbolo desenhado é o mesmo encontrado na parede do quarto.":"O desenho macabro que um aluno entregou à esposa, com um símbolo que o detetive não soube identificar.");addJournal("O desenho, outra vez",sawSymbol?"O símbolo no desenho do aluno é o mesmo marcado na parede do quarto na noite do desaparecimento. O detetive guardou o desenho.":"O detetive guardou o desenho do aluno. Depois do desaparecimento, ele não parece mais um desenho qualquer.");save()});
   return;
  }
  if(!state.story.drawingSeen){
   state.story.drawingSeen=true;
+  if(!wifeInLivingRoom()){
+   sequence([
+    ["DETETIVE","Um desenho de um dos alunos dela, sobre o aparador. Que símbolo estranho..."],
+    ["DETETIVE","Macabro, eu diria. Ela deve ter deixado aqui para devolver amanhã."]
+   ],()=>{addJournal("O desenho do aluno","Um dos alunos da esposa fez um desenho estranho, quase macabro, com um símbolo que o detetive não soube identificar. Ela o deixou sobre o aparador da sala.");save()});
+   return;
+  }
   sequence([
    ["DETETIVE","Que desenho é esse?"],
    ["ESPOSA","Um dos meus alunos fez para mim. Esquisito, não é?"],
@@ -690,7 +730,10 @@ function inspectSymbol(){
  }else say("DETETIVE","O símbolo continua na parede. Preciso descobrir o que ele significa.");
 }
 function inspectBedroomPainting(){sequence([["DETETIVE","Um quadro do mar. Ela comprou numa feira, anos atrás — disse que era o mar mais perto que Blackmoor já teve."],["DETETIVE","Ela sempre quis morar perto da costa. Um dia, quem sabe."]],()=>addJournal("O quadro do quarto","Uma pequena paisagem do mar pendurada no quarto. Blackmoor fica longe da costa; o quadro é o jeito dela de ter o mar por perto."));}
-function inspectDresser(){sequence([["DETETIVE","A cômoda dela. As coisas estão organizadas como sempre: escova, pequenos frascos e papéis dobrados."],["DETETIVE","Não há sinal de que alguém tenha remexido nas gavetas."]],()=>addJournal("A cômoda","A cômoda permanece organizada. Não há sinais evidentes de que tenha sido aberta às pressas."));}
+function inspectDresser(){
+ if(state.story.disappearanceSeen){sequence([["DETETIVE","A cômoda dela. As coisas dela continuam aqui — escova, pequenos frascos, papéis dobrados."],["DETETIVE","Quem entrou neste quarto não veio procurar objetos."]],()=>addJournal("A cômoda","Os pertences da esposa permanecem na cômoda. Quem entrou no quarto não parecia procurar objetos."));return}
+ sequence([["DETETIVE","A cômoda dela. As coisas estão organizadas como sempre: escova, pequenos frascos e papéis dobrados."],["DETETIVE","Não há sinal de que alguém tenha remexido nas gavetas."]],()=>addJournal("A cômoda","A cômoda permanece organizada. Não há sinais evidentes de que tenha sido aberta às pressas."));
+}
 function inspectBedsideTable(){sequence([["DETETIVE","O livro que ela estava lendo ficou ao lado da lamparina. A página está marcada."],["DETETIVE","Acho que ela pretendia continuar amanhã."]],()=>addJournal("O criado-mudo","Um livro permanece ao lado da lamparina, com a página marcada. A esposa provavelmente estava lendo antes de dormir."));}
 function checkPrologueEnd(){
  if(state.story.windowChecked&&state.story.traceChecked&&state.story.symbolChecked&&state.story.stage!=="prologueComplete"){
@@ -701,7 +744,7 @@ function checkPrologueEnd(){
    ["DETETIVE","Não tenho arma, não tenho treinamento, não tenho nem um caso grande no currículo. Só tenho isto: três pistas que não deveriam existir."],
    ["DETETIVE","Vou encontrá-la. Não importa o que aconteceu aqui."],
    ["NARRAÇÃO","Naquela madrugada, a busca por sua esposa começou. E Blackmoor deixou de parecer a cidade tranquila que você conhecia."]
-  ],()=>{addJournal("Fim do prólogo","A esposa desapareceu sem explicação. A investigação começa com três elementos: uma janela aberta, água salgada no assoalho e um símbolo marcado na parede — o mesmo do desenho do aluno.");save();showToast("PRÓLOGO CONCLUÍDO · A INVESTIGAÇÃO COMEÇA")});
+  ],()=>{addJournal("Fim do prólogo","A esposa desapareceu sem explicação. A investigação começa com três elementos: uma janela aberta, água salgada no assoalho e um símbolo marcado na parede."+(state.story.drawingSeen?" O símbolo é o mesmo do desenho do aluno.":""));save();showToast("PRÓLOGO CONCLUÍDO · A INVESTIGAÇÃO COMEÇA")});
  }
 }
 
@@ -710,7 +753,7 @@ const sceneFiles={living:"living-room-1926.jpg",hall:"hallway-1926.jpg",bedroomB
 Object.entries(sceneBackgrounds).forEach(([key,img])=>{
  img.onload=()=>console.info("Cenário carregado:",key,img.naturalWidth+"×"+img.naturalHeight);
  img.onerror=()=>console.error("Falha ao carregar cenário:",key,"assets/scenes/"+sceneFiles[key]);
- img.src="assets/scenes/"+sceneFiles[key]+"?v=20261211p3";
+ img.src="assets/scenes/"+sceneFiles[key]+"?v=20261214p1";
 });
 const CHARACTER_FRAMES={detective:{},wife:{}};
 const CHARACTER_DIRECTIONS=["north","south","east","west"];
@@ -796,15 +839,10 @@ function drawRoom(t){
  const key=state.room==="bedroom"?(state.story.disappearanceSeen?"bedroomAfter":"bedroomBefore"):state.room;
  const img=sceneBackgrounds[key];
  if(img&&img.complete&&img.naturalWidth){
-  // O cenário central fica sempre em 960×540, alinhado com os móveis e o
-  // personagem; as margens laterais da tela larga só repetem a borda da
-  // parede (estender a imagem inteira desalinhava fundo e cenário).
-  ctx.drawImage(img,VIEW_OFF,0,W,H);
-  if(VIEW_OFF>0){
-   const iw=img.naturalWidth,ih=img.naturalHeight,strip=60;
-   ctx.drawImage(img,0,0,strip,ih,0,0,VIEW_OFF,H);
-   ctx.drawImage(img,iw-strip,0,strip,ih,VIEW_OFF+W,0,VIEW_OFF,H);
-  }
+  // Cenários largos (20:9) centrados: no computador 16:9 aparece o centro
+  // da sala; no celular deitado a sala inteira, sem bordas nem esticar.
+  const dw=H*img.naturalWidth/img.naturalHeight;
+  ctx.drawImage(img,(VIEW_W-dw)/2,0,dw,H);
  }else{ctx.fillStyle="#211f1d";ctx.fillRect(0,0,VIEW_W,H)}
 }
 function updatePlayer(dt){
@@ -930,8 +968,8 @@ load();
 if(!state.journal.length)startPrologue();
 canvas.addEventListener("pointerdown",e=>{
  if(state.panel||state.dialogue)return;
- const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*VIEW_W-VIEW_OFF,y=(e.clientY-r.top)/r.height*H;
- if(x<0||x>W)return;
+ const r=canvas.getBoundingClientRect();let x=(e.clientX-r.left)/r.width*VIEW_W-VIEW_OFF;const y=(e.clientY-r.top)/r.height*H;
+ x=Math.max(-VIEW_OFF,Math.min(W+VIEW_OFF,x));
  // As portas são zonas amplas e explícitas: um toque na abertura troca de cômodo sem exigir precisão milimétrica.
  const portal=portalAt(x,y);
  if(portal){changeRoom(portal.to);return;}
