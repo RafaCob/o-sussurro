@@ -36,8 +36,8 @@ const state={
 state.player.entity={id:"detective",kind:"character",properties:{role:"protagonist",age:32,occupation:"detetive particular",movement:"tap-to-walk",collisionAnchor:"feet"},flags:{controlled:true,arrivedHome:false,slept:false,wifeGone:false,heardNoise:false,enteredBedroom:false}};
 
 const rooms={
-living:{name:"A CASA · SALA DE ESTAR",walk:{x:0,y:472,w:960,h:68},walkablePolygon:[{x:10,y:450},{x:950,y:450},{x:960,y:540},{x:0,y:540}],colliders:[
-{id:"armchair_footprint",ownerId:"living_armchair",type:"furniture",x:32,y:450,w:135,h:62,blocksMovement:true},
+living:{name:"A CASA · SALA DE ESTAR",walk:{x:0,y:472,w:960,h:68},walkablePolygon:[{x:0,y:472},{x:960,y:472},{x:960,y:540},{x:0,y:540}],colliders:[
+{id:"armchair_footprint",ownerId:"living_armchair",type:"furniture",x:32,y:450,w:135,h:50,blocksMovement:true},
 {id:"fireplace_footprint",ownerId:"fire",type:"environment",x:225,y:450,w:215,h:38,blocksMovement:true},
 {id:"dining_table_footprint",ownerId:"dinner",type:"furniture",x:725,y:470,w:16,h:35,blocksMovement:true},
 {id:"dining_table_far_leg",ownerId:"dinner",type:"furniture",x:905,y:470,w:16,h:35,blocksMovement:true},
@@ -56,14 +56,14 @@ living:{name:"A CASA · SALA DE ESTAR",walk:{x:0,y:472,w:960,h:68},walkablePolyg
 {id:"bookcase",type:"furniture",x:572,y:350,r:42,label:"Cristaleira",hitRadius:68,hintX:572,hintY:425,approach:{mode:"floor_front",radius:100}},
 {id:"hallDoor",type:"door",x:945,y:455,touchX:940,touchY:490,r:48,label:"Passagem para o corredor",hitRadius:72,hintX:920,hintY:490,approach:{mode:"nearest_walkable",radius:70}}
 ]},
-hall:{name:"A CASA · CORREDOR",walk:{x:20,y:500,w:920,h:40},walkablePolygon:[{x:22,y:492},{x:938,y:492},{x:958,y:540},{x:2,y:540}],colliders:[],objects:[
+hall:{name:"A CASA · CORREDOR",walk:{x:20,y:500,w:920,h:40},walkablePolygon:[{x:20,y:500},{x:940,y:500},{x:940,y:540},{x:20,y:540}],colliders:[],objects:[
 {id:"livingDoor",type:"door",x:132,y:380,touchX:132,touchY:485,r:48,label:"Porta da sala de estar",hitRadius:76,hintX:132,hintY:485,approach:{mode:"nearest_walkable",radius:35}},
 {id:"noise",type:"clue",x:480,y:345,r:48,label:"Porta da frente · investigar o ruído",hitRadius:78,hintX:480,hintY:475,approach:{mode:"floor_front",radius:90}},
 {id:"bedroomDoor",type:"door",x:828,y:380,touchX:828,touchY:485,r:48,label:"Porta do quarto do casal",hitRadius:76,hintX:828,hintY:485,approach:{mode:"nearest_walkable",radius:35}}]},
-bedroom:{name:"A CASA · QUARTO DO CASAL",walk:{x:0,y:472,w:960,h:68},walkablePolygon:[{x:10,y:450},{x:950,y:450},{x:960,y:540},{x:0,y:540}],colliders:[
-{id:"dresser_collision",ownerId:"dresser",type:"furniture",x:40,y:450,w:232,h:55,blocksMovement:true},
-{id:"bed_collision",ownerId:"bed",type:"furniture",x:325,y:455,w:285,h:50,blocksMovement:true},
-{id:"bedside_collision",ownerId:"bedsideTable",type:"furniture",x:635,y:450,w:180,h:55,blocksMovement:true}
+bedroom:{name:"A CASA · QUARTO DO CASAL",walk:{x:0,y:472,w:960,h:68},walkablePolygon:[{x:0,y:472},{x:960,y:472},{x:960,y:540},{x:0,y:540}],colliders:[
+{id:"dresser_collision",ownerId:"dresser",type:"furniture",x:40,y:450,w:232,h:46,blocksMovement:true},
+{id:"bed_collision",ownerId:"bed",type:"furniture",x:325,y:455,w:285,h:44,blocksMovement:true},
+{id:"bedside_collision",ownerId:"bedsideTable",type:"furniture",x:635,y:450,w:180,h:46,blocksMovement:true}
 ],objects:[
 {id:"bed",type:"furniture",x:465,y:405,r:78,label:"Cama do casal",hitRadius:96,touchX:465,touchY:475,touchRadius:75,hintX:465,hintY:505,approach:{mode:"nearest_walkable",radius:110}},
 {id:"window",type:"wall_object",x:770,y:216,r:50,label:"Janela",hitRadius:84,hintX:770,hintY:475,approach:{mode:"floor_front",radius:80}},
@@ -243,7 +243,7 @@ function blocked(x,y){
  return rooms[state.room].colliders.some(o=>o.blocksMovement&&
   x>o.x-14&&x<o.x+o.w+14&&y>o.y-11&&y<o.y+o.h+8);
 }
-function walkable(x,y){return x>=-VIEW_OFF+10&&x<=W+VIEW_OFF-10&&y>=10&&y<=H-10&&insideWalk(x,y)&&!blocked(x,y)}
+function walkable(x,y){return x>=-VIEW_OFF+10&&x<=W+VIEW_OFF-10&&y>=10&&y<=H-4&&insideWalk(x,y)&&!blocked(x,y)}
 function clampToWalkable(x,y){
  const room=rooms[state.room],a=room.walk;
  let px=Math.max(a.x+12-VIEW_OFF,Math.min(a.x+a.w-12+VIEW_OFF,x));
