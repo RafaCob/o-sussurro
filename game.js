@@ -471,7 +471,7 @@ function inspectPhoto(which){
    return;
   }
   sequence([
-   ["DETETIVE","Nosso primeiro verão juntos. A única vez que vimos o mar. O vento quase levou o chapéu dela naquele dia."],
+   ["DETETIVE","Olha nós dois. Nosso primeiro verão juntos, a única vez que vimos o mar. O vento quase levou seu chapéu naquele dia, lembra?"],
    ["ESPOSA","E você correu atrás dele pela metade da praia. Ainda tenho areia daquele passeio dentro de uma caixa, em algum lugar."],
    ["DETETIVE","Você disse que era uma lembrança romântica."],
    ["ESPOSA","Era. Principalmente porque você voltou com o chapéu e sem um sapato. Um dia a gente volta lá."]
@@ -507,7 +507,7 @@ function inspectFactoryPhoto(){
  p.factory=true;
  if(!state.story.dinnerDone&&!state.story.disappearanceSeen){
   sequence([
-   ["DETETIVE","A foto da fábrica. Eu tinha o quê, vinte anos? Carregava bobina desde os catorze e ainda parecia um menino."],
+   ["DETETIVE","A foto da fábrica. Eu tinha o quê, vinte anos? Carregava bobina desde os catorze e ainda parecia um menino, não parecia?"],
    ["ESPOSA","Você odiava aquela foto. Fui eu que insisti em pendurar."],
    ["DETETIVE","Quando a crise do carvão fechou os portões, eu achei que nunca mais ia trabalhar. Nem o auxílio eu consegui — nenhuma fábrica contratava, e eu não tinha como provar que estava procurando."],
    ["ESPOSA","E olha para nós agora. Não estamos ricos, mas estamos de pé. Muito melhores do que naquela época."],
@@ -532,7 +532,7 @@ function inspectPortrait(){
    return;
   }
   sequence([
-   ["DETETIVE","O retrato dela. Foi feito alguns anos atrás, mas ainda reconheço esse jeito sério de olhar para a câmera."],
+   ["DETETIVE","Seu retrato. Foi feito alguns anos atrás, mas ainda reconheço esse seu jeito sério de olhar para a câmera."],
    ["ESPOSA","Eu estava tentando não rir. O fotógrafo pediu que eu ficasse imóvel por quase um minuto."],
    ["DETETIVE","Você nunca foi muito boa em ficar parada."],
    ["ESPOSA","E você nunca foi muito bom em perceber quando estou prestes a rir."]
@@ -561,7 +561,7 @@ function inspectClock(){
    return;
   }
   sequence([
-   ["DETETIVE","O relógio continua adiantado quatro minutos."],
+   ["DETETIVE","Seu relógio continua adiantado quatro minutos, sabia?"],
    ["ESPOSA","Eu sei que você está olhando para ele. Não vou acertá-lo."],
    ["DETETIVE","Você diz isso toda semana."],
    ["ESPOSA","E toda semana você chega em casa. Talvez o relógio esteja certo."]
