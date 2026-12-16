@@ -1056,6 +1056,8 @@ function load(){
 // jogador para a sala de estar no ponto de chegada.
 function resetPrologue(){
  state.dialogueOnClose=null;state.dialogue=null;state.dialogueQueue=[];
+ state.cutscene=null;state.seated=false;state.sleeping=false;state.fade=0;state.fadeTarget=0;
+ state.wifeAnim={x:480,y:512,dir:"south",mode:"idle",t:0,tx:480,ty:512,frame:0,frameT:0};
  $("dialogue").classList.add("hidden");closePanel();
  state.room="living";
  const p=state.player;p.x=420;p.y=515;p.dir="south";p.moving=false;p.path=[];p.animFrame=0;p.animElapsed=0;p.idleTime=0;
