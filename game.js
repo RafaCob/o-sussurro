@@ -814,7 +814,7 @@ function idleImage(){
 const WIFE_IDLE=[],WIFE_PAJAMA=[],SEATED_IMAGES={},CASUAL_IMAGES={};
 ["idle","startled","walk-1","walk-2","walk-3","walk-4"].forEach(k=>{const img=new Image();img.src="assets/source/character-frames/detective/casual-"+k+".png?v=20261216p1";CASUAL_IMAGES[k]=img});
 for(let i=1;i<=6;i++){const img=new Image();img.src="assets/source/character-frames/wife/idle-0"+i+".png?v=20261216p1";WIFE_IDLE.push(img)}
-for(let i=1;i<=4;i++){const img=new Image();img.src="assets/source/character-frames/wife/pajama-"+i+".png?v=20261216p1";WIFE_PAJAMA.push(img)}
+for(let i=1;i<=4;i++){const img=new Image();img.src="assets/source/character-frames/wife/pajama-"+i+".png?v=20261216p2";WIFE_PAJAMA.push(img)}
 ["detective","wife"].forEach(k=>{const img=new Image();img.src="assets/source/character-frames/"+k+"/seated.png?v=20261216p3";SEATED_IMAGES[k]=img});
 const FURNITURE_IMAGES={};
 const FURNITURE_FILES=["sofa","poltrona","lareira","mesa_jantar","cristaleira","tapete","cama_casal","guarda_roupa","escrivaninha","mesa_cabeceira","cama_desarrumada","escrivaninha_pos","mesa_cabeceira_lamparina_apagada","tapete_dobrado","foto_fabrica","simbolo_parede","porta","cama_dormindo"];
@@ -981,7 +981,7 @@ function drawSceneEntities(t){
    else{
     const pajama=state.room==="bedroom"&&state.story.dinnerDone;
     const img=pajama?WIFE_PAJAMA[wifePajamaFrame(w.t)]:WIFE_IDLE[wifeIdleFrame(w.t)];
-    if(img&&img.complete&&img.naturalWidth){const breathe=1+Math.sin(w.t*1.5)*0.004;const h=166*breathe,wd=pajama?166*0.225:h*(img.naturalWidth/img.naturalHeight);
+    if(img&&img.complete&&img.naturalWidth){const breathe=1+Math.sin(w.t*1.5)*0.004;const h=166*breathe,wd=h*(img.naturalWidth/img.naturalHeight);
      ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(w.x,w.y,15,5,0,0,Math.PI*2);ctx.fill();ctx.restore();
      ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,w.x-wd/2,w.y-h,wd,h);ctx.restore();}
     else drawCharacterEntity("wife","south",0,w.x,w.y,1);
