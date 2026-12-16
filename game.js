@@ -22,7 +22,7 @@ const $=id=>document.getElementById(id);
 const freshStory=()=>({
  stage:"arrival",wifeMet:false,dinnerDone:false,slept:false,soundChecked:false,
  disappearanceSeen:false,windowChecked:false,traceChecked:false,symbolChecked:false,
- drawingSeen:false,
+ drawingSeen:false,drawingCollected:false,
  photos:{summer:false,wedding:false,school:false,factory:false},portrait:false,fireplace:false,clock:false,letter:false
 });
 const state={
@@ -149,13 +149,13 @@ function getEntityFlag(id,flag){
  const live=Object.values(rooms).flatMap(room=>room.objects).find(o=>o.id===id);
  return !!(state.objectFlags[id]?.[flag]??live?.flags?.[flag]);
 }
-function addJournal(title,text){
+function addJournal(title,text,image=null){
  if(!state.journal.some(x=>x.title===title)){
-  state.journal.push({title,text});showToast("ANOTAÇÃO ADICIONADA AO CADERNO");save();
+  state.journal.push({title,text,image});showToast("ANOTAÇÃO ADICIONADA AO CADERNO");save();
  }
 }
-function addItem(name,description){
- if(!state.inventory.some(x=>x.name===name)){state.inventory.push({name,description});save()}
+function addItem(name,description,image=null){
+ if(!state.inventory.some(x=>x.name===name)){state.inventory.push({name,description,image});save()}
 }
 function showToast(message){
  const el=$("toast");el.textContent=message;el.classList.add("visible");
@@ -179,8 +179,8 @@ function openPanel(name){
  state.panel=name;
  const panel=$("panel"),title=$("panel-title"),content=$("panel-content");
  title.textContent=name==="journal"?"Caderno de investigação":name==="inventory"?"Seus pertences":"Menu";
- if(name==="journal")content.innerHTML=state.journal.length?state.journal.map(e=>entry(e.title,e.text)).join(""):'<p class="panel-copy">O caderno ainda está vazio. Observe a casa e registre o que considerar importante.</p>';
- if(name==="inventory")content.innerHTML=state.inventory.length?state.inventory.map(e=>entry(e.name,e.description)).join(""):'<p class="panel-copy">Você não está carregando nada de especial.</p>';
+ if(name==="journal")content.innerHTML=state.journal.length?state.journal.map(e=>entry(e.title,e.text,e.image)).join(""):'<p class="panel-copy">O caderno ainda está vazio. Observe a casa e registre o que considerar importante.</p>';
+ if(name==="inventory")content.innerHTML=state.inventory.length?state.inventory.map(e=>entry(e.name,e.description,e.image)).join(""):'<p class="panel-copy">Você não está carregando nada de especial.</p>';
  if(name==="menu"){
   content.innerHTML='<p class="panel-copy">O progresso e as descobertas são salvos neste aparelho.</p><div class="panel-entry"><button id="save-now" class="text-button" style="position:static;padding:8px 0">SALVAR AGORA</button></div><div class="panel-entry"><button id="reset-game" class="text-button" style="position:static;padding:8px 0;color:#c88f7d">RECOMEÇAR PRÓLOGO</button></div>';
   content.querySelector("#save-now").onclick=()=>{save();showToast("PROGRESSO SALVO")};
@@ -188,7 +188,7 @@ function openPanel(name){
  }
  panel.classList.remove("hidden");
 }
-function entry(t,d){return '<div class="panel-entry"><strong>'+escapeHTML(t)+'</strong><p>'+escapeHTML(d)+'</p></div>'}
+function entry(t,d,img){return '<div class="panel-entry"><strong>'+escapeHTML(t)+'</strong>'+(img?'<img class="panel-image" src="'+img+'" alt="">':'')+'<p>'+escapeHTML(d)+'</p></div>'}
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function closePanel(){state.panel=null;$("panel").classList.add("hidden")}
 $("panel-close").addEventListener("click",closePanel);
@@ -235,6 +235,7 @@ function objectInScene(o){
  if(o.id==="noise")return hasSlept()&&!state.story.soundChecked;
  if(o.id==="wife")return !hasSlept()&&!state.story.disappearanceSeen&&!state.story.dinnerDone;
  if(o.id==="trace"||o.id==="symbol")return state.story.disappearanceSeen;
+ if(o.id==="drawing")return !state.story.drawingCollected;
  return true;
 }
 function blocked(x,y){
@@ -448,7 +449,7 @@ function talkToWife(){
    ["ESPOSA","É só um desenho, meu bem. Crianças desenham o que sonham."],
    ["DETETIVE","Então esse menino anda sonhando coisas bem estranhas."],
    ["ESPOSA","Vou deixar o desenho ali no aparador. Amanhã eu devolvo para ele, com um elogio. Crianças precisam ser elogiadas."]
-  ],()=>{addJournal("O desenho do aluno","Um dos alunos da esposa fez um desenho estranho, quase macabro, com um símbolo que o detetive não soube identificar. Ela o deixou sobre o aparador da sala.");save()});
+  ],()=>{addJournal("O desenho do aluno","Um dos alunos da esposa fez um desenho estranho, quase macabro: uma figura alta de cabeça de polvo, tentáculos no lugar da boca, e ao lado um olho dentro de um anel de tentáculos. Ela o deixou sobre o aparador da sala.","assets/items/desenho_aluno.jpg?v=20261216p1");save()});
  }else{
   sequence([
    ["ESPOSA","Está tudo bem. Só quero aproveitar um pouco a noite com você."],
@@ -584,7 +585,7 @@ function inspectDrawing(){
   if(sawSymbol)lines.push(["DETETIVE","Aquele símbolo... Eu já vi isso hoje. Na parede do quarto."],
    ["DETETIVE","Preciso levar isto comigo. É a única ligação que eu tenho."]);
   else lines.push(["DETETIVE","Depois do que aconteceu esta noite, não consigo olhar para isto como um desenho qualquer. Vou levar comigo."]);
-  sequence(lines,()=>{state.story.drawingSeen=true;addItem("Desenho do aluno",sawSymbol?"O desenho macabro que um aluno entregou à esposa. O símbolo desenhado é o mesmo encontrado na parede do quarto.":"O desenho macabro que um aluno entregou à esposa, com um símbolo que o detetive não soube identificar.");addJournal("O desenho, outra vez",sawSymbol?"O símbolo no desenho do aluno é o mesmo marcado na parede do quarto na noite do desaparecimento. O detetive guardou o desenho.":"O detetive guardou o desenho do aluno. Depois do desaparecimento, ele não parece mais um desenho qualquer.");save()});
+  sequence(lines,()=>{state.story.drawingSeen=true;state.story.drawingCollected=true;addItem("Desenho do aluno",sawSymbol?"O desenho macabro que um aluno entregou à esposa: uma figura alta de cabeça de polvo e, ao lado, um olho dentro de um anel de tentáculos. O símbolo é o mesmo encontrado na parede do quarto.":"O desenho macabro que um aluno entregou à esposa: uma figura alta de cabeça de polvo e, ao lado, um olho dentro de um anel de tentáculos.","assets/items/desenho_aluno.jpg?v=20261216p1");addJournal("O desenho, outra vez",sawSymbol?"O olho cercado de tentáculos no desenho do aluno é o mesmo símbolo marcado na parede do quarto na noite do desaparecimento. O detetive guardou o desenho no caderno.":"O detetive guardou o desenho do aluno no caderno. Depois do desaparecimento, ele não parece mais um desenho qualquer.","assets/items/desenho_aluno.jpg?v=20261216p1");save()});
   return;
  }
  if(!state.story.drawingSeen){
@@ -593,7 +594,7 @@ function inspectDrawing(){
    sequence([
     ["DETETIVE","Um desenho de um dos alunos dela, sobre o aparador. Que símbolo estranho..."],
     ["DETETIVE","Macabro, eu diria. Ela deve ter deixado aqui para devolver amanhã."]
-   ],()=>{addJournal("O desenho do aluno","Um dos alunos da esposa fez um desenho estranho, quase macabro, com um símbolo que o detetive não soube identificar. Ela o deixou sobre o aparador da sala.");save()});
+   ],()=>{addJournal("O desenho do aluno","Um dos alunos da esposa fez um desenho estranho, quase macabro: uma figura alta de cabeça de polvo, tentáculos no lugar da boca, e ao lado um olho dentro de um anel de tentáculos. Ela o deixou sobre o aparador da sala.","assets/items/desenho_aluno.jpg?v=20261216p1");save()});
    return;
   }
   sequence([
@@ -601,7 +602,7 @@ function inspectDrawing(){
    ["ESPOSA","Um dos meus alunos fez para mim. Esquisito, não é?"],
    ["DETETIVE","Macabro, eu diria."],
    ["ESPOSA","Você não viu nada. Outro desenhou um macaco tocando trompete."]
-  ],()=>{addJournal("O desenho do aluno","Um dos alunos da esposa fez um desenho estranho, quase macabro, com um símbolo que o detetive não soube identificar. Ela o deixou sobre o aparador da sala.");save()});
+  ],()=>{addJournal("O desenho do aluno","Um dos alunos da esposa fez um desenho estranho, quase macabro: uma figura alta de cabeça de polvo, tentáculos no lugar da boca, e ao lado um olho dentro de um anel de tentáculos. Ela o deixou sobre o aparador da sala.","assets/items/desenho_aluno.jpg?v=20261216p1");save()});
  }else say("DETETIVE","O desenho do aluno dela. Continua me incomodando, sem eu saber por quê.");
 }
 function startDinner(){
@@ -723,7 +724,7 @@ function inspectSymbol(){
   state.story.symbolChecked=true;
   const lines=[
    ["DETETIVE","Há um símbolo marcado na parede. Não estava aqui quando fomos dormir."],
-   ["DETETIVE","Está úmido ao toque. Como se tivesse sido desenhado com água... água salgada."]
+   ["DETETIVE","Um olho cercado de tentáculos, marcado na parede. Está úmido ao toque, como se tivesse sido desenhado com água... água salgada."]
   ];
   if(state.story.drawingSeen)lines.push(["DETETIVE","Espera. Eu conheço este símbolo. É o mesmo do desenho que o aluno dela fez. O desenho macabro, no aparador da sala."]);
   else lines.push(["DETETIVE","Não reconheço este símbolo. Mas alguém o deixou aqui de propósito."]);
@@ -788,7 +789,7 @@ function idleImage(){
  return IDLE_FRAMES[Math.floor(t/0.45)%4]||IDLE_FRAMES[0];
 }
 const FURNITURE_IMAGES={};
-const FURNITURE_FILES=["sofa","poltrona","lareira","mesa_jantar","cristaleira","tapete","cama_casal","guarda_roupa","escrivaninha","mesa_cabeceira","cama_desarrumada","escrivaninha_pos","mesa_cabeceira_lamparina_apagada","tapete_dobrado","foto_fabrica"];
+const FURNITURE_FILES=["sofa","poltrona","lareira","mesa_jantar","cristaleira","tapete","cama_casal","guarda_roupa","escrivaninha","mesa_cabeceira","cama_desarrumada","escrivaninha_pos","mesa_cabeceira_lamparina_apagada","tapete_dobrado","foto_fabrica","desenho_papel","simbolo_parede"];
 FURNITURE_FILES.forEach(id=>{const img=new Image();img.onload=()=>console.info("Móvel carregado:",id);img.onerror=()=>console.warn("Falha ao carregar móvel:",id);img.src="assets/interiors/furniture/"+id+".png?v=20261214p1";FURNITURE_IMAGES[id]=img;});
 const SCENE_PROPS={
  living:[
@@ -797,14 +798,16 @@ const SCENE_PROPS={
   {id:"fire",asset:"lareira",x:210,y:492,w:245,h:205},
   {id:"bookcase",asset:"cristaleira",x:495,y:492,w:155,h:215},
   {id:"dinner",asset:"mesa_jantar",x:685,y:512,w:275,h:160},
-  {id:"photoFactory",asset:"foto_fabrica",x:385,y:254,w:70,h:89}
+  {id:"photoFactory",asset:"foto_fabrica",x:385,y:254,w:70,h:89},
+  {id:"drawingPaper",asset:"desenho_papel",x:692,y:430,w:46,h:58}
  ],
  hall:[],
  bedroom:[
   {id:"bedroom_rug",asset:"tapete",assetAfter:"tapete_dobrado",x:190,y:540,w:580,h:58,layer:"floor"},
   {id:"dresser",asset:"escrivaninha",assetAfter:"escrivaninha_pos",x:22,y:530,w:260,h:155},
   {id:"bed",asset:"cama_casal",assetAfter:"cama_desarrumada",x:317,y:518,w:300,h:172},
-  {id:"bedsideTable",asset:"mesa_cabeceira",assetAfter:"mesa_cabeceira_lamparina_apagada",x:685,y:530,w:135,h:105}
+  {id:"bedsideTable",asset:"mesa_cabeceira",assetAfter:"mesa_cabeceira_lamparina_apagada",x:685,y:530,w:135,h:105},
+  {id:"wallSymbol",asset:"simbolo_parede",x:728,y:440,w:84,h:84}
  ]
 };
 const SCENE_PROP_DEFINITIONS={
@@ -871,11 +874,14 @@ function drawSceneEntities(t){
  const p=state.player,floorTop=rooms[state.room].walk.y;
  const depth=.94+Math.max(0,Math.min(1,(p.y-floorTop)/Math.max(1,540-floorTop)))*.20;
  const entities=[];
- (SCENE_PROPS[state.room]||[]).forEach(prop=>entities.push({sortY:prop.layer==="floor"?0:((prop.y??prop.sortY??0)-18),draw:()=>{
+ (SCENE_PROPS[state.room]||[]).forEach(prop=>{
+  if(prop.id==="drawingPaper"&&state.story.drawingCollected)return;
+  if(prop.id==="wallSymbol"&&!state.story.disappearanceSeen)return;
+  entities.push({sortY:prop.layer==="floor"?0:((prop.y??prop.sortY??0)-18),draw:()=>{
   const assetId=(state.room==="bedroom"&&state.story.disappearanceSeen&&prop.assetAfter)?prop.assetAfter:prop.asset;
   const img=FURNITURE_IMAGES[assetId];if(!img||!img.complete||!img.naturalWidth)return;
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,prop.x,prop.y-prop.h,prop.w,prop.h);ctx.restore();
- }}));
+ }});});
  // A esposa está num cômodo só: sala antes do jantar, quarto depois dele,
  // e some do quarto só no momento em que ele sai para o corredor.
  const wifeRoom=state.story.disappearanceSeen||state.player.entity.flags.wifeGone?null:(hasSlept()?"bedroom":(state.story.dinnerDone?"bedroom":"living"));
