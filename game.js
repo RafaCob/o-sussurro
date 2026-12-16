@@ -585,11 +585,15 @@ function inspectLetter(){
 }
 function inspectWardrobe(){
  if(hasSlept()&&!state.story.dressed){
-  sequence([
-   ["DETETIVE","Não posso sair pela rua de roupa de dormir. Casaco, gravata, sapatos."],
-   ["DETETIVE","Pronto. Agora sim, um detetive — ou algo parecido com um."]
-  ],()=>{state.story.dressed=true;state.casual=false;state.startled=false;
-   addJournal("Roupa trocada","Ele se vestiu para sair: casaco, gravata e sapatos. A investigação começa lá fora.");save()});
+  // Troca de aparência em cena sempre com fade, nunca abrupta.
+  runCutscene([
+   stepDialogue([["DETETIVE","Não posso sair pela rua de roupa de dormir. Casaco, gravata, sapatos."]]),
+   stepFade(1),
+   stepDo(()=>{state.story.dressed=true;state.casual=false;state.startled=false;
+    addJournal("Roupa trocada","Ele se vestiu para sair: casaco, gravata e sapatos. A investigação começa lá fora.");save()}),
+   stepFade(0),
+   stepDialogue([["DETETIVE","Pronto. Agora sim, um detetive — ou algo parecido com um."]])
+  ]);
  }else if(state.story.dressed){
   say("DETETIVE","Já estou vestido para sair. Não há mais nada aqui para mim agora.");
  }else{
