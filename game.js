@@ -618,8 +618,8 @@ function startDinner(){
  // no fim ela se levanta e sai pela porta para o quarto.
  runCutscene([
   stepWalkWife(640,522),
-  stepWalkWife(883,510),
-  stepWalkDetective(642,508),
+  stepWalkWife(855,510),
+  stepWalkDetective(678,508),
   stepDo(()=>{state.seated=true}),
   stepWait(0.6),
   stepDialogue([
@@ -643,7 +643,7 @@ function startDinner(){
    ["DETETIVE","Prometo."],
    ["ESPOSA","Ótimo. Agora coma, antes que eu tenha de registrar uma ocorrência por abandono de ensopado."]
   ]),
-  stepDo(()=>{state.seated=false;state.wifeAnim.x=883;state.wifeAnim.y=510;
+  stepDo(()=>{state.seated=false;state.wifeAnim.x=855;state.wifeAnim.y=510;
    state.story.dinnerDone=true;state.story.stage="afterDinner";setEntityFlag("dinner","mealCompleted",true);
    addJournal("O jantar","Durante o jantar, o casal conversou sobre a escola, a vizinhança e os pequenos planos para o dia seguinte. A esposa pediu que ele buscasse um livro para a aula.");
    save()}),
@@ -949,7 +949,7 @@ function updateCutscene(dt){
 }
 function drawSeated(kind,x,y){
  const img=SEATED_IMAGES[kind];if(!img||!img.complete||!img.naturalWidth)return;
- const h=158,wd=h*(img.naturalWidth/img.naturalHeight);
+ const h=186,wd=h*(img.naturalWidth/img.naturalHeight);
  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,x-wd/2,y-h,wd,h);ctx.restore();
 }
 function drawSceneEntities(t){
@@ -973,8 +973,8 @@ function drawSceneEntities(t){
  const wifeRoom=state.story.disappearanceSeen||state.player.entity.flags.wifeGone?null:(hasSlept()?"bedroom":(state.story.dinnerDone?"bedroom":"living"));
  const w=state.wifeAnim;
  if(state.seated){
-  entities.push({sortY:515,draw:()=>drawSeated("detective",642,518)});
-  entities.push({sortY:515,draw:()=>drawSeated("wife",883,518)});
+  entities.push({sortY:515,draw:()=>drawSeated("detective",678,514)});
+  entities.push({sortY:515,draw:()=>drawSeated("wife",855,514)});
  }else if(wifeRoom===state.room&&!state.sleeping){
   if(w.mode==="hidden"&&!state.cutscene)w.mode="idle"; // ela já está no quarto esperando
   if(w.mode==="idle"&&!state.cutscene){ // posição de repouso por cômodo
