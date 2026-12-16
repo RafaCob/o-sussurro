@@ -802,7 +802,7 @@ const SCENE_PROPS={
   {id:"bookcase",asset:"cristaleira",x:455,y:492,w:155,h:215},
   {id:"dinner",asset:"mesa_jantar",x:620,y:512,w:280,h:165},
   {id:"photoFactory",asset:"foto_fabrica",x:385,y:254,w:70,h:89},
-  ,{id:"livingDoorProp",asset:"porta",x:730,y:505,w:126,h:205,sortY:460}
+  ,{id:"livingDoorProp",asset:"porta",x:730,y:482,w:118,h:195,sortY:460}
  ],
  hall:[],
  bedroom:[
@@ -811,7 +811,7 @@ const SCENE_PROPS={
   {id:"bed",asset:"cama_casal",assetAfter:"cama_desarrumada",x:355,y:518,w:280,h:160},
   {id:"bedsideTable",asset:"mesa_cabeceira",assetAfter:"mesa_cabeceira_lamparina_apagada",x:685,y:530,w:135,h:105},
   {id:"wallSymbol",asset:"simbolo_parede",x:728,y:440,w:84,h:84},
-  {id:"bedroomDoorProp",asset:"porta",x:-28,y:505,w:126,h:220,sortY:460}
+  {id:"bedroomDoorProp",asset:"porta",x:-24,y:482,w:118,h:195,sortY:460}
  ]
 };
 const SCENE_PROP_DEFINITIONS={
