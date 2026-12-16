@@ -614,54 +614,80 @@ function startDinner(){
   sequence([["ESPOSA","Antes do jantar, venha me dar um beijo. Você mal chegou e já está examinando a sala como se fosse uma cena de crime."],["DETETIVE","É um hábito difícil de abandonar."]],()=>{state.story.wifeMet=true;save()});
   return;
  }
- sequence([
-  ["ESPOSA","O jantar está pronto. Eu estava esperando você terminar sua investigação da sala."],
-  ["DETETIVE","Não sabia que havia um prazo."],
-  ["ESPOSA","Há. A comida não fica quente para sempre."],
-  ["DETETIVE","Então não devemos deixar que se perca."],
-  ["ESPOSA","Fiz ensopado. A senhora Bell trouxe batatas do mercado e me deu mais do que eu poderia usar sozinha."],
-  ["DETETIVE","A senhora Bell continua tentando alimentar a rua inteira?"],
-  ["ESPOSA","É a maneira dela de demonstrar afeto. Você deveria experimentar."],
-  ["DETETIVE","Eu aceito. Mas só se você me contar como foi a história do peixe carteiro."],
-  ["ESPOSA","Ele entregava cartas para os barcos. Até que um dia recebeu uma carta endereçada a ele mesmo."],
-  ["DETETIVE","E o que dizia?"],
-  ["ESPOSA","Que alguém sentia saudade dele. A criança não escreveu o final. Disse que ainda estava pensando."],
-  ["DETETIVE","Talvez seja melhor assim. Algumas histórias precisam de tempo."],
-  ["ESPOSA","Você fala como se soubesse disso por experiência."],
-  ["DETETIVE","Acho que estou aprendendo."],
-  ["ESPOSA","Prometa que amanhã vai buscar o livro antes de aceitar outro caso."],
-  ["DETETIVE","Prometo tentar."],
-  ["ESPOSA","Não foi exatamente o que pedi."],
-  ["DETETIVE","Prometo."],
-  ["ESPOSA","Ótimo. Agora coma, antes que eu tenha de registrar uma ocorrência por abandono de ensopado."]
- ],()=>{
-  state.story.dinnerDone=true;state.story.stage="afterDinner";setEntityFlag("dinner","mealCompleted",true);
-  addJournal("O jantar","Durante o jantar, o casal conversou sobre a escola, a vizinhança e os pequenos planos para o dia seguinte. A esposa pediu que ele buscasse um livro para a aula.");
-  save();showToast("A NOITE CONTINUA · VÁ AO QUARTO E DURMA");
- });
+ // Ela vai até a cadeira, ele também, sentam e jantam conversando;
+ // no fim ela se levanta e sai pela porta para o quarto.
+ runCutscene([
+  stepWalkWife(640,522),
+  stepWalkWife(830,510),
+  stepWalkDetective(705,508),
+  stepDo(()=>{state.seated=true}),
+  stepWait(0.6),
+  stepDialogue([
+   ["ESPOSA","O jantar está pronto. Eu estava esperando você terminar sua investigação da sala."],
+   ["DETETIVE","Não sabia que havia um prazo."],
+   ["ESPOSA","Há. A comida não fica quente para sempre."],
+   ["DETETIVE","Então não devemos deixar que se perca."],
+   ["ESPOSA","Fiz ensopado. A senhora Bell trouxe batatas do mercado e me deu mais do que eu poderia usar sozinha."],
+   ["DETETIVE","A senhora Bell continua tentando alimentar a rua inteira?"],
+   ["ESPOSA","É a maneira dela de demonstrar afeto. Você deveria experimentar."],
+   ["DETETIVE","Eu aceito. Mas só se você me contar como foi a história do peixe carteiro."],
+   ["ESPOSA","Ele entregava cartas para os barcos. Até que um dia recebeu uma carta endereçada a ele mesmo."],
+   ["DETETIVE","E o que dizia?"],
+   ["ESPOSA","Que alguém sentia saudade dele. A criança não escreveu o final. Disse que ainda estava pensando."],
+   ["DETETIVE","Talvez seja melhor assim. Algumas histórias precisam de tempo."],
+   ["ESPOSA","Você fala como se soubesse disso por experiência."],
+   ["DETETIVE","Acho que estou aprendendo."],
+   ["ESPOSA","Prometa que amanhã vai buscar o livro antes de aceitar outro caso."],
+   ["DETETIVE","Prometo tentar."],
+   ["ESPOSA","Não foi exatamente o que pedi."],
+   ["DETETIVE","Prometo."],
+   ["ESPOSA","Ótimo. Agora coma, antes que eu tenha de registrar uma ocorrência por abandono de ensopado."]
+  ]),
+  stepDo(()=>{state.seated=false;state.wifeAnim.x=830;state.wifeAnim.y=510;
+   state.story.dinnerDone=true;state.story.stage="afterDinner";setEntityFlag("dinner","mealCompleted",true);
+   addJournal("O jantar","Durante o jantar, o casal conversou sobre a escola, a vizinhança e os pequenos planos para o dia seguinte. A esposa pediu que ele buscasse um livro para a aula.");
+   save()}),
+  stepWalkWife(793,500),
+  stepDo(()=>{state.wifeAnim.mode="hidden";showToast("A NOITE CONTINUA · VÁ AO QUARTO E DURMA")})
+ ]);
 }
 function startNight(){
  if(state.story.stage!=="afterDinner"&&!state.story.slept){
   say("DETETIVE","Ainda não é hora de dormir. A noite mal começou.");return;
  }
  if(state.story.slept){say("DETETIVE","O quarto está silencioso.");return}
- sequence([
-  ["ESPOSA","Foi um dia comprido."],
-  ["DETETIVE","Foi. Mas agora estou em casa."],
-  ["ESPOSA","Amanhã podemos caminhar até o parque, se o tempo continuar firme assim."],
-  ["DETETIVE","E depois buscar o livro para sua aula."],
-  ["ESPOSA","Não se esqueça. Boa noite."],
-  ["DETETIVE","Boa noite."],
-  ["NARRAÇÃO","A casa adormece aos poucos. Lá fora, a noite está seca e silenciosa."],
-  ["NARRAÇÃO","Algum tempo depois, um ruído seco atravessa o silêncio. Como madeira batendo contra madeira."],
-  ["DETETIVE","...Você ouviu isso?"],
-  ["ESPOSA","Ouvi. Veio do corredor. ...Não foi a casa estalando, foi?"],
-  ["DETETIVE","Fica aqui. Vou ver o que é e já volto."]
- ],()=>{
-  state.story.slept=true;state.story.stage="noise";
-  state.player.entity.flags.slept=true;state.player.entity.flags.heardNoise=true;addJournal("O ruído da madrugada","Um barulho vindo do corredor despertou você. Sua esposa ainda estava ao seu lado quando você se levantou.");
-  save();showToast("INVESTIGUE A PORTA AO FUNDO DO CORREDOR");
- });
+ // Boa noite em pé, fade, os dois dormindo na cama, o ruído,
+ // fade de volta e ele em pé, sob o controle do jogador.
+ runCutscene([
+  stepDialogue([
+   ["ESPOSA","Foi um dia comprido."],
+   ["DETETIVE","Foi. Mas agora estou em casa."],
+   ["ESPOSA","Amanhã podemos caminhar até o parque, se o tempo continuar firme assim."],
+   ["DETETIVE","E depois buscar o livro para sua aula."],
+   ["ESPOSA","Não se esqueça. Boa noite."],
+   ["DETETIVE","Boa noite."]
+  ]),
+  stepFade(1),
+  stepDo(()=>{state.sleeping=true;state.wifeAnim.mode="hidden"}),
+  stepFade(0),
+  stepWait(2.2),
+  stepDialogue([
+   ["NARRAÇÃO","A casa adormece aos poucos. Lá fora, a noite está seca e silenciosa."],
+   ["NARRAÇÃO","Algum tempo depois, um ruído seco atravessa o silêncio. Como madeira batendo contra madeira."],
+   ["DETETIVE","...Você ouviu isso?"],
+   ["ESPOSA","Ouvi. Veio do corredor. ...Não foi a casa estalando, foi?"],
+   ["DETETIVE","Fica aqui. Vou ver o que é e já volto."]
+  ]),
+  stepFade(1),
+  stepDo(()=>{state.sleeping=false;state.wifeAnim.mode="idle";state.wifeAnim.x=662;state.wifeAnim.y=512;
+   state.player.x=495;state.player.y=522;state.player.dir="south";state.player.path=[];state.player.moving=false;
+   state.story.slept=true;state.story.stage="noise";
+   state.player.entity.flags.slept=true;state.player.entity.flags.heardNoise=true;
+   addJournal("O ruído da madrugada","Um barulho vindo do corredor despertou você. Sua esposa ainda estava ao seu lado quando você se levantou.");
+   save()}),
+  stepFade(0),
+  stepDo(()=>showToast("INVESTIGUE A PORTA AO FUNDO DO CORREDOR"))
+ ]);
 }
 function investigateNoise(){
  if(state.story.stage!=="noise"){say("DETETIVE","O corredor está quieto.");return}
@@ -791,8 +817,12 @@ function idleImage(){
  if(t>=10&&((t-10)%10)<2.5)return BOOK_FRAME;
  return IDLE_FRAMES[Math.floor(t/0.45)%4]||IDLE_FRAMES[0];
 }
+const WIFE_IDLE=[],WIFE_PAJAMA=[],SEATED_IMAGES={};
+for(let i=1;i<=6;i++){const img=new Image();img.src="assets/source/character-frames/wife/idle-0"+i+".png?v=20261216p1";WIFE_IDLE.push(img)}
+for(let i=1;i<=4;i++){const img=new Image();img.src="assets/source/character-frames/wife/pajama-"+i+".png?v=20261216p1";WIFE_PAJAMA.push(img)}
+["detective","wife"].forEach(k=>{const img=new Image();img.src="assets/source/character-frames/"+k+"/seated.png?v=20261216p1";SEATED_IMAGES[k]=img});
 const FURNITURE_IMAGES={};
-const FURNITURE_FILES=["sofa","poltrona","lareira","mesa_jantar","cristaleira","tapete","cama_casal","guarda_roupa","escrivaninha","mesa_cabeceira","cama_desarrumada","escrivaninha_pos","mesa_cabeceira_lamparina_apagada","tapete_dobrado","foto_fabrica","simbolo_parede","porta"];
+const FURNITURE_FILES=["sofa","poltrona","lareira","mesa_jantar","cristaleira","tapete","cama_casal","guarda_roupa","escrivaninha","mesa_cabeceira","cama_desarrumada","escrivaninha_pos","mesa_cabeceira_lamparina_apagada","tapete_dobrado","foto_fabrica","simbolo_parede","porta","cama_dormindo"];
 FURNITURE_FILES.forEach(id=>{const img=new Image();img.onload=()=>console.info("Móvel carregado:",id);img.onerror=()=>console.warn("Falha ao carregar móvel:",id);img.src="assets/interiors/furniture/"+id+".png?v=20261214p1";FURNITURE_IMAGES[id]=img;});
 const SCENE_PROPS={
  living:[
@@ -874,6 +904,54 @@ function drawCharacterEntity(kind,dir,frame,x,y,depth){
  ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(x,y,15*depth,5*depth,0,0,Math.PI*2);ctx.fill();ctx.restore();
  drawDirectionalSprite(kind,dir,frame,x,y,h);
 }
+
+// --- Animações de cena: esposa viva, jantar sentado, dormir com fade ---
+state.wifeAnim={x:480,y:512,dir:"south",mode:"idle",t:0,tx:480,ty:512,frame:0,frameT:0};
+state.cutscene=null;state.fade=0;state.fadeTarget=0;state.sleeping=false;state.seated=false;
+function wifeIdleFrame(t){ // ciclo calmo de ~10s: respira, olha pros lados, olha as unhas
+ const c=t%10;
+ if(c<3)return Math.floor(c/0.75)%2;          // respirando
+ if(c<4.6)return 2;                            // olha para um lado
+ if(c<6)return Math.floor(c/0.75)%2;           // respira
+ if(c<7.6)return 3;                            // olha para o outro lado
+ if(c<8.8)return 4;                            // olha as unhas
+ return 5;                                     // outra mão
+}
+function wifePajamaFrame(t){const c=t%8;if(c<3)return Math.floor(c/0.75)%2;if(c<4.6)return 2;if(c<6.2)return Math.floor(c/0.75)%2;return 3}
+function runCutscene(steps){state.cutscene={steps,index:0}}
+function stepWalkWife(tx,ty){return dt=>{const w=state.wifeAnim;w.mode="walk";
+ const dx=tx-w.x,dy=ty-w.y,d=Math.hypot(dx,dy);
+ if(d<4){w.x=tx;w.y=ty;w.mode="idle";w.dir="south";return true}
+ const sp=95*dt;w.x+=dx/d*Math.min(sp,d);w.y+=dy/d*Math.min(sp,d);
+ w.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?"east":"west"):(dy>0?"south":"north");
+ w.frameT+=dt;if(w.frameT>0.16){w.frameT=0;w.frame=(w.frame+1)%4}
+ return false}}
+function stepWalkDetective(tx,ty){let started=false;return dt=>{const p=state.player;
+ if(!started){started=true;p.path=findPath(p.x,p.y,tx,ty);p.moving=p.path.length>0}
+ return !p.moving}}
+function stepFade(target){return dt=>{state.fadeTarget=target;
+ const dir=target>state.fade?1:-1;state.fade=Math.max(0,Math.min(1,state.fade+dir*dt*1.4));
+ return Math.abs(state.fade-target)<0.02}}
+function stepWait(sec){let t=0;return dt=>{t+=dt;return t>=sec}}
+function stepDo(fn){return ()=>{fn();return true}}
+function stepDialogue(lines){let started=false,done=false;return ()=>{
+ if(!started){started=true;sequence(lines,()=>{done=true})}
+ return done}}
+function updateCutscene(dt){
+ state.wifeAnim.t+=dt;
+ if(state.fadeTarget!==state.fade&&!state.cutscene){
+  const dir=state.fadeTarget>state.fade?1:-1;
+  state.fade=Math.max(0,Math.min(1,state.fade+dir*dt*1.4));}
+ if(!state.cutscene)return;
+ const step=state.cutscene.steps[state.cutscene.index];
+ if(step&&step(dt)){state.cutscene.index++;
+  if(state.cutscene.index>=state.cutscene.steps.length)state.cutscene=null}
+}
+function drawSeated(kind,x,y){
+ const img=SEATED_IMAGES[kind];if(!img||!img.complete||!img.naturalWidth)return;
+ const h=150,wd=h*(img.naturalWidth/img.naturalHeight);
+ ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,x-wd/2,y-h,wd,h);ctx.restore();
+}
 function drawSceneEntities(t){
  const p=state.player,floorTop=rooms[state.room].walk.y;
  const depth=.94+Math.max(0,Math.min(1,(p.y-floorTop)/Math.max(1,540-floorTop)))*.20;
@@ -882,19 +960,39 @@ function drawSceneEntities(t){
   if(prop.id==="wallSymbol"&&!state.story.disappearanceSeen)return;
   entities.push({sortY:prop.layer==="floor"?0:(prop.sortY??((prop.y??0)-18)),draw:()=>{
   const assetId=(state.room==="bedroom"&&state.story.disappearanceSeen&&prop.assetAfter)?prop.assetAfter:prop.asset;
+  if(prop.id==="bed"&&state.sleeping){
+   const img=FURNITURE_IMAGES["cama_dormindo"];
+   if(img&&img.complete&&img.naturalWidth){ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,340,518-218,310,218);ctx.restore()}
+   return;
+  }
   const img=FURNITURE_IMAGES[assetId];if(!img||!img.complete||!img.naturalWidth)return;
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,prop.x,prop.y-prop.h,prop.w,prop.h);ctx.restore();
  }});});
  // A esposa está num cômodo só: sala antes do jantar, quarto depois dele,
  // e some do quarto só no momento em que ele sai para o corredor.
  const wifeRoom=state.story.disappearanceSeen||state.player.entity.flags.wifeGone?null:(hasSlept()?"bedroom":(state.story.dinnerDone?"bedroom":"living"));
- if(wifeRoom===state.room){
-  const wifePos=state.room==="living"?{x:480,y:512}:{x:662,y:512};
-  const wifeDir="south";
-  const wifeFrame=0;
-  entities.push({sortY:wifePos.y,draw:()=>drawCharacterEntity("wife",wifeDir,wifeFrame,wifePos.x,wifePos.y,1)});
+ const w=state.wifeAnim;
+ if(state.seated){
+  entities.push({sortY:480,draw:()=>drawSeated("detective",705,512)});
+  entities.push({sortY:480,draw:()=>drawSeated("wife",830,512)});
+ }else if(wifeRoom===state.room&&!state.sleeping&&w.mode!=="hidden"){
+  if(w.mode==="idle"&&!state.cutscene){ // posição de repouso por cômodo
+   if(state.room==="living"&&!state.story.dinnerDone){w.x=480;w.y=512}
+   if(state.room==="bedroom"){w.x=662;w.y=512}
+  }
+  entities.push({sortY:w.y,draw:()=>{
+   if(w.mode==="walk")drawCharacterEntity("wife",w.dir,w.frame,w.x,w.y,1);
+   else{
+    const pajama=state.room==="bedroom"&&state.story.dinnerDone;
+    const img=pajama?WIFE_PAJAMA[wifePajamaFrame(w.t)]:WIFE_IDLE[wifeIdleFrame(w.t)];
+    if(img&&img.complete&&img.naturalWidth){const h=166,wd=h*(img.naturalWidth/img.naturalHeight);
+     ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(w.x,w.y,15,5,0,0,Math.PI*2);ctx.fill();ctx.restore();
+     ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,w.x-wd/2,w.y-h,wd,h);ctx.restore();}
+    else drawCharacterEntity("wife","south",0,w.x,w.y,1);
+   }}});
  }
- if(!p.moving){
+ if(state.seated||state.sleeping){/* sentado à mesa ou dormindo: sprite próprio */}
+ else if(!p.moving){
   const img=idleImage(),h=174*depth;
   entities.push({sortY:p.y,draw:()=>{
    if(img&&img.complete&&img.naturalWidth&&img.naturalHeight){
@@ -924,8 +1022,9 @@ function drawGlows(t){
  });
 }
 function render(t){
- const dt=Math.min(.04,(t-state.lastTime)/1000||0);updatePlayer(dt);drawRoom(t);
+ const dt=Math.min(.04,(t-state.lastTime)/1000||0);updateCutscene(dt);updatePlayer(dt);drawRoom(t);
  ctx.save();ctx.translate(VIEW_OFF,0);drawSceneEntities(t);drawGlows(t);ctx.restore();
+ if(state.fade>0){ctx.save();ctx.fillStyle="rgba(2,3,6,"+state.fade+")";ctx.fillRect(0,0,VIEW_W,H);ctx.restore()}
  state.lastTime=t;requestAnimationFrame(render);
 }
 function save(){
@@ -979,7 +1078,7 @@ fitScreen();
 load();
 if(!state.journal.length)startPrologue();
 canvas.addEventListener("pointerdown",e=>{
- if(state.panel||state.dialogue)return;
+ if(state.panel||state.dialogue||state.cutscene)return;
  const r=canvas.getBoundingClientRect();let x=(e.clientX-r.left)/r.width*VIEW_W-VIEW_OFF;const y=(e.clientY-r.top)/r.height*H;
  x=Math.max(-VIEW_OFF,Math.min(W+VIEW_OFF,x));
  // Tocar na saída manda o detetive caminhar até o ponto tocado;
