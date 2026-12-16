@@ -21,3 +21,5 @@ body{display:grid;place-items:center}#game-shell{width:100vw;height:100dvh;displ
 @media(max-height:420px) and (orientation:landscape){.hud-button{width:47px;height:45px}.game-controls{top:3%}.dialogue{bottom:4%}.panel{top:calc(3% + 52px)}.scene-heading{top:3%}}
 
 .panel-image{display:block;width:min(260px,80%);margin:8px auto;border:1px solid #b99a6155;border-radius:3px}
+.dialogue-image{display:block;width:min(280px,58vw);max-height:54vh;object-fit:contain;margin:0 auto 12px;border:1px solid #b99a6188;border-radius:3px;box-shadow:0 10px 34px #000c}
+.dialogue-image.hidden{display:none}

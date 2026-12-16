@@ -166,9 +166,10 @@ function say(speaker,text){state.dialogue={speaker,text};$("speaker").textConten
 function sequence(lines,onComplete=null){
  state.dialogueQueue=lines.slice(1);state.dialogueOnClose=onComplete;say(lines[0][0],lines[0][1]);
 }
+function showDialogueImage(src){const img=$("dialogue-image");img.src=src;img.classList.remove("hidden")}
 function closeDialogue(){
  if(state.dialogueQueue.length){const line=state.dialogueQueue.shift();say(line[0],line[1]);return}
- state.dialogue=null;$("dialogue").classList.add("hidden");
+ state.dialogue=null;$("dialogue").classList.add("hidden");$("dialogue-image").classList.add("hidden");
  const done=state.dialogueOnClose;state.dialogueOnClose=null;
  if(done)done();
 }
@@ -440,6 +441,7 @@ function talkToWife(){
   });
  }else if(state.story.stage==="arrival"&&!state.story.drawingSeen){
   state.story.drawingSeen=true;
+  showDialogueImage("assets/items/desenho_aluno.jpg?v=20261216p1");
   sequence([
    ["ESPOSA","Eu estava corrigindo alguns exercícios. As crianças escreveram histórias sobre o mar — nenhuma delas viu o mar de verdade, então imagina o tamanho das ondas."],
    ["ESPOSA","Mas olha este desenho que um dos meus alunos fez para mim."],
@@ -577,6 +579,7 @@ function inspectLetter(){
  }else say("DETETIVE","O livro de leitura. Não posso esquecer.");
 }
 function inspectDrawing(){
+ showDialogueImage("assets/items/desenho_aluno.jpg?v=20261216p1");
  if(state.story.disappearanceSeen){
   const sawSymbol=state.story.symbolChecked;
   const lines=[
@@ -789,7 +792,7 @@ function idleImage(){
  return IDLE_FRAMES[Math.floor(t/0.45)%4]||IDLE_FRAMES[0];
 }
 const FURNITURE_IMAGES={};
-const FURNITURE_FILES=["sofa","poltrona","lareira","mesa_jantar","cristaleira","tapete","cama_casal","guarda_roupa","escrivaninha","mesa_cabeceira","cama_desarrumada","escrivaninha_pos","mesa_cabeceira_lamparina_apagada","tapete_dobrado","foto_fabrica","desenho_papel","simbolo_parede","porta"];
+const FURNITURE_FILES=["sofa","poltrona","lareira","mesa_jantar","cristaleira","tapete","cama_casal","guarda_roupa","escrivaninha","mesa_cabeceira","cama_desarrumada","escrivaninha_pos","mesa_cabeceira_lamparina_apagada","tapete_dobrado","foto_fabrica","simbolo_parede","porta"];
 FURNITURE_FILES.forEach(id=>{const img=new Image();img.onload=()=>console.info("Móvel carregado:",id);img.onerror=()=>console.warn("Falha ao carregar móvel:",id);img.src="assets/interiors/furniture/"+id+".png?v=20261214p1";FURNITURE_IMAGES[id]=img;});
 const SCENE_PROPS={
  living:[
@@ -799,7 +802,6 @@ const SCENE_PROPS={
   {id:"bookcase",asset:"cristaleira",x:475,y:492,w:155,h:215},
   {id:"dinner",asset:"mesa_jantar",x:640,y:512,w:215,h:140},
   {id:"photoFactory",asset:"foto_fabrica",x:385,y:254,w:70,h:89},
-  {id:"drawingPaper",asset:"desenho_papel",x:652,y:430,w:46,h:58}
   ,{id:"livingDoorProp",asset:"porta",x:862,y:505,w:126,h:220}
  ],
  hall:[],
@@ -877,7 +879,6 @@ function drawSceneEntities(t){
  const depth=.94+Math.max(0,Math.min(1,(p.y-floorTop)/Math.max(1,540-floorTop)))*.20;
  const entities=[];
  (SCENE_PROPS[state.room]||[]).forEach(prop=>{
-  if(prop.id==="drawingPaper"&&state.story.drawingCollected)return;
   if(prop.id==="wallSymbol"&&!state.story.disappearanceSeen)return;
   entities.push({sortY:prop.layer==="floor"?0:((prop.y??prop.sortY??0)-18),draw:()=>{
   const assetId=(state.room==="bedroom"&&state.story.disappearanceSeen&&prop.assetAfter)?prop.assetAfter:prop.asset;
