@@ -908,16 +908,16 @@ function drawCharacterEntity(kind,dir,frame,x,y,depth){
 // --- Animações de cena: esposa viva, jantar sentado, dormir com fade ---
 state.wifeAnim={x:480,y:512,dir:"south",mode:"idle",t:0,tx:480,ty:512,frame:0,frameT:0};
 state.cutscene=null;state.fade=0;state.fadeTarget=0;state.sleeping=false;state.seated=false;
-function wifeIdleFrame(t){ // ciclo calmo de ~10s: respira, olha pros lados, olha as unhas
- const c=t%10;
- if(c<3)return Math.floor(c/0.75)%2;          // respirando
- if(c<4.6)return 2;                            // olha para um lado
- if(c<6)return Math.floor(c/0.75)%2;           // respira
- if(c<7.6)return 3;                            // olha para o outro lado
- if(c<8.8)return 4;                            // olha as unhas
+function wifeIdleFrame(t){ // ciclo bem calmo de 14s; a respiração é um balanço sutil no desenho
+ const c=t%14;
+ if(c<5)return 0;                              // respirando, olhando para frente
+ if(c<7)return 2;                              // olha para um lado
+ if(c<9.5)return 0;                            // volta, respira
+ if(c<11.5)return 3;                           // olha para o outro lado
+ if(c<12.8)return 4;                           // olha as unhas
  return 5;                                     // outra mão
 }
-function wifePajamaFrame(t){const c=t%8;if(c<3)return Math.floor(c/0.75)%2;if(c<4.6)return 2;if(c<6.2)return Math.floor(c/0.75)%2;return 3}
+function wifePajamaFrame(t){const c=t%12;if(c<5)return 0;if(c<7.2)return 2;if(c<9.8)return 0;return 3}
 function runCutscene(steps){state.cutscene={steps,index:0}}
 function stepWalkWife(tx,ty){return dt=>{const w=state.wifeAnim;w.mode="walk";
  const dx=tx-w.x,dy=ty-w.y,d=Math.hypot(dx,dy);
@@ -949,7 +949,7 @@ function updateCutscene(dt){
 }
 function drawSeated(kind,x,y){
  const img=SEATED_IMAGES[kind];if(!img||!img.complete||!img.naturalWidth)return;
- const h=150,wd=h*(img.naturalWidth/img.naturalHeight);
+ const h=158,wd=h*(img.naturalWidth/img.naturalHeight);
  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,x-wd/2,y-h,wd,h);ctx.restore();
 }
 function drawSceneEntities(t){
@@ -962,7 +962,7 @@ function drawSceneEntities(t){
   const assetId=(state.room==="bedroom"&&state.story.disappearanceSeen&&prop.assetAfter)?prop.assetAfter:prop.asset;
   if(prop.id==="bed"&&state.sleeping){
    const img=FURNITURE_IMAGES["cama_dormindo"];
-   if(img&&img.complete&&img.naturalWidth){ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,340,518-218,310,218);ctx.restore()}
+   if(img&&img.complete&&img.naturalWidth){ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,prop.x,prop.y-prop.h,prop.w,prop.h);ctx.restore()}
    return;
   }
   const img=FURNITURE_IMAGES[assetId];if(!img||!img.complete||!img.naturalWidth)return;
@@ -973,8 +973,8 @@ function drawSceneEntities(t){
  const wifeRoom=state.story.disappearanceSeen||state.player.entity.flags.wifeGone?null:(hasSlept()?"bedroom":(state.story.dinnerDone?"bedroom":"living"));
  const w=state.wifeAnim;
  if(state.seated){
-  entities.push({sortY:480,draw:()=>drawSeated("detective",705,512)});
-  entities.push({sortY:480,draw:()=>drawSeated("wife",830,512)});
+  entities.push({sortY:515,draw:()=>drawSeated("detective",705,518)});
+  entities.push({sortY:515,draw:()=>drawSeated("wife",830,518)});
  }else if(wifeRoom===state.room&&!state.sleeping){
   if(w.mode==="hidden"&&!state.cutscene)w.mode="idle"; // ela já está no quarto esperando
   if(w.mode==="idle"&&!state.cutscene){ // posição de repouso por cômodo
@@ -986,7 +986,7 @@ function drawSceneEntities(t){
    else{
     const pajama=state.room==="bedroom"&&state.story.dinnerDone;
     const img=pajama?WIFE_PAJAMA[wifePajamaFrame(w.t)]:WIFE_IDLE[wifeIdleFrame(w.t)];
-    if(img&&img.complete&&img.naturalWidth){const h=166,wd=h*(img.naturalWidth/img.naturalHeight);
+    if(img&&img.complete&&img.naturalWidth){const breathe=1+Math.sin(w.t*1.5)*0.004;const h=166*breathe,wd=pajama?166*0.225:h*(img.naturalWidth/img.naturalHeight);
      ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(w.x,w.y,15,5,0,0,Math.PI*2);ctx.fill();ctx.restore();
      ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,w.x-wd/2,w.y-h,wd,h);ctx.restore();}
     else drawCharacterEntity("wife","south",0,w.x,w.y,1);
