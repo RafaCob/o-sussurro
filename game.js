@@ -614,14 +614,9 @@ function startDinner(){
   sequence([["ESPOSA","Antes do jantar, venha me dar um beijo. Você mal chegou e já está examinando a sala como se fosse uma cena de crime."],["DETETIVE","É um hábito difícil de abandonar."]],()=>{state.story.wifeMet=true;save()});
   return;
  }
- // Ela vai até a cadeira, ele também, sentam e jantam conversando;
- // no fim ela se levanta e sai pela porta para o quarto.
+ // Sem encenação por enquanto: a conversa, um fade com a lembrança
+ // do jantar, e a sala já sem ela — foi para o quarto.
  runCutscene([
-  stepWalkWife(640,522),
-  stepWalkWife(855,510),
-  stepWalkDetective(678,508),
-  stepDo(()=>{state.seated=true}),
-  stepWait(0.6),
   stepDialogue([
    ["ESPOSA","O jantar está pronto. Eu estava esperando você terminar sua investigação da sala."],
    ["DETETIVE","Não sabia que havia um prazo."],
@@ -643,14 +638,14 @@ function startDinner(){
    ["DETETIVE","Prometo."],
    ["ESPOSA","Ótimo. Agora coma, antes que eu tenha de registrar uma ocorrência por abandono de ensopado."]
   ]),
-  stepDo(()=>{state.seated=false;state.wifeAnim.x=855;state.wifeAnim.y=510;
+  stepFade(1),
+  stepDo(()=>{state.wifeAnim.mode="hidden";
    state.story.dinnerDone=true;state.story.stage="afterDinner";setEntityFlag("dinner","mealCompleted",true);
    addJournal("O jantar","Durante o jantar, o casal conversou sobre a escola, a vizinhança e os pequenos planos para o dia seguinte. A esposa pediu que ele buscasse um livro para a aula.");
    save()}),
-  stepWalkWife(928,516),
-  stepWalkWife(928,494),
-  stepWalkWife(793,492),
-  stepDo(()=>{state.wifeAnim.mode="hidden";showToast("A NOITE CONTINUA · VÁ AO QUARTO E DURMA")})
+  stepDialogue([["NARRAÇÃO","O jantar estava uma delícia. Foram momentos bons."]]),
+  stepFade(0),
+  stepDo(()=>showToast("A NOITE CONTINUA · VÁ AO QUARTO E DURMA"))
  ]);
 }
 function startNight(){
