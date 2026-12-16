@@ -975,7 +975,8 @@ function drawSceneEntities(t){
  if(state.seated){
   entities.push({sortY:480,draw:()=>drawSeated("detective",705,512)});
   entities.push({sortY:480,draw:()=>drawSeated("wife",830,512)});
- }else if(wifeRoom===state.room&&!state.sleeping&&w.mode!=="hidden"){
+ }else if(wifeRoom===state.room&&!state.sleeping){
+  if(w.mode==="hidden"&&!state.cutscene)w.mode="idle"; // ela já está no quarto esperando
   if(w.mode==="idle"&&!state.cutscene){ // posição de repouso por cômodo
    if(state.room==="living"&&!state.story.dinnerDone){w.x=480;w.y=512}
    if(state.room==="bedroom"){w.x=662;w.y=512}
