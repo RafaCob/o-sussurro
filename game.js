@@ -666,7 +666,7 @@ function startNight(){
   ]),
   stepFade(1),
   stepDialogue([["NARRAÇÃO","A casa adormece aos poucos. Lá fora, a noite está seca e silenciosa."]]),
-  stepDo(()=>{state.casual=true;state.wifeAnim.mode="idle";state.wifeAnim.x=662;state.wifeAnim.y=512;
+  stepDo(()=>{state.casual=true;state.startled=true;state.wifeAnim.mode="idle";state.wifeAnim.x=662;state.wifeAnim.y=512;
    state.player.x=495;state.player.y=522;state.player.dir="south";state.player.path=[];state.player.moving=false;
    state.story.slept=true;state.story.stage="noise";
    state.player.entity.flags.slept=true;state.player.entity.flags.heardNoise=true;
@@ -674,7 +674,6 @@ function startNight(){
    save()}),
   stepFade(0),
   stepDialogue([
-   ["NARRAÇÃO","A casa adormece aos poucos. Lá fora, a noite está seca e silenciosa."],
    ["NARRAÇÃO","Algum tempo depois, um ruído seco atravessa o silêncio. Como madeira batendo contra madeira."],
    ["DETETIVE","...Você ouviu isso?"],
    ["ESPOSA","Ouvi. Veio do corredor. ...Não foi a casa estalando, foi?"],
@@ -912,7 +911,7 @@ function wifeIdleFrame(t){ // ciclo bem calmo de 14s; a respiração é um balan
  if(c<12.8)return 4;                           // olha as unhas
  return 5;                                     // outra mão
 }
-function wifePajamaFrame(t){const c=t%12;if(c<5)return 0;if(c<7.2)return 2;if(c<9.8)return 0;return 3}
+function wifePajamaFrame(t){const c=t%14;if(c<4.5)return 0;if(c<6.5)return 2;if(c<9)return 0;if(c<11)return 1;if(c<12.5)return 0;return 3}
 function runCutscene(steps){state.cutscene={steps,index:0}}
 function stepWalkWife(tx,ty){return dt=>{const w=state.wifeAnim;w.mode="walk";
  const dx=tx-w.x,dy=ty-w.y,d=Math.hypot(dx,dy);
@@ -990,8 +989,8 @@ function drawSceneEntities(t){
  if(state.seated||state.sleeping){/* sentado à mesa ou dormindo: sprite próprio */}
  else if(state.casual||hasSlept()){
   entities.push({sortY:p.y,draw:()=>{
-   let img=CASUAL_IMAGES["idle"],flip=false;
-   if(p.moving&&(p.dir==="east"||p.dir==="west")){img=CASUAL_IMAGES["walk-"+(p.animFrame%4+1)];flip=p.dir==="west"}
+   let img=CASUAL_IMAGES[state.startled&&!p.moving?"startled":"idle"],flip=false;
+   if(p.moving){state.startled=false;if(p.dir==="east"||p.dir==="west"){img=CASUAL_IMAGES["walk-"+(p.animFrame%4+1)];flip=p.dir==="west"}}
    if(!img||!img.complete||!img.naturalWidth)return;
    const h=174*depth,wd=h*(img.naturalWidth/img.naturalHeight);
    ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(p.x,p.y,15*depth,5*depth,0,0,Math.PI*2);ctx.fill();ctx.restore();
