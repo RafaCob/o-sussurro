@@ -647,7 +647,9 @@ function startDinner(){
    state.story.dinnerDone=true;state.story.stage="afterDinner";setEntityFlag("dinner","mealCompleted",true);
    addJournal("O jantar","Durante o jantar, o casal conversou sobre a escola, a vizinhança e os pequenos planos para o dia seguinte. A esposa pediu que ele buscasse um livro para a aula.");
    save()}),
-  stepWalkWife(793,500),
+  stepWalkWife(928,516),
+  stepWalkWife(928,494),
+  stepWalkWife(793,492),
   stepDo(()=>{state.wifeAnim.mode="hidden";showToast("A NOITE CONTINUA · VÁ AO QUARTO E DURMA")})
  ]);
 }
