@@ -823,7 +823,7 @@ for(let i=1;i<=4;i++){const img=new Image();img.src="assets/source/character-fra
 ["detective","wife"].forEach(k=>{const img=new Image();img.src="assets/source/character-frames/"+k+"/seated.png?v=20261216p1";SEATED_IMAGES[k]=img});
 const FURNITURE_IMAGES={};
 const FURNITURE_FILES=["sofa","poltrona","lareira","mesa_jantar","cristaleira","tapete","cama_casal","guarda_roupa","escrivaninha","mesa_cabeceira","cama_desarrumada","escrivaninha_pos","mesa_cabeceira_lamparina_apagada","tapete_dobrado","foto_fabrica","simbolo_parede","porta","cama_dormindo"];
-FURNITURE_FILES.forEach(id=>{const img=new Image();img.onload=()=>console.info("Móvel carregado:",id);img.onerror=()=>console.warn("Falha ao carregar móvel:",id);img.src="assets/interiors/furniture/"+id+".png?v=20261214p1";FURNITURE_IMAGES[id]=img;});
+FURNITURE_FILES.forEach(id=>{const img=new Image();img.onload=()=>console.info("Móvel carregado:",id);img.onerror=()=>console.warn("Falha ao carregar móvel:",id);img.src="assets/interiors/furniture/"+id+".png?v=20261216p2";FURNITURE_IMAGES[id]=img;});
 const SCENE_PROPS={
  living:[
   {id:"living_rug",asset:"tapete",x:150,y:540,w:660,h:58,layer:"floor"},
