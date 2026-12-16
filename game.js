@@ -39,9 +39,9 @@ const rooms={
 living:{name:"A CASA · SALA DE ESTAR",walk:{x:0,y:472,w:960,h:68},walkablePolygon:[{x:0,y:472},{x:960,y:472},{x:960,y:540},{x:0,y:540}],colliders:[
 {id:"armchair_footprint",ownerId:"living_armchair",type:"furniture",x:32,y:450,w:135,h:50,blocksMovement:true},
 {id:"fireplace_footprint",ownerId:"fire",type:"environment",x:225,y:450,w:215,h:38,blocksMovement:true},
-{id:"dining_table_footprint",ownerId:"dinner",type:"furniture",x:725,y:470,w:16,h:35,blocksMovement:true},
-{id:"dining_table_far_leg",ownerId:"dinner",type:"furniture",x:905,y:470,w:16,h:35,blocksMovement:true},
-{id:"bookcase_footprint",ownerId:"bookcase",type:"furniture",x:510,y:450,w:125,h:38,blocksMovement:true}
+{id:"dining_table_footprint",ownerId:"dinner",type:"furniture",x:675,y:470,w:16,h:35,blocksMovement:true},
+{id:"dining_table_far_leg",ownerId:"dinner",type:"furniture",x:815,y:470,w:16,h:35,blocksMovement:true},
+{id:"bookcase_footprint",ownerId:"bookcase",type:"furniture",x:490,y:450,w:125,h:38,blocksMovement:true}
 ],objects:[
 {id:"wife",type:"character",x:480,y:497,r:34,label:"Sua esposa",hitRadius:72,hintX:480,hintY:512,approach:{mode:"nearest_walkable",radius:76}},
 {id:"fire",type:"environment",x:332,y:385,r:42,label:"Lareira",hitRadius:66,hintX:332,hintY:425,approach:{mode:"floor_front",radius:80}},
@@ -49,11 +49,11 @@ living:{name:"A CASA · SALA DE ESTAR",walk:{x:0,y:472,w:960,h:68},walkablePolyg
 {id:"photoSummer",type:"wall_object",x:672,y:216,r:42,label:"Quadro da costa",hitRadius:66,hintX:672,hintY:425,approach:{mode:"floor_front",radius:90}},
 {id:"photoFactory",type:"wall_object",x:420,y:210,r:34,label:"Fotografia da fábrica",hitRadius:60,hintX:420,hintY:425,approach:{mode:"floor_front",radius:90}},
 {id:"clock",type:"wall_object",x:332,y:345,r:32,label:"Relógio sobre a lareira",hitRadius:62,hintX:332,hintY:425,approach:{mode:"floor_front",radius:75}},
-{id:"schoolwork",type:"surface_object",x:775,y:405,r:35,label:"Livros e papéis da escola",hitRadius:66,hintX:775,hintY:485,approach:{mode:"floor_front",radius:80}},
-{id:"letter",type:"surface_object",x:850,y:405,r:24,label:"Bilhete sobre o aparador",hitRadius:54,hintX:850,hintY:485,approach:{mode:"floor_front",radius:80}},
-{id:"drawing",type:"surface_object",x:715,y:400,r:26,label:"Desenho do aluno",hitRadius:58,hintX:715,hintY:495,approach:{mode:"floor_front",radius:85}},
-{id:"dinner",type:"furniture",x:822,y:435,r:58,label:"Mesa de jantar",hitRadius:76,touchX:822,touchY:475,touchRadius:85,hintX:822,hintY:520,approach:{mode:"nearest_walkable",radius:135}},
-{id:"bookcase",type:"furniture",x:572,y:350,r:42,label:"Cristaleira",hitRadius:68,hintX:572,hintY:425,approach:{mode:"floor_front",radius:100}},
+{id:"schoolwork",type:"surface_object",x:740,y:405,r:35,label:"Livros e papéis da escola",hitRadius:66,hintX:740,hintY:485,approach:{mode:"floor_front",radius:80}},
+{id:"letter",type:"surface_object",x:805,y:405,r:24,label:"Bilhete sobre o aparador",hitRadius:54,hintX:805,hintY:485,approach:{mode:"floor_front",radius:80}},
+{id:"drawing",type:"surface_object",x:675,y:400,r:26,label:"Desenho do aluno",hitRadius:58,hintX:675,hintY:495,approach:{mode:"floor_front",radius:85}},
+{id:"dinner",type:"furniture",x:748,y:435,r:58,label:"Mesa de jantar",hitRadius:76,touchX:748,touchY:475,touchRadius:85,hintX:748,hintY:520,approach:{mode:"nearest_walkable",radius:135}},
+{id:"bookcase",type:"furniture",x:552,y:350,r:42,label:"Cristaleira",hitRadius:68,hintX:552,hintY:425,approach:{mode:"floor_front",radius:100}},
 {id:"hallDoor",type:"door",x:945,y:455,touchX:940,touchY:490,r:48,label:"Passagem para o corredor",hitRadius:72,hintX:920,hintY:490,approach:{mode:"nearest_walkable",radius:70}}
 ]},
 hall:{name:"A CASA · CORREDOR",walk:{x:20,y:500,w:920,h:40},walkablePolygon:[{x:20,y:500},{x:940,y:500},{x:940,y:540},{x:20,y:540}],colliders:[],objects:[
@@ -61,16 +61,16 @@ hall:{name:"A CASA · CORREDOR",walk:{x:20,y:500,w:920,h:40},walkablePolygon:[{x
 {id:"noise",type:"clue",x:480,y:345,r:48,label:"Porta da frente · investigar o ruído",hitRadius:78,hintX:480,hintY:475,approach:{mode:"floor_front",radius:90}},
 {id:"bedroomDoor",type:"door",x:828,y:380,touchX:828,touchY:485,r:48,label:"Porta do quarto do casal",hitRadius:76,hintX:828,hintY:485,approach:{mode:"nearest_walkable",radius:35}}]},
 bedroom:{name:"A CASA · QUARTO DO CASAL",walk:{x:0,y:472,w:960,h:68},walkablePolygon:[{x:0,y:472},{x:960,y:472},{x:960,y:540},{x:0,y:540}],colliders:[
-{id:"dresser_collision",ownerId:"dresser",type:"furniture",x:40,y:450,w:232,h:46,blocksMovement:true},
-{id:"bed_collision",ownerId:"bed",type:"furniture",x:325,y:455,w:285,h:44,blocksMovement:true},
-{id:"bedside_collision",ownerId:"bedsideTable",type:"furniture",x:635,y:450,w:180,h:46,blocksMovement:true}
+{id:"dresser_collision",ownerId:"dresser",type:"furniture",x:125,y:450,w:200,h:62,blocksMovement:true},
+{id:"bed_collision",ownerId:"bed",type:"furniture",x:368,y:455,w:255,h:44,blocksMovement:true},
+{id:"bedside_collision",ownerId:"bedsideTable",type:"furniture",x:635,y:450,w:180,h:62,blocksMovement:true}
 ],objects:[
-{id:"bed",type:"furniture",x:465,y:405,r:78,label:"Cama do casal",hitRadius:96,touchX:465,touchY:475,touchRadius:75,hintX:465,hintY:505,approach:{mode:"nearest_walkable",radius:110}},
+{id:"bed",type:"furniture",x:495,y:405,r:78,label:"Cama do casal",hitRadius:96,touchX:495,touchY:475,touchRadius:75,hintX:495,hintY:505,approach:{mode:"nearest_walkable",radius:110}},
 {id:"window",type:"wall_object",x:770,y:216,r:50,label:"Janela",hitRadius:84,hintX:770,hintY:475,approach:{mode:"floor_front",radius:80}},
 {id:"trace",type:"floor_clue",x:815,y:455,r:38,label:"Água no assoalho",hitRadius:86,touchX:815,touchY:500,touchRadius:45,hintX:815,hintY:500,approach:{mode:"nearest_walkable",radius:58}},
 {id:"symbol",type:"wall_object",x:770,y:398,r:40,label:"Símbolo na parede",hitRadius:84,touchX:770,touchY:398,touchRadius:44,hintX:770,hintY:490,approach:{mode:"floor_front",radius:85}},
 {id:"bedroomPainting",type:"wall_object",x:222,y:230,r:38,label:"Quadro da costa",hitRadius:66,touchRadius:30,hintX:222,hintY:475,approach:{mode:"floor_front",radius:90}},
-{id:"dresser",type:"furniture",x:150,y:405,r:48,label:"Escrivaninha",hitRadius:76,hintX:150,hintY:475,approach:{mode:"floor_front",radius:70}},
+{id:"dresser",type:"furniture",x:225,y:405,r:48,label:"Escrivaninha",hitRadius:76,hintX:225,hintY:475,approach:{mode:"floor_front",radius:70}},
 {id:"bedsideTable",type:"furniture",x:750,y:405,r:34,label:"Criado-mudo e livros",hitRadius:70,hintX:750,hintY:475,approach:{mode:"floor_front",radius:65}},
 {id:"bedroomHall",type:"door",x:35,y:350,touchX:75,touchY:485,r:42,label:"Porta para o corredor",hitRadius:78,hintX:75,hintY:485,approach:{mode:"nearest_walkable",radius:35}}
 ]}
@@ -789,25 +789,27 @@ function idleImage(){
  return IDLE_FRAMES[Math.floor(t/0.45)%4]||IDLE_FRAMES[0];
 }
 const FURNITURE_IMAGES={};
-const FURNITURE_FILES=["sofa","poltrona","lareira","mesa_jantar","cristaleira","tapete","cama_casal","guarda_roupa","escrivaninha","mesa_cabeceira","cama_desarrumada","escrivaninha_pos","mesa_cabeceira_lamparina_apagada","tapete_dobrado","foto_fabrica","desenho_papel","simbolo_parede"];
+const FURNITURE_FILES=["sofa","poltrona","lareira","mesa_jantar","cristaleira","tapete","cama_casal","guarda_roupa","escrivaninha","mesa_cabeceira","cama_desarrumada","escrivaninha_pos","mesa_cabeceira_lamparina_apagada","tapete_dobrado","foto_fabrica","desenho_papel","simbolo_parede","porta"];
 FURNITURE_FILES.forEach(id=>{const img=new Image();img.onload=()=>console.info("Móvel carregado:",id);img.onerror=()=>console.warn("Falha ao carregar móvel:",id);img.src="assets/interiors/furniture/"+id+".png?v=20261214p1";FURNITURE_IMAGES[id]=img;});
 const SCENE_PROPS={
  living:[
   {id:"living_rug",asset:"tapete",x:150,y:540,w:660,h:58,layer:"floor"},
   {id:"living_armchair",asset:"poltrona",x:25,y:520,w:150,h:180},
   {id:"fire",asset:"lareira",x:210,y:492,w:245,h:205},
-  {id:"bookcase",asset:"cristaleira",x:495,y:492,w:155,h:215},
-  {id:"dinner",asset:"mesa_jantar",x:685,y:512,w:275,h:160},
+  {id:"bookcase",asset:"cristaleira",x:475,y:492,w:155,h:215},
+  {id:"dinner",asset:"mesa_jantar",x:640,y:512,w:215,h:140},
   {id:"photoFactory",asset:"foto_fabrica",x:385,y:254,w:70,h:89},
-  {id:"drawingPaper",asset:"desenho_papel",x:692,y:430,w:46,h:58}
+  {id:"drawingPaper",asset:"desenho_papel",x:652,y:430,w:46,h:58}
+  ,{id:"livingDoorProp",asset:"porta",x:862,y:505,w:126,h:220}
  ],
  hall:[],
  bedroom:[
   {id:"bedroom_rug",asset:"tapete",assetAfter:"tapete_dobrado",x:190,y:540,w:580,h:58,layer:"floor"},
-  {id:"dresser",asset:"escrivaninha",assetAfter:"escrivaninha_pos",x:22,y:530,w:260,h:155},
-  {id:"bed",asset:"cama_casal",assetAfter:"cama_desarrumada",x:317,y:518,w:300,h:172},
+  {id:"dresser",asset:"escrivaninha",assetAfter:"escrivaninha_pos",x:110,y:530,w:230,h:150},
+  {id:"bed",asset:"cama_casal",assetAfter:"cama_desarrumada",x:355,y:518,w:280,h:160},
   {id:"bedsideTable",asset:"mesa_cabeceira",assetAfter:"mesa_cabeceira_lamparina_apagada",x:685,y:530,w:135,h:105},
-  {id:"wallSymbol",asset:"simbolo_parede",x:728,y:440,w:84,h:84}
+  {id:"wallSymbol",asset:"simbolo_parede",x:728,y:440,w:84,h:84},
+  {id:"bedroomDoorProp",asset:"porta",x:-28,y:505,w:126,h:220}
  ]
 };
 const SCENE_PROP_DEFINITIONS={
@@ -886,7 +888,7 @@ function drawSceneEntities(t){
  // e some do quarto só no momento em que ele sai para o corredor.
  const wifeRoom=state.story.disappearanceSeen||state.player.entity.flags.wifeGone?null:(hasSlept()?"bedroom":(state.story.dinnerDone?"bedroom":"living"));
  if(wifeRoom===state.room){
-  const wifePos=state.room==="living"?{x:480,y:512}:{x:648,y:512};
+  const wifePos=state.room==="living"?{x:480,y:512}:{x:662,y:512};
   const wifeDir="south";
   const wifeFrame=0;
   entities.push({sortY:wifePos.y,draw:()=>drawCharacterEntity("wife",wifeDir,wifeFrame,wifePos.x,wifePos.y,1)});
@@ -967,7 +969,7 @@ function resetPrologue(){
 function startPrologue(){
  if(state.story.stage!=="arrival"||state.journal.length)return;
  sequence([
-  ["NARRAÇÃO","Blackmoor, Inglaterra. 1926. Uma noite seca e fria, longe do mar."],
+  ["NARRAÇÃO","Blackmoor, interior da Inglaterra. 1926. Uma noite seca e fria."],
   ["DETETIVE","Finalmente em casa."],
   ["DETETIVE","A luz está acesa. Ela ainda deve estar acordada."]
  ],()=>{state.started=true;showToast("EXPLORE A SALA E CONVERSE COM SUA ESPOSA");addJournal("Blackmoor, 1926","Você voltou para casa depois de mais um dia de trabalho. Sua esposa ainda está acordada. Blackmoor fica longe do mar — e naquela noite, não choveu.")});
