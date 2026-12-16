@@ -589,7 +589,7 @@ function inspectLetter(){
  }else say("DETETIVE","O livro de leitura. Não posso esquecer.");
 }
 function inspectWardrobe(){
- if(hasSlept()&&!state.story.dressed){
+ if(state.story.disappearanceSeen&&!state.story.dressed){
   // Troca de aparência em cena sempre com fade, nunca abrupta.
   runCutscene([
    stepDialogue([["DETETIVE","Não posso sair pela rua de roupa de dormir. Casaco, gravata, sapatos."]]),
@@ -601,6 +601,8 @@ function inspectWardrobe(){
   ]);
  }else if(state.story.dressed){
   say("DETETIVE","Já estou vestido para sair. Não há mais nada aqui para mim agora.");
+ }else if(hasSlept()){
+  say("DETETIVE","Agora não. Primeiro preciso entender o que foi aquele barulho.");
  }else{
   say("DETETIVE","O guarda-roupa. Minhas roupas de trabalho de um lado, os vestidos dela do outro, tudo no lugar.");
  }
@@ -608,6 +610,10 @@ function inspectWardrobe(){
 function inspectFrontDoor(){
  if(!state.story.disappearanceSeen){
   say("DETETIVE","A porta da rua. Lá fora, Blackmoor dorme — e a noite, por enquanto, é em casa.");
+  return;
+ }
+ if(state.story.stage==="outside"){
+  say("DETETIVE","A rua me espera. Não há mais nada para mim aqui dentro agora.");
   return;
  }
  if(!state.story.dressed){
@@ -621,7 +627,7 @@ function inspectFrontDoor(){
   ]),
   stepFade(1),
   stepDo(()=>{state.story.stage="outside";
-   addJournal("A saída","Vestido e com o desenho no bolso, ele saiu de casa para investigar o desaparecimento da esposa.");save();
+   addJournal("A saída",state.story.drawingCollected?"Vestido e com o desenho no bolso, ele saiu de casa para investigar o desaparecimento da esposa.":"Vestido, ele saiu de casa para investigar o desaparecimento da esposa.");save();
    setClock("CAPÍTULO 1 · 1926 · 2H30 DA MANHÃ");
    $("chapter-card").classList.remove("hidden")}),
   stepWait(2.6),
@@ -1103,6 +1109,8 @@ function load(){
    localStorage.removeItem("osussurro-save");
    return false;
   }
+  const st=d.story||{};
+  setClock(st.stage==="outside"?"CAPÍTULO 1 · 1926 · 2H30 DA MANHÃ":(st.slept?"PRÓLOGO · 1926 · 2H DA MANHÃ":(st.dinnerDone?"PRÓLOGO · 1926 · 22H":"PRÓLOGO · 1926 · 20H")));
   const safe=clampToWalkable(d.player?.x??480,d.player?.y??515);
   state.player.x=safe.x;state.player.y=safe.y;
   state.journal=d.journal??[];state.inventory=d.inventory??[];state.objectFlags=d.objectFlags??{};state.player.entity.flags={...state.player.entity.flags,...(d.playerEntityFlags||{})};Object.values(rooms).forEach(room=>room.objects.forEach(o=>{o.flags={...(o.flags||{}),...(state.objectFlags[o.id]||{})}}));
@@ -1126,7 +1134,7 @@ function resetPrologue(){
  Object.values(rooms).forEach(room=>room.objects.forEach(o=>{o.flags={}}));
  $("location-label").textContent=rooms.living.name;
  localStorage.removeItem("osussurro-save");
- setClock("PRÓLOGO · 1926 · 20H");showToast("PRÓLOGO RECOMEÇADO");
+ setClock("PRÓLOGO · 1926 · 20H");$("chapter-card").classList.add("hidden");showToast("PRÓLOGO RECOMEÇADO");
  startPrologue();
 }
 function startPrologue(){
