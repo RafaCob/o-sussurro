@@ -52,7 +52,7 @@ living:{name:"A CASA · SALA DE ESTAR",walk:{x:0,y:472,w:960,h:68},walkablePolyg
 {id:"schoolwork",type:"surface_object",x:495,y:300,r:35,label:"Livros e papéis da escola",hitRadius:66,hintX:495,hintY:485,approach:{mode:"floor_front",radius:80}},
 {id:"letter",type:"surface_object",x:570,y:300,r:24,label:"Bilhete sobre o aparador",hitRadius:54,hintX:570,hintY:485,approach:{mode:"floor_front",radius:80}},
 {id:"drawing",type:"surface_object",x:670,y:400,r:26,label:"Desenho do aluno",hitRadius:58,hintX:670,hintY:495,approach:{mode:"floor_front",radius:85}},
-{id:"dinner",type:"furniture",x:720,y:435,r:58,label:"Mesa de jantar",hitRadius:76,touchX:720,touchY:475,touchRadius:60,hintX:720,hintY:520,approach:{mode:"nearest_walkable",radius:135}},
+{id:"dinner",type:"furniture",x:695,y:435,r:58,label:"Mesa de jantar",hitRadius:76,touchX:695,touchY:475,touchRadius:45,hintX:695,hintY:520,approach:{mode:"nearest_walkable",radius:135}},
 {id:"bookcase",type:"furniture",x:532,y:380,r:42,label:"Cristaleira",hitRadius:68,hintX:532,hintY:425,approach:{mode:"floor_front",radius:100}},
 {id:"hallDoor",type:"door",x:945,y:455,touchX:940,touchY:490,r:48,label:"Passagem para o corredor",hitRadius:72,hintX:920,hintY:490,approach:{mode:"nearest_walkable",radius:70}}
 ]},
@@ -79,12 +79,12 @@ bedroom:{name:"A CASA · QUARTO DO CASAL",walk:{x:0,y:472,w:960,h:68},walkablePo
 // Portais de cômodo: a área de ativação cobre a abertura visual da porta e sua soleira.
 // Assim, a transição não depende de acertar um hotspot minúsculo no centro da parede.
 const ROOM_PORTALS={
- living:[{id:"living_to_hall",x:745,y:320,w:215,h:220,to:"hall"}],
+ living:[{id:"living_to_hall",x:735,y:300,w:120,h:205,to:"hall"}],
  hall:[
-  {id:"hall_to_living",x:0,y:350,w:230,h:190,to:"living"},
-  {id:"hall_to_bedroom",x:730,y:350,w:230,h:190,to:"bedroom"}
+  {id:"hall_to_living",x:40,y:320,w:185,h:205,to:"living"},
+  {id:"hall_to_bedroom",x:735,y:320,w:185,h:205,to:"bedroom"}
  ],
- bedroom:[{id:"bedroom_to_hall",x:0,y:350,w:145,h:190,to:"hall"}]
+ bedroom:[{id:"bedroom_to_hall",x:0,y:300,w:100,h:205,to:"hall"}]
 };
 function portalAt(x,y){
  return (ROOM_PORTALS[state.room]||[]).find(p=>{
