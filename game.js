@@ -160,6 +160,7 @@ function addJournal(title,text,image=null){
 function addItem(name,description,image=null){
  if(!state.inventory.some(x=>x.name===name)){state.inventory.push({name,description,image});save()}
 }
+function setClock(text){document.querySelector(".chapter-kicker").textContent=text}
 function showToast(message){
  const el=$("toast");el.textContent=message;el.classList.add("visible");
  clearTimeout(state.toastTimer);
@@ -621,7 +622,7 @@ function inspectFrontDoor(){
   stepFade(1),
   stepDo(()=>{state.story.stage="outside";
    addJournal("A saída","Vestido e com o desenho no bolso, ele saiu de casa para investigar o desaparecimento da esposa.");save();
-   document.querySelector(".chapter-kicker").textContent="CAPÍTULO 1 · 1926";
+   setClock("CAPÍTULO 1 · 1926 · 2H30 DA MANHÃ");
    $("chapter-card").classList.remove("hidden")}),
   stepWait(2.6),
   stepDo(()=>$("chapter-card").classList.add("hidden")),
@@ -690,7 +691,7 @@ function startDinner(){
   ]),
   stepFade(1),
   stepDo(()=>{state.wifeAnim.mode="hidden";
-   state.story.dinnerDone=true;state.story.stage="afterDinner";setEntityFlag("dinner","mealCompleted",true);
+   state.story.dinnerDone=true;state.story.stage="afterDinner";setClock("PRÓLOGO · 1926 · 22H");setEntityFlag("dinner","mealCompleted",true);
    addJournal("O jantar","Durante o jantar, o casal conversou sobre a escola, a vizinhança e os pequenos planos para o dia seguinte. A esposa pediu que ele buscasse um livro para a aula.");
    save()}),
   stepDialogue([["NARRAÇÃO","O jantar estava uma delícia. Foram momentos bons."]]),
@@ -718,7 +719,7 @@ function startNight(){
   stepDialogue([["NARRAÇÃO","A casa adormece aos poucos. Lá fora, a noite está seca e silenciosa."]]),
   stepDo(()=>{state.casual=true;state.startled=true;state.wifeAnim.mode="idle";state.wifeAnim.x=662;state.wifeAnim.y=512;
    state.player.x=495;state.player.y=522;state.player.dir="south";state.player.path=[];state.player.moving=false;
-   state.story.slept=true;state.story.stage="noise";
+   state.story.slept=true;state.story.stage="noise";setClock("PRÓLOGO · 1926 · 2H DA MANHÃ");
    state.player.entity.flags.slept=true;state.player.entity.flags.heardNoise=true;
    addJournal("O ruído da madrugada","Um barulho vindo do corredor despertou você. Sua esposa ainda estava ao seu lado quando você se levantou.");
    save()}),
@@ -1125,7 +1126,7 @@ function resetPrologue(){
  Object.values(rooms).forEach(room=>room.objects.forEach(o=>{o.flags={}}));
  $("location-label").textContent=rooms.living.name;
  localStorage.removeItem("osussurro-save");
- showToast("PRÓLOGO RECOMEÇADO");
+ setClock("PRÓLOGO · 1926 · 20H");showToast("PRÓLOGO RECOMEÇADO");
  startPrologue();
 }
 function startPrologue(){
