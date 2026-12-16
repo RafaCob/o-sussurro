@@ -988,7 +988,7 @@ function drawSceneEntities(t){
    }}});
  }
  if(state.seated||state.sleeping){/* sentado à mesa ou dormindo: sprite próprio */}
- else if(state.casual){
+ else if(state.casual||hasSlept()){
   entities.push({sortY:p.y,draw:()=>{
    let img=CASUAL_IMAGES["idle"],flip=false;
    if(p.moving&&(p.dir==="east"||p.dir==="west")){img=CASUAL_IMAGES["walk-"+(p.animFrame%4+1)];flip=p.dir==="west"}
