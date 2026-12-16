@@ -653,8 +653,8 @@ function startNight(){
   say("DETETIVE","Ainda não é hora de dormir. A noite mal começou.");return;
  }
  if(state.story.slept){say("DETETIVE","O quarto está silencioso.");return}
- // Boa noite em pé, fade, os dois dormindo na cama, o ruído,
- // fade de volta e ele em pé, sob o controle do jogador.
+ // Boa noite, fade, e o fade-in já com os dois em pé ao lado da
+ // cama, assustados com o barulho — ele de roupa casual, ela de camisola.
  runCutscene([
   stepDialogue([
    ["ESPOSA","Foi um dia comprido."],
@@ -665,9 +665,14 @@ function startNight(){
    ["DETETIVE","Boa noite."]
   ]),
   stepFade(1),
-  stepDo(()=>{state.sleeping=true;state.wifeAnim.mode="hidden"}),
+  stepDialogue([["NARRAÇÃO","A casa adormece aos poucos. Lá fora, a noite está seca e silenciosa."]]),
+  stepDo(()=>{state.casual=true;state.wifeAnim.mode="idle";state.wifeAnim.x=662;state.wifeAnim.y=512;
+   state.player.x=495;state.player.y=522;state.player.dir="south";state.player.path=[];state.player.moving=false;
+   state.story.slept=true;state.story.stage="noise";
+   state.player.entity.flags.slept=true;state.player.entity.flags.heardNoise=true;
+   addJournal("O ruído da madrugada","Um barulho vindo do corredor despertou você. Sua esposa ainda estava ao seu lado quando você se levantou.");
+   save()}),
   stepFade(0),
-  stepWait(2.2),
   stepDialogue([
    ["NARRAÇÃO","A casa adormece aos poucos. Lá fora, a noite está seca e silenciosa."],
    ["NARRAÇÃO","Algum tempo depois, um ruído seco atravessa o silêncio. Como madeira batendo contra madeira."],
@@ -675,14 +680,6 @@ function startNight(){
    ["ESPOSA","Ouvi. Veio do corredor. ...Não foi a casa estalando, foi?"],
    ["DETETIVE","Fica aqui. Vou ver o que é e já volto."]
   ]),
-  stepFade(1),
-  stepDo(()=>{state.sleeping=false;state.wifeAnim.mode="idle";state.wifeAnim.x=662;state.wifeAnim.y=512;
-   state.player.x=495;state.player.y=522;state.player.dir="south";state.player.path=[];state.player.moving=false;
-   state.story.slept=true;state.story.stage="noise";
-   state.player.entity.flags.slept=true;state.player.entity.flags.heardNoise=true;
-   addJournal("O ruído da madrugada","Um barulho vindo do corredor despertou você. Sua esposa ainda estava ao seu lado quando você se levantou.");
-   save()}),
-  stepFade(0),
   stepDo(()=>showToast("INVESTIGUE A PORTA AO FUNDO DO CORREDOR"))
  ]);
 }
@@ -814,7 +811,8 @@ function idleImage(){
  if(t>=10&&((t-10)%10)<2.5)return BOOK_FRAME;
  return IDLE_FRAMES[Math.floor(t/0.45)%4]||IDLE_FRAMES[0];
 }
-const WIFE_IDLE=[],WIFE_PAJAMA=[],SEATED_IMAGES={};
+const WIFE_IDLE=[],WIFE_PAJAMA=[],SEATED_IMAGES={},CASUAL_IMAGES={};
+["idle","startled","walk-1","walk-2","walk-3","walk-4"].forEach(k=>{const img=new Image();img.src="assets/source/character-frames/detective/casual-"+k+".png?v=20261216p1";CASUAL_IMAGES[k]=img});
 for(let i=1;i<=6;i++){const img=new Image();img.src="assets/source/character-frames/wife/idle-0"+i+".png?v=20261216p1";WIFE_IDLE.push(img)}
 for(let i=1;i<=4;i++){const img=new Image();img.src="assets/source/character-frames/wife/pajama-"+i+".png?v=20261216p1";WIFE_PAJAMA.push(img)}
 ["detective","wife"].forEach(k=>{const img=new Image();img.src="assets/source/character-frames/"+k+"/seated.png?v=20261216p3";SEATED_IMAGES[k]=img});
@@ -904,7 +902,7 @@ function drawCharacterEntity(kind,dir,frame,x,y,depth){
 
 // --- Animações de cena: esposa viva, jantar sentado, dormir com fade ---
 state.wifeAnim={x:480,y:512,dir:"south",mode:"idle",t:0,tx:480,ty:512,frame:0,frameT:0};
-state.cutscene=null;state.fade=0;state.fadeTarget=0;state.sleeping=false;state.seated=false;
+state.cutscene=null;state.casual=false;state.fade=0;state.fadeTarget=0;state.sleeping=false;state.seated=false;
 function wifeIdleFrame(t){ // ciclo bem calmo de 14s; a respiração é um balanço sutil no desenho
  const c=t%14;
  if(c<5)return 0;                              // respirando, olhando para frente
@@ -990,6 +988,19 @@ function drawSceneEntities(t){
    }}});
  }
  if(state.seated||state.sleeping){/* sentado à mesa ou dormindo: sprite próprio */}
+ else if(state.casual){
+  entities.push({sortY:p.y,draw:()=>{
+   let img=CASUAL_IMAGES["idle"],flip=false;
+   if(p.moving&&(p.dir==="east"||p.dir==="west")){img=CASUAL_IMAGES["walk-"+(p.animFrame%4+1)];flip=p.dir==="west"}
+   if(!img||!img.complete||!img.naturalWidth)return;
+   const h=174*depth,wd=h*(img.naturalWidth/img.naturalHeight);
+   ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(p.x,p.y,15*depth,5*depth,0,0,Math.PI*2);ctx.fill();ctx.restore();
+   ctx.save();ctx.imageSmoothingEnabled=false;
+   if(flip){ctx.translate(p.x,p.y);ctx.scale(-1,1);ctx.drawImage(img,-wd/2,-h,wd,h)}
+   else ctx.drawImage(img,p.x-wd/2,p.y-h,wd,h);
+   ctx.restore();
+  }});
+ }
  else if(!p.moving){
   const img=idleImage(),h=174*depth;
   entities.push({sortY:p.y,draw:()=>{
@@ -1053,7 +1064,7 @@ function load(){
 // jogador para a sala de estar no ponto de chegada.
 function resetPrologue(){
  state.dialogueOnClose=null;state.dialogue=null;state.dialogueQueue=[];
- state.cutscene=null;state.seated=false;state.sleeping=false;state.fade=0;state.fadeTarget=0;
+ state.cutscene=null;state.seated=false;state.sleeping=false;state.casual=false;state.fade=0;state.fadeTarget=0;
  state.wifeAnim={x:480,y:512,dir:"south",mode:"idle",t:0,tx:480,ty:512,frame:0,frameT:0};
  $("dialogue").classList.add("hidden");closePanel();
  state.room="living";
