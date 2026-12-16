@@ -39,21 +39,21 @@ const rooms={
 living:{name:"A CASA · SALA DE ESTAR",walk:{x:0,y:472,w:960,h:68},walkablePolygon:[{x:0,y:472},{x:960,y:472},{x:960,y:540},{x:0,y:540}],colliders:[
 {id:"armchair_footprint",ownerId:"living_armchair",type:"furniture",x:37,y:450,w:105,h:50,blocksMovement:true},
 {id:"fireplace_footprint",ownerId:"fire",type:"environment",x:225,y:450,w:215,h:38,blocksMovement:true},
-{id:"dining_table_footprint",ownerId:"dinner",type:"furniture",x:700,y:470,w:16,h:35,blocksMovement:true},
-{id:"dining_table_far_leg",ownerId:"dinner",type:"furniture",x:905,y:470,w:16,h:35,blocksMovement:true},
-{id:"bookcase_footprint",ownerId:"bookcase",type:"furniture",x:495,y:450,w:125,h:38,blocksMovement:true}
+{id:"dining_table_footprint",ownerId:"dinner",type:"furniture",x:690,y:470,w:16,h:35,blocksMovement:true},
+{id:"dining_table_far_leg",ownerId:"dinner",type:"furniture",x:900,y:470,w:16,h:35,blocksMovement:true},
+{id:"bookcase_footprint",ownerId:"bookcase",type:"furniture",x:485,y:450,w:125,h:38,blocksMovement:true}
 ],objects:[
 {id:"wife",type:"character",x:480,y:497,r:34,label:"Sua esposa",hitRadius:72,hintX:480,hintY:512,approach:{mode:"nearest_walkable",radius:76}},
 {id:"fire",type:"environment",x:332,y:385,r:42,label:"Lareira",hitRadius:66,hintX:332,hintY:425,approach:{mode:"floor_front",radius:80}},
-{id:"portrait",type:"wall_object",x:170,y:215,r:38,label:"Retrato na parede",hitRadius:64,hintX:170,hintY:425,approach:{mode:"floor_front",radius:90}},
-{id:"photoSummer",type:"wall_object",x:672,y:216,r:42,label:"Quadro da costa",hitRadius:66,hintX:672,hintY:425,approach:{mode:"floor_front",radius:90}},
+{id:"portrait",type:"wall_object",x:225,y:215,r:38,label:"Retrato na parede",hitRadius:64,hintX:225,hintY:425,approach:{mode:"floor_front",radius:90}},
+{id:"photoSummer",type:"wall_object",x:800,y:205,r:42,label:"Quadro da costa",hitRadius:66,hintX:800,hintY:425,approach:{mode:"floor_front",radius:90}},
 {id:"photoFactory",type:"wall_object",x:420,y:210,r:34,label:"Fotografia da fábrica",hitRadius:60,hintX:420,hintY:425,approach:{mode:"floor_front",radius:90}},
 {id:"clock",type:"wall_object",x:332,y:345,r:32,label:"Relógio sobre a lareira",hitRadius:62,hintX:332,hintY:425,approach:{mode:"floor_front",radius:75}},
-{id:"schoolwork",type:"surface_object",x:520,y:300,r:35,label:"Livros e papéis da escola",hitRadius:66,hintX:520,hintY:485,approach:{mode:"floor_front",radius:80}},
-{id:"letter",type:"surface_object",x:595,y:300,r:24,label:"Bilhete sobre o aparador",hitRadius:54,hintX:595,hintY:485,approach:{mode:"floor_front",radius:80}},
-{id:"drawing",type:"surface_object",x:700,y:400,r:26,label:"Desenho do aluno",hitRadius:58,hintX:700,hintY:495,approach:{mode:"floor_front",radius:85}},
-{id:"dinner",type:"furniture",x:800,y:435,r:58,label:"Mesa de jantar",hitRadius:76,touchX:800,touchY:475,touchRadius:85,hintX:800,hintY:520,approach:{mode:"nearest_walkable",radius:135}},
-{id:"bookcase",type:"furniture",x:557,y:380,r:42,label:"Cristaleira",hitRadius:68,hintX:557,hintY:425,approach:{mode:"floor_front",radius:100}},
+{id:"schoolwork",type:"surface_object",x:510,y:300,r:35,label:"Livros e papéis da escola",hitRadius:66,hintX:510,hintY:485,approach:{mode:"floor_front",radius:80}},
+{id:"letter",type:"surface_object",x:585,y:300,r:24,label:"Bilhete sobre o aparador",hitRadius:54,hintX:585,hintY:485,approach:{mode:"floor_front",radius:80}},
+{id:"drawing",type:"surface_object",x:695,y:400,r:26,label:"Desenho do aluno",hitRadius:58,hintX:695,hintY:495,approach:{mode:"floor_front",radius:85}},
+{id:"dinner",type:"furniture",x:760,y:435,r:58,label:"Mesa de jantar",hitRadius:76,touchX:760,touchY:475,touchRadius:70,hintX:760,hintY:520,approach:{mode:"nearest_walkable",radius:135}},
+{id:"bookcase",type:"furniture",x:547,y:380,r:42,label:"Cristaleira",hitRadius:68,hintX:547,hintY:425,approach:{mode:"floor_front",radius:100}},
 {id:"hallDoor",type:"door",x:945,y:455,touchX:940,touchY:490,r:48,label:"Passagem para o corredor",hitRadius:72,hintX:920,hintY:490,approach:{mode:"nearest_walkable",radius:70}}
 ]},
 hall:{name:"A CASA · CORREDOR",walk:{x:20,y:500,w:920,h:40},walkablePolygon:[{x:20,y:500},{x:940,y:500},{x:940,y:540},{x:20,y:540}],colliders:[],objects:[
@@ -79,7 +79,7 @@ bedroom:{name:"A CASA · QUARTO DO CASAL",walk:{x:0,y:472,w:960,h:68},walkablePo
 // Portais de cômodo: a área de ativação cobre a abertura visual da porta e sua soleira.
 // Assim, a transição não depende de acertar um hotspot minúsculo no centro da parede.
 const ROOM_PORTALS={
- living:[{id:"living_to_hall",x:835,y:350,w:125,h:190,to:"hall"}],
+ living:[{id:"living_to_hall",x:800,y:320,w:160,h:220,to:"hall"}],
  hall:[
   {id:"hall_to_living",x:0,y:350,w:230,h:190,to:"living"},
   {id:"hall_to_bedroom",x:730,y:350,w:230,h:190,to:"bedroom"}
@@ -799,10 +799,10 @@ const SCENE_PROPS={
   {id:"living_rug",asset:"tapete",x:150,y:540,w:660,h:58,layer:"floor"},
   {id:"living_armchair",asset:"poltrona",x:30,y:520,w:118,h:142},
   {id:"fire",asset:"lareira",x:210,y:492,w:245,h:205},
-  {id:"bookcase",asset:"cristaleira",x:480,y:492,w:155,h:215},
-  {id:"dinner",asset:"mesa_jantar",x:655,y:512,w:290,h:165},
+  {id:"bookcase",asset:"cristaleira",x:470,y:492,w:155,h:215},
+  {id:"dinner",asset:"mesa_jantar",x:645,y:512,w:290,h:165},
   {id:"photoFactory",asset:"foto_fabrica",x:385,y:254,w:70,h:89},
-  ,{id:"livingDoorProp",asset:"porta",x:800,y:505,w:126,h:220,sortY:460}
+  ,{id:"livingDoorProp",asset:"porta",x:790,y:505,w:126,h:205,sortY:460}
  ],
  hall:[],
  bedroom:[
