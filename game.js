@@ -343,7 +343,7 @@ function moveTo(x,y,pending=null,pendingRoom=null){
  const p=state.player,route=findPath(p.x,p.y,tx,ty);
  if(!route.length&&Math.hypot(p.x-tx,p.y-ty)>18){showToast("CAMINHO BLOQUEADO");return}
  p.path=route;p.moving=p.path.length>0;state.pendingObject=pending;state.pendingRoom=pendingRoom;
- if(!p.moving&&pendingRoom){state.pendingRoom=null;changeRoom(pendingRoom);return}
+ if(!p.moving&&pendingRoom){state.pendingRoom=null;transitionRoom(pendingRoom);return}
  if(!p.moving&&pending){interact(pending);state.pendingObject=null}
 }
 function nearestObject(x,y){
@@ -353,6 +353,10 @@ function nearestObject(x,y){
   const tx=o.touchX??o.x,ty=o.touchY??o.y;
   return {...o,d:Math.hypot(x-tx,y-ty),touchRadius:o.touchRadius??radiusByType[o.type]??24};
  }).filter(o=>o.interactive&&o.d<=o.touchRadius&&objectInScene(o)).sort((a,b)=>a.d-b.d)[0];
+}
+function transitionRoom(to){
+ // Toda travessia de porta tem um fade curto, mais rápido que os de cena.
+ runCutscene([stepFade(1,3.2),stepDo(()=>changeRoom(to)),stepFade(0,3.2)]);
 }
 function changeRoom(to){
  const from=state.room;if(!rooms[to]||to===from)return;
@@ -609,11 +613,20 @@ function inspectFrontDoor(){
   say("DETETIVE","Não posso sair assim, de roupa de dormir. Preciso me trocar antes.");
   return;
  }
- sequence([
-  ["DETETIVE","Ela está lá fora, em algum lugar. E quem a levou deixou um símbolo e água salgada onde não devia haver nem uma coisa nem outra."],
-  ["NARRAÇÃO","Ele abre a porta para a noite seca e fria de Blackmoor. A investigação começa."]
- ],()=>{state.story.stage="outside";addJournal("A saída","Vestido e com o desenho no bolso, ele saiu de casa para investigar o desaparecimento da esposa.");save();
-  showToast("FIM DO PRÓLOGO · A INVESTIGAÇÃO CONTINUA")});
+ runCutscene([
+  stepDialogue([
+   ["DETETIVE","Ela está lá fora, em algum lugar. E quem a levou deixou um símbolo e água salgada onde não devia haver nem uma coisa nem outra."],
+   ["NARRAÇÃO","Ele abre a porta para a noite seca e fria de Blackmoor."]
+  ]),
+  stepFade(1),
+  stepDo(()=>{state.story.stage="outside";
+   addJournal("A saída","Vestido e com o desenho no bolso, ele saiu de casa para investigar o desaparecimento da esposa.");save();
+   document.querySelector(".chapter-kicker").textContent="CAPÍTULO 1 · 1926";
+   $("chapter-card").classList.remove("hidden")}),
+  stepWait(2.6),
+  stepDo(()=>$("chapter-card").classList.add("hidden")),
+  stepFade(0)
+ ]);
 }
 function inspectDrawing(){
  showDialogueImage("assets/items/desenho_aluno.jpg?v=20261216p1");
@@ -923,7 +936,7 @@ function updatePlayer(dt){
   const target=p.path[0],dx=target.x-p.x,dy=target.y-p.y,d=Math.hypot(dx,dy),step=p.speed*dt;
   if(d<=step+1){p.x=target.x;p.y=target.y;p.path.shift()}else{p.x+=dx/d*step;p.y+=dy/d*step}
   p.moving=p.path.length>0;
-  if(!p.moving&&state.pendingRoom){const to=state.pendingRoom;state.pendingRoom=null;changeRoom(to);return}
+  if(!p.moving&&state.pendingRoom){const to=state.pendingRoom;state.pendingRoom=null;transitionRoom(to);return}
   if(!p.moving&&state.pendingObject){const targetObject=state.pendingObject;state.pendingObject=null;interact(targetObject)}
   p.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?"east":"west"):(dy>0?"south":"north");
   if(p.moving){const frameInterval=(p.dir==="east"||p.dir==="west")?0.12:0.09;p.animElapsed+=dt;while(p.animElapsed>=frameInterval){p.animElapsed-=frameInterval;p.animFrame=(p.animFrame+1)%CHARACTER_FRAME_COUNTS.detective[p.dir];}}
@@ -962,8 +975,8 @@ function stepWalkWife(tx,ty){return dt=>{const w=state.wifeAnim;w.mode="walk";
 function stepWalkDetective(tx,ty){let started=false;return dt=>{const p=state.player;
  if(!started){started=true;p.path=findPath(p.x,p.y,tx,ty);p.moving=p.path.length>0}
  return !p.moving}}
-function stepFade(target){return dt=>{state.fadeTarget=target;
- const dir=target>state.fade?1:-1;state.fade=Math.max(0,Math.min(1,state.fade+dir*dt*1.4));
+function stepFade(target,rate=1.4){return dt=>{state.fadeTarget=target;
+ const dir=target>state.fade?1:-1;state.fade=Math.max(0,Math.min(1,state.fade+dir*dt*rate));
  return Math.abs(state.fade-target)<0.02}}
 function stepWait(sec){let t=0;return dt=>{t+=dt;return t>=sec}}
 function stepDo(fn){return ()=>{fn();return true}}

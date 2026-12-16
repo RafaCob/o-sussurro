@@ -23,3 +23,4 @@ body{display:grid;place-items:center}#game-shell{width:100vw;height:100dvh;displ
 .panel-image{display:block;width:min(260px,80%);margin:8px auto;border:1px solid #b99a6155;border-radius:3px}
 .dialogue-image{display:block;width:min(280px,58vw);max-height:54vh;object-fit:contain;margin:0 auto 12px;border:1px solid #b99a6188;border-radius:3px;box-shadow:0 10px 34px #000c}
 .dialogue-image.hidden{display:none}
+.chapter-card{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:#020306}.chapter-card.hidden{display:none}.chapter-card span{font-size:clamp(26px,4.5vw,44px);letter-spacing:.34em;color:#e8dcc0;text-shadow:0 2px 14px #000}
