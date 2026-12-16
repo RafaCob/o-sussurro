@@ -54,6 +54,7 @@ living:{name:"A CASA · SALA DE ESTAR",walk:{x:0,y:472,w:960,h:68},walkablePolyg
 {id:"drawing",type:"surface_object",x:670,y:400,r:26,label:"Desenho do aluno",hitRadius:58,hintX:670,hintY:495,approach:{mode:"floor_front",radius:85}},
 {id:"dinner",type:"furniture",x:695,y:435,r:58,label:"Mesa de jantar",hitRadius:76,touchX:695,touchY:475,touchRadius:45,hintX:695,hintY:520,approach:{mode:"nearest_walkable",radius:135}},
 {id:"bookcase",type:"furniture",x:532,y:380,r:42,label:"Cristaleira",hitRadius:68,hintX:532,hintY:425,approach:{mode:"floor_front",radius:100}},
+{id:"frontDoor",type:"door",x:35,y:380,touchX:60,touchY:490,r:48,label:"Porta de saída da casa",hitRadius:76,hintX:60,hintY:490,approach:{mode:"nearest_walkable",radius:40}},
 {id:"hallDoor",type:"door",x:945,y:455,touchX:940,touchY:490,r:48,label:"Passagem para o corredor",hitRadius:72,hintX:920,hintY:490,approach:{mode:"nearest_walkable",radius:70}}
 ]},
 hall:{name:"A CASA · CORREDOR",walk:{x:20,y:500,w:920,h:40},walkablePolygon:[{x:20,y:500},{x:940,y:500},{x:940,y:540},{x:20,y:540}],colliders:[],objects:[
@@ -63,7 +64,8 @@ hall:{name:"A CASA · CORREDOR",walk:{x:20,y:500,w:920,h:40},walkablePolygon:[{x
 bedroom:{name:"A CASA · QUARTO DO CASAL",walk:{x:0,y:472,w:960,h:68},walkablePolygon:[{x:0,y:472},{x:960,y:472},{x:960,y:540},{x:0,y:540}],colliders:[
 {id:"dresser_collision",ownerId:"dresser",type:"furniture",x:125,y:450,w:200,h:62,blocksMovement:true},
 {id:"bed_collision",ownerId:"bed",type:"furniture",x:368,y:455,w:255,h:44,blocksMovement:true},
-{id:"bedside_collision",ownerId:"bedsideTable",type:"furniture",x:635,y:450,w:180,h:62,blocksMovement:true}
+{id:"bedside_collision",ownerId:"bedsideTable",type:"furniture",x:635,y:450,w:180,h:62,blocksMovement:true},
+{id:"wardrobe_collision",ownerId:"wardrobe",type:"furniture",x:845,y:450,w:95,h:62,blocksMovement:true}
 ],objects:[
 {id:"bed",type:"furniture",x:495,y:405,r:78,label:"Cama do casal",hitRadius:96,touchX:495,touchY:475,touchRadius:75,hintX:495,hintY:505,approach:{mode:"nearest_walkable",radius:110}},
 {id:"window",type:"wall_object",x:770,y:216,r:50,label:"Janela",hitRadius:84,hintX:770,hintY:475,approach:{mode:"floor_front",radius:80}},
@@ -72,6 +74,7 @@ bedroom:{name:"A CASA · QUARTO DO CASAL",walk:{x:0,y:472,w:960,h:68},walkablePo
 {id:"bedroomPainting",type:"wall_object",x:222,y:230,r:38,label:"Quadro da costa",hitRadius:66,touchRadius:30,hintX:222,hintY:475,approach:{mode:"floor_front",radius:90}},
 {id:"dresser",type:"furniture",x:225,y:405,r:48,label:"Escrivaninha",hitRadius:76,hintX:225,hintY:475,approach:{mode:"floor_front",radius:70}},
 {id:"bedsideTable",type:"furniture",x:750,y:405,r:34,label:"Criado-mudo e livros",hitRadius:70,hintX:750,hintY:475,approach:{mode:"floor_front",radius:65}},
+{id:"wardrobe",type:"furniture",x:892,y:400,r:42,label:"Guarda-roupa",hitRadius:72,touchX:892,touchY:490,touchRadius:55,hintX:892,hintY:490,approach:{mode:"floor_front",radius:70}},
 {id:"bedroomHall",type:"door",x:35,y:350,touchX:75,touchY:485,r:42,label:"Porta para o corredor",hitRadius:78,hintX:75,hintY:485,approach:{mode:"nearest_walkable",radius:35}}
 ]}
 };
@@ -386,6 +389,8 @@ const OBJECT_EVENT_HANDLERS={
  inspectClock:()=>inspectClock(),
  inspectLetter:()=>inspectLetter(),
  inspectDrawing:()=>inspectDrawing(),
+ inspectWardrobe:()=>inspectWardrobe(),
+ inspectFrontDoor:()=>inspectFrontDoor(),
  inspectFactoryPhoto:()=>inspectFactoryPhoto(),
  startDinner:o=>{o.flags.mealStarted=true;state.objectFlags[o.id]={...o.flags};startDinner();},
  startNight:o=>{o.flags.used=true;state.objectFlags[o.id]={...o.flags};startNight();},
@@ -402,7 +407,7 @@ const OBJECT_EVENT_BY_ID={
  portrait:"inspectPortrait",schoolwork:"inspectSchoolwork",clock:"inspectClock",letter:"inspectLetter",drawing:"inspectDrawing",photoFactory:"inspectFactoryPhoto",
  dinner:"startDinner",bed:"startNight",noise:"investigateNoise",window:"inspectWindow",
  trace:"inspectTrace",symbol:"inspectSymbol",bedroomPainting:"inspectBedroomPainting",
- dresser:"inspectDresser",bedsideTable:"inspectBedsideTable"
+ dresser:"inspectDresser",bedsideTable:"inspectBedsideTable",wardrobe:"inspectWardrobe",frontDoor:"inspectFrontDoor"
 };
 // Ponto já visitado: a luz de interação some depois da primeira vez.
 function everInteracted(o){
@@ -577,6 +582,34 @@ function inspectLetter(){
    ["DETETIVE","E um aviso para não trabalhar até tarde. Ela sabe que eu tendo a perder a hora."]
   ],()=>{addJournal("Bilhete sobre a aula","A esposa pediu que ele busque um livro de leitura para a aula seguinte e que não trabalhe até tarde.");addItem("Bilhete da esposa","Lembrete sobre o livro de leitura e o pedido para voltar cedo.");});
  }else say("DETETIVE","O livro de leitura. Não posso esquecer.");
+}
+function inspectWardrobe(){
+ if(hasSlept()&&!state.story.dressed){
+  sequence([
+   ["DETETIVE","Não posso sair pela rua de roupa de dormir. Casaco, gravata, sapatos."],
+   ["DETETIVE","Pronto. Agora sim, um detetive — ou algo parecido com um."]
+  ],()=>{state.story.dressed=true;state.casual=false;state.startled=false;
+   addJournal("Roupa trocada","Ele se vestiu para sair: casaco, gravata e sapatos. A investigação começa lá fora.");save()});
+ }else if(state.story.dressed){
+  say("DETETIVE","Já estou vestido para sair. Não há mais nada aqui para mim agora.");
+ }else{
+  say("DETETIVE","O guarda-roupa. Minhas roupas de trabalho de um lado, os vestidos dela do outro, tudo no lugar.");
+ }
+}
+function inspectFrontDoor(){
+ if(!state.story.disappearanceSeen){
+  say("DETETIVE","A porta da rua. Lá fora, Blackmoor dorme — e a noite, por enquanto, é em casa.");
+  return;
+ }
+ if(!state.story.dressed){
+  say("DETETIVE","Não posso sair assim, de roupa de dormir. Preciso me trocar antes.");
+  return;
+ }
+ sequence([
+  ["DETETIVE","Ela está lá fora, em algum lugar. E quem a levou deixou um símbolo e água salgada onde não devia haver nem uma coisa nem outra."],
+  ["NARRAÇÃO","Ele abre a porta para a noite seca e fria de Blackmoor. A investigação começa."]
+ ],()=>{state.story.stage="outside";addJournal("A saída","Vestido e com o desenho no bolso, ele saiu de casa para investigar o desaparecimento da esposa.");save();
+  showToast("FIM DO PRÓLOGO · A INVESTIGAÇÃO CONTINUA")});
 }
 function inspectDrawing(){
  showDialogueImage("assets/items/desenho_aluno.jpg?v=20261216p1");
@@ -826,7 +859,8 @@ const SCENE_PROPS={
   {id:"bookcase",asset:"cristaleira",x:455,y:492,w:155,h:215},
   {id:"dinner",asset:"mesa_jantar",x:620,y:512,w:280,h:165},
   {id:"photoFactory",asset:"foto_fabrica",x:385,y:254,w:70,h:89},
-  ,{id:"livingDoorProp",asset:"porta",x:730,y:482,w:118,h:195,sortY:460}
+  ,{id:"livingDoorProp",asset:"porta",x:730,y:482,w:118,h:195,sortY:460},
+  {id:"frontDoorProp",asset:"porta",x:-24,y:482,w:118,h:195,sortY:460}
  ],
  hall:[],
  bedroom:[
@@ -835,7 +869,8 @@ const SCENE_PROPS={
   {id:"bed",asset:"cama_casal",assetAfter:"cama_desarrumada",x:355,y:518,w:280,h:160},
   {id:"bedsideTable",asset:"mesa_cabeceira",assetAfter:"mesa_cabeceira_lamparina_apagada",x:685,y:530,w:135,h:105},
   {id:"wallSymbol",asset:"simbolo_parede",x:728,y:440,w:84,h:84},
-  {id:"bedroomDoorProp",asset:"porta",x:-24,y:482,w:118,h:195,sortY:460}
+  {id:"bedroomDoorProp",asset:"porta",x:-24,y:482,w:118,h:195,sortY:460},
+  {id:"wardrobe",asset:"guarda_roupa",x:838,y:512,w:108,h:208}
  ]
 };
 const SCENE_PROP_DEFINITIONS={
@@ -987,7 +1022,7 @@ function drawSceneEntities(t){
    }}});
  }
  if(state.seated||state.sleeping){/* sentado à mesa ou dormindo: sprite próprio */}
- else if(state.casual||hasSlept()){
+ else if((state.casual||hasSlept())&&!state.story.dressed){
   entities.push({sortY:p.y,draw:()=>{
    let img=CASUAL_IMAGES[state.startled&&!p.moving?"startled":"idle"],flip=false;
    if(p.moving){state.startled=false;if(p.dir==="east"||p.dir==="west"){img=CASUAL_IMAGES["walk-"+(p.animFrame%4+1)];flip=p.dir==="west"}}
