@@ -187,7 +187,7 @@ function openPanel(name){
  if(name==="journal")content.innerHTML=state.journal.length?state.journal.map(e=>entry(e.title,e.text,e.image)).join(""):'<p class="panel-copy">O caderno ainda está vazio. Observe a casa e registre o que considerar importante.</p>';
  if(name==="inventory")content.innerHTML=state.inventory.length?state.inventory.map(e=>entry(e.name,e.description,e.image)).join(""):'<p class="panel-copy">Você não está carregando nada de especial.</p>';
  if(name==="menu"){
-  content.innerHTML='<p class="panel-copy">O progresso e as descobertas são salvos neste aparelho.</p><div class="panel-entry"><button id="save-now" class="text-button" style="position:static;padding:8px 0">SALVAR AGORA</button></div><div class="panel-entry"><button id="reset-game" class="text-button" style="position:static;padding:8px 0;color:#c88f7d">RECOMEÇAR PRÓLOGO</button></div>';
+  content.innerHTML='<p class="panel-copy">O progresso e as descobertas são salvos neste aparelho.</p><div class="panel-entry"><button id="save-now" class="text-button" style="position:static;padding:8px 0">SALVAR AGORA</button></div><div class="panel-entry"><button id="reset-game" class="text-button" style="position:static;padding:8px 0;color:#c88f7d">RECOMEÇAR A NOITE</button></div>';
   content.querySelector("#save-now").onclick=()=>{save();showToast("PROGRESSO SALVO")};
   content.querySelector("#reset-game").onclick=()=>{if(confirm("Recomeçar o prólogo e apagar o progresso salvo?"))resetPrologue()};
  }
@@ -628,7 +628,7 @@ function inspectFrontDoor(){
   stepFade(1),
   stepDo(()=>{state.story.stage="outside";
    addJournal("A saída",state.story.drawingCollected?"Vestido e com o desenho no bolso, ele saiu de casa para investigar o desaparecimento da esposa.":"Vestido, ele saiu de casa para investigar o desaparecimento da esposa.");save();
-   setClock("CAPÍTULO 1 · 1926 · 2H30 DA MANHÃ");
+   setClock("BLACKMOOR · 1926 · 2H30 DA MANHÃ");
    $("chapter-card").classList.remove("hidden")}),
   stepWait(2.6),
   stepDo(()=>$("chapter-card").classList.add("hidden")),
@@ -697,7 +697,7 @@ function startDinner(){
   ]),
   stepFade(1),
   stepDo(()=>{state.wifeAnim.mode="hidden";
-   state.story.dinnerDone=true;state.story.stage="afterDinner";setClock("PRÓLOGO · 1926 · 22H");setEntityFlag("dinner","mealCompleted",true);
+   state.story.dinnerDone=true;state.story.stage="afterDinner";setClock("BLACKMOOR · 1926 · 10 DA NOITE");setEntityFlag("dinner","mealCompleted",true);
    addJournal("O jantar","Durante o jantar, o casal conversou sobre a escola, a vizinhança e os pequenos planos para o dia seguinte. A esposa pediu que ele buscasse um livro para a aula.");
    save()}),
   stepDialogue([["NARRAÇÃO","O jantar estava uma delícia. Foram momentos bons."]]),
@@ -725,7 +725,7 @@ function startNight(){
   stepDialogue([["NARRAÇÃO","A casa adormece aos poucos. Lá fora, a noite está seca e silenciosa."]]),
   stepDo(()=>{state.casual=true;state.startled=true;state.wifeAnim.mode="idle";state.wifeAnim.x=662;state.wifeAnim.y=512;
    state.player.x=495;state.player.y=522;state.player.dir="south";state.player.path=[];state.player.moving=false;
-   state.story.slept=true;state.story.stage="noise";setClock("PRÓLOGO · 1926 · 2H DA MANHÃ");
+   state.story.slept=true;state.story.stage="noise";setClock("BLACKMOOR · 1926 · 2H DA MANHÃ");
    state.player.entity.flags.slept=true;state.player.entity.flags.heardNoise=true;
    addJournal("O ruído da madrugada","Um barulho vindo do corredor despertou você. Sua esposa ainda estava ao seu lado quando você se levantou.");
    save()}),
@@ -825,7 +825,7 @@ function checkPrologueEnd(){
    ["DETETIVE","Não tenho arma, não tenho treinamento, não tenho nem um caso grande no currículo. Só tenho isto: três pistas que não deveriam existir."],
    ["DETETIVE","Vou encontrá-la. Não importa o que aconteceu aqui."],
    ["NARRAÇÃO","Naquela madrugada, a busca por sua esposa começou. E Blackmoor deixou de parecer a cidade tranquila que você conhecia."]
-  ],()=>{addJournal("Fim do prólogo","A esposa desapareceu sem explicação. A investigação começa com três elementos: uma janela aberta, água salgada no assoalho e um símbolo marcado na parede."+(state.story.drawingSeen?" O símbolo é o mesmo do desenho do aluno.":""));save();showToast("PRÓLOGO CONCLUÍDO · A INVESTIGAÇÃO COMEÇA")});
+  ],()=>{addJournal("O desaparecimento","A esposa desapareceu sem explicação. A investigação começa com três elementos: uma janela aberta, água salgada no assoalho e um símbolo marcado na parede."+(state.story.drawingSeen?" O símbolo é o mesmo do desenho do aluno.":""));save();showToast("A INVESTIGAÇÃO COMEÇA")});
  }
 }
 
@@ -1110,7 +1110,7 @@ function load(){
    return false;
   }
   const st=d.story||{};
-  setClock(st.stage==="outside"?"CAPÍTULO 1 · 1926 · 2H30 DA MANHÃ":(st.slept?"PRÓLOGO · 1926 · 2H DA MANHÃ":(st.dinnerDone?"PRÓLOGO · 1926 · 22H":"PRÓLOGO · 1926 · 20H")));
+  setClock(st.stage==="outside"?"BLACKMOOR · 1926 · 2H30 DA MANHÃ":(st.slept?"BLACKMOOR · 1926 · 2H DA MANHÃ":(st.dinnerDone?"BLACKMOOR · 1926 · 10 DA NOITE":"BLACKMOOR · 1926 · 8 DA NOITE")));
   const safe=clampToWalkable(d.player?.x??480,d.player?.y??515);
   state.player.x=safe.x;state.player.y=safe.y;
   state.journal=d.journal??[];state.inventory=d.inventory??[];state.objectFlags=d.objectFlags??{};state.player.entity.flags={...state.player.entity.flags,...(d.playerEntityFlags||{})};Object.values(rooms).forEach(room=>room.objects.forEach(o=>{o.flags={...(o.flags||{}),...(state.objectFlags[o.id]||{})}}));
@@ -1134,7 +1134,7 @@ function resetPrologue(){
  Object.values(rooms).forEach(room=>room.objects.forEach(o=>{o.flags={}}));
  $("location-label").textContent=rooms.living.name;
  localStorage.removeItem("osussurro-save");
- setClock("PRÓLOGO · 1926 · 20H");$("chapter-card").classList.add("hidden");showToast("PRÓLOGO RECOMEÇADO");
+ setClock("BLACKMOOR · 1926 · 8 DA NOITE");$("chapter-card").classList.add("hidden");showToast("A NOITE RECOMEÇOU");
  startPrologue();
 }
 function startPrologue(){
