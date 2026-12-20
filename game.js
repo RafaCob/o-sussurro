@@ -76,6 +76,15 @@ bedroom:{name:"A CASA · QUARTO DO CASAL",walk:{x:0,y:472,w:960,h:68},walkablePo
 {id:"bedsideTable",type:"furniture",x:750,y:405,r:34,label:"Criado-mudo e livros",hitRadius:70,hintX:750,hintY:475,approach:{mode:"floor_front",radius:65}},
 {id:"wardrobe",type:"furniture",x:892,y:400,r:42,label:"Guarda-roupa",hitRadius:72,touchX:892,touchY:490,touchRadius:55,hintX:892,hintY:490,approach:{mode:"floor_front",radius:70}},
 {id:"bedroomHall",type:"door",x:35,y:350,touchX:75,touchY:485,r:42,label:"Porta para o corredor",hitRadius:78,hintX:75,hintY:485,approach:{mode:"nearest_walkable",radius:35}}
+]},
+street1:{name:"BLACKMOOR · A RUA",walk:{x:0,y:460,w:960,h:46},walkablePolygon:[{x:0,y:460},{x:960,y:460},{x:960,y:506},{x:0,y:506}],colliders:[],objects:[
+{id:"policeDoor",type:"place",x:368,y:400,touchX:368,touchY:472,r:40,label:"Delegacia",hitRadius:70,touchRadius:42,hintX:368,hintY:472,approach:{mode:"nearest_walkable",radius:40}},
+{id:"lodgingsDoor",type:"place",x:605,y:405,touchX:605,touchY:472,r:40,label:"Last Light Lodgings",hitRadius:70,touchRadius:42,hintX:605,hintY:472,approach:{mode:"nearest_walkable",radius:40}}
+]},
+street2:{name:"BLACKMOOR · A RUA, MAIS ESCURA",walk:{x:0,y:460,w:960,h:46},walkablePolygon:[{x:0,y:460},{x:960,y:460},{x:960,y:506},{x:0,y:506}],colliders:[],objects:[
+{id:"barDoor",type:"place",x:128,y:405,touchX:128,touchY:472,r:40,label:"The Anchor",hitRadius:70,touchRadius:42,hintX:128,hintY:472,approach:{mode:"nearest_walkable",radius:40}},
+{id:"chemistDoor",type:"place",x:790,y:410,touchX:790,touchY:472,r:40,label:"Farmácia",hitRadius:70,touchRadius:42,hintX:790,hintY:472,approach:{mode:"nearest_walkable",radius:40}},
+{id:"ironGate",type:"place",x:945,y:420,touchX:940,touchY:472,r:38,label:"Portão de ferro",hitRadius:66,touchRadius:40,hintX:940,hintY:472,approach:{mode:"nearest_walkable",radius:40}}
 ]}
 };
 
@@ -87,7 +96,12 @@ const ROOM_PORTALS={
   {id:"hall_to_living",x:40,y:320,w:185,h:205,to:"living"},
   {id:"hall_to_bedroom",x:735,y:320,w:185,h:205,to:"bedroom"}
  ],
- bedroom:[{id:"bedroom_to_hall",x:0,y:300,w:100,h:205,to:"hall"}]
+ bedroom:[{id:"bedroom_to_hall",x:0,y:300,w:100,h:205,to:"hall"}],
+ street1:[
+  {id:"street1_home",x:0,y:320,w:70,h:190,to:"living"},
+  {id:"street1_to_street2",x:890,y:320,w:70,h:190,to:"street2"}
+ ],
+ street2:[{id:"street2_to_street1",x:0,y:320,w:50,h:190,to:"street1"}]
 };
 function portalAt(x,y){
  return (ROOM_PORTALS[state.room]||[]).find(p=>{
@@ -368,7 +382,11 @@ function changeRoom(to){
   "living:hall":{x:110,y:520},
   "hall:living":{x:900,y:520},
   "hall:bedroom":{x:105,y:520},
-  "bedroom:hall":{x:850,y:520}
+  "bedroom:hall":{x:850,y:520},
+  "living:street1":{x:120,y:488},
+  "street1:living":{x:110,y:520},
+  "street1:street2":{x:95,y:488},
+  "street2:street1":{x:855,y:488}
  };
  const spawn=spawns[from+":"+to]||{x:480,y:515};
  const safe=clampToWalkable(spawn.x,spawn.y);p.x=safe.x;p.y=safe.y;
@@ -405,14 +423,20 @@ const OBJECT_EVENT_HANDLERS={
  inspectSymbol:()=>inspectSymbol(),
  inspectBedroomPainting:()=>inspectBedroomPainting(),
  inspectDresser:()=>inspectDresser(),
- inspectBedsideTable:()=>inspectBedsideTable()
+ inspectBedsideTable:()=>inspectBedsideTable(),
+ inspectPoliceDoor:()=>inspectPoliceDoor(),
+ inspectLodgingsDoor:()=>inspectLodgingsDoor(),
+ inspectBarDoor:()=>inspectBarDoor(),
+ inspectChemistDoor:()=>inspectChemistDoor(),
+ inspectIronGate:()=>inspectIronGate()
 };
 const OBJECT_EVENT_BY_ID={
  wife:"talkToWife",fire:"inspectFire",bookcase:"inspectBookcase",photoSummer:"inspectPhotoSummer",
  portrait:"inspectPortrait",schoolwork:"inspectSchoolwork",clock:"inspectClock",letter:"inspectLetter",drawing:"inspectDrawing",photoFactory:"inspectFactoryPhoto",
  dinner:"startDinner",bed:"startNight",noise:"investigateNoise",window:"inspectWindow",
  trace:"inspectTrace",symbol:"inspectSymbol",bedroomPainting:"inspectBedroomPainting",
- dresser:"inspectDresser",bedsideTable:"inspectBedsideTable",wardrobe:"inspectWardrobe",frontDoor:"inspectFrontDoor"
+ dresser:"inspectDresser",bedsideTable:"inspectBedsideTable",wardrobe:"inspectWardrobe",frontDoor:"inspectFrontDoor",
+ policeDoor:"inspectPoliceDoor",lodgingsDoor:"inspectLodgingsDoor",barDoor:"inspectBarDoor",chemistDoor:"inspectChemistDoor",ironGate:"inspectIronGate"
 };
 // Ponto já visitado: a luz de interação some depois da primeira vez.
 function everInteracted(o){
@@ -613,7 +637,7 @@ function inspectFrontDoor(){
   return;
  }
  if(state.story.stage==="outside"){
-  say("DETETIVE","A rua me espera. Não há mais nada para mim aqui dentro agora.");
+  runCutscene([stepFade(1,3.2),stepDo(()=>changeRoom("street1")),stepFade(0,3.2)]);
   return;
  }
  if(!state.story.dressed){
@@ -631,10 +655,31 @@ function inspectFrontDoor(){
    setClock("BLACKMOOR · 1926 · 2H30 DA MANHÃ");
    $("chapter-card").classList.remove("hidden")}),
   stepWait(2.6),
-  stepDo(()=>$("chapter-card").classList.add("hidden")),
-  stepFade(0)
+  stepDo(()=>{$("chapter-card").classList.add("hidden");changeRoom("street1")}),
+  stepFade(0),
+  stepDialogue([["DETETIVE","A delegacia, a pensão, o bar, a farmácia. Alguém nesta rua viu alguma coisa esta noite."]])
  ]);
 }
+function inspectPoliceDoor(){sequence([
+ ["DETETIVE","A delegacia. A lâmpada azul é a única coisa nesta rua que parece saber o que está fazendo."],
+ ["DETETIVE","Se mais alguém desapareceu esta noite, é aqui que eu vou descobrir."]],
+ ()=>addJournal("A delegacia","A delegacia de Blackmoor, com sua lâmpada azul acesa na madrugada. O primeiro lugar a procurar por outros desaparecimentos."));}
+function inspectLodgingsDoor(){sequence([
+ ["DETETIVE","Last Light Lodgings. A última luz."],
+ ["DETETIVE","Uma janela acesa a esta hora. Quem dorme numa pensão acorda com qualquer barulho — e lembra dele."]],
+ ()=>addJournal("Last Light Lodgings","A pensão da rua mantém uma luz acesa a noite inteira. Hóspedes acordados de madrugada ouvem coisas."));}
+function inspectBarDoor(){sequence([
+ ["DETETIVE","The Anchor. Uma âncora, numa cidade que nunca viu o mar."],
+ ["DETETIVE","O letreiro pisca, uma letra apagada. Lá dentro, a noite ainda não acabou para todo mundo."]],
+ ()=>addJournal("The Anchor","O bar da rua, com nome de porto numa cidade do interior. Frequentado por quem só aparece depois da meia-noite."));}
+function inspectChemistDoor(){sequence([
+ ["DETETIVE","A farmácia. Os garrafões coloridos brilham na vitrine como olhos abertos."],
+ ["DETETIVE","Aberta a noite inteira. O atendente da madrugada vê a rua como ninguém vê de dia."]],
+ ()=>addJournal("A farmácia","A farmácia fica aberta a noite toda, os garrafões coloridos acesos na vitrine. O atendente noturno conhece a rua de madrugada."));}
+function inspectIronGate(){sequence([
+ ["DETETIVE","Um portão de ferro, e atrás dele uma casa que a escuridão não deixa ver."],
+ ["DETETIVE","Trancado. E com uma inscrição no metal que eu não reconheço. Não é um portão comum."]],
+ ()=>addJournal("O portão","No fim da rua, um portão de ferro trancado guarda uma casa abandonada quase invisível no escuro. Há uma inscrição estranha no metal."));}
 function inspectDrawing(){
  showDialogueImage("assets/items/desenho_aluno.jpg?v=20261216p1");
  if(state.story.disappearanceSeen){
@@ -829,12 +874,12 @@ function checkPrologueEnd(){
  }
 }
 
-const sceneBackgrounds={living:new Image(),hall:new Image(),bedroomBefore:new Image(),bedroomAfter:new Image()};
-const sceneFiles={living:"living-room-1926.jpg",hall:"hallway-1926.jpg",bedroomBefore:"bedroom-before-disappearance.jpg",bedroomAfter:"bedroom-after-disappearance.jpg"};
+const sceneBackgrounds={living:new Image(),hall:new Image(),bedroomBefore:new Image(),bedroomAfter:new Image(),street1:new Image(),street2:new Image()};
+const sceneFiles={living:"living-room-1926.jpg",hall:"hallway-1926.jpg",bedroomBefore:"bedroom-before-disappearance.jpg",bedroomAfter:"bedroom-after-disappearance.jpg",street1:"street-1-1926.jpg",street2:"street-2-1926.jpg"};
 Object.entries(sceneBackgrounds).forEach(([key,img])=>{
  img.onload=()=>console.info("Cenário carregado:",key,img.naturalWidth+"×"+img.naturalHeight);
  img.onerror=()=>console.error("Falha ao carregar cenário:",key,"assets/scenes/"+sceneFiles[key]);
- img.src="assets/scenes/"+sceneFiles[key]+"?v=20261216p1";
+ img.src="assets/scenes/"+sceneFiles[key]+"?v=20261220p1";
 });
 const CHARACTER_FRAMES={detective:{},wife:{}};
 const CHARACTER_DIRECTIONS=["north","south","east","west"];
@@ -1088,9 +1133,38 @@ function drawGlows(t){
   ctx.fillStyle=`rgba(255,226,160,${Math.min(1,pulse+.25)})`;ctx.beginPath();ctx.arc(gx,gy,3.5,0,Math.PI*2);ctx.fill();ctx.restore();
  });
 }
+// Letreiros vivos da rua: o POLICE é firme e certinho; a Última Luz tem um
+// brilho quente estável; o bar pisca com uma letra quase sempre apagada; a
+// farmácia muda de cor devagar nos garrafões. Coordenadas no espaço 960,
+// medidas sobre os fundos largos (a composição não muda com a largura da tela).
+function signGlow(x,y,w,h,color,alpha){
+ ctx.save();ctx.globalCompositeOperation="lighter";
+ const g=ctx.createRadialGradient(x+w/2,y+h/2,4,x+w/2,y+h/2,Math.max(w,h)*.72);
+ g.addColorStop(0,color.replace("A",String(alpha)));g.addColorStop(1,color.replace("A","0"));
+ ctx.fillStyle=g;ctx.fillRect(x-w*.35,y-h*1.4,w*1.7,h*3.8);ctx.restore();
+}
+function drawSignAnimations(t){
+ const s=(t||0)/1000;
+ if(state.room==="street1"){
+  signGlow(282,94,156,34,"rgba(90,160,255,A)",.16+.02*Math.sin(s*1.3)); // POLICE, firme
+  signGlow(482,262,248,40,"rgba(255,180,90,A)",.13+.02*Math.sin(s*1.1+2)); // Última Luz, quente e estável
+ }else if(state.room==="street2"){
+  // Bar: pisca de forma irregular; a letra do meio fica quase sempre apagada.
+  const bucket=Math.floor(s*11),rand=Math.abs(Math.sin(bucket*127.1)*43758.5453)%1;
+  const flicker=rand<.16?.25:(rand<.3?.55:1);
+  signGlow(-100,232,270,52,"rgba(255,190,100,A)",.15*flicker);
+  const letterOn=rand<.07; // de vez em quando a letra tenta acender
+  ctx.save();ctx.fillStyle=letterOn?"rgba(255,220,150,.28)":"rgba(8,6,4,.82)";
+  ctx.fillRect(38,240,26,34);ctx.restore();
+  // Farmácia: a cor dos garrafões e do letreiro deriva devagar.
+  const hue=(s*14)%360;
+  signGlow(606,266,240,46,"hsla("+hue+",80%,65%,A)",.10+.04*Math.sin(s*2));
+  signGlow(620,344,128,48,"hsla("+((hue+140)%360)+",85%,60%,A)",.12+.05*Math.sin(s*2+1.5));
+ }
+}
 function render(t){
  const dt=Math.min(.04,(t-state.lastTime)/1000||0);updateCutscene(dt);updatePlayer(dt);drawRoom(t);
- ctx.save();ctx.translate(VIEW_OFF,0);drawSceneEntities(t);drawGlows(t);ctx.restore();
+ ctx.save();ctx.translate(VIEW_OFF,0);drawSignAnimations(t);drawSceneEntities(t);drawGlows(t);ctx.restore();
  if(state.fade>0){ctx.save();ctx.fillStyle="rgba(2,3,6,"+state.fade+")";ctx.fillRect(0,0,VIEW_W,H);ctx.restore()}
  state.lastTime=t;requestAnimationFrame(render);
 }
