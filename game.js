@@ -91,7 +91,7 @@ police:{name:"BLACKMOOR · DELEGACIA",walk:{x:0,y:462,w:960,h:63},walkablePolygo
 {id:"counter_footprint",ownerId:"attendant",type:"furniture",x:430,y:445,w:650,h:20,blocksMovement:true},
 {id:"bench_footprint",ownerId:"bench",type:"furniture",x:70,y:452,w:235,h:12,blocksMovement:true}
 ],objects:[
-{id:"attendant",type:"character",x:755,y:330,touchX:755,touchY:300,touchRect:{x:680,y:205,w:150,h:140},r:44,label:"Atendente da noite",hitRadius:76,touchRadius:60,hintX:755,hintY:500,approach:{mode:"floor_front",radius:70}},
+{id:"attendant",type:"character",x:755,y:330,touchX:755,touchY:300,touchRect:{x:690,y:240,w:130,h:95},r:44,label:"Atendente da noite",hitRadius:76,touchRadius:60,hintX:755,hintY:500,approach:{mode:"floor_front",radius:70}},
 {id:"baton",type:"clue",x:625,y:322,touchX:625,touchY:322,touchRect:{x:580,y:295,w:90,h:52},r:26,label:"Bastão sobre o balcão",hitRadius:60,touchRadius:40,hintX:625,hintY:500,approach:{mode:"floor_front",radius:70}},
 {id:"notices",type:"wall_object",x:540,y:205,touchX:540,touchY:205,touchRect:{x:425,y:140,w:230,h:135},r:40,label:"Quadro de avisos",hitRadius:70,touchRadius:50,hintX:540,hintY:500,approach:{mode:"floor_front",radius:80}},
 {id:"officers",type:"character",x:315,y:380,touchX:315,touchY:380,touchRect:{x:195,y:255,w:245,h:250},r:60,label:"Dois policiais conversando",hitRadius:90,touchRadius:70,hintX:315,hintY:505,approach:{mode:"floor_front",radius:85}},
@@ -102,7 +102,7 @@ lodgings:{name:"BLACKMOOR · LAST LIGHT LODGINGS",walk:{x:0,y:462,w:960,h:63},wa
 {id:"armchair_footprint",ownerId:"tea",type:"furniture",x:245,y:450,w:135,h:14,blocksMovement:true},
 {id:"tea_table_footprint",ownerId:"tea",type:"furniture",x:390,y:452,w:85,h:12,blocksMovement:true}
 ],objects:[
-{id:"owner",type:"character",x:800,y:330,touchX:800,touchY:290,touchRect:{x:725,y:175,w:150,h:160},r:44,label:"Dona da pensão",hitRadius:76,touchRadius:60,hintX:800,hintY:500,approach:{mode:"floor_front",radius:70}},
+{id:"owner",type:"character",x:800,y:330,touchX:800,touchY:290,touchRect:{x:735,y:235,w:130,h:105},r:44,label:"Dona da pensão",hitRadius:76,touchRadius:60,hintX:800,hintY:500,approach:{mode:"floor_front",radius:70}},
 {id:"register",type:"surface_object",x:770,y:322,touchX:770,touchY:322,touchRect:{x:700,y:298,w:140,h:52},r:26,label:"Livro de registro",hitRadius:56,touchRadius:40,hintX:770,hintY:500,approach:{mode:"floor_front",radius:70}},
 {id:"tea",type:"furniture",x:430,y:390,touchX:430,touchY:390,touchRect:{x:375,y:325,w:115,h:130},r:38,label:"Poltrona e chá",hitRadius:66,touchRadius:50,hintX:430,hintY:505,approach:{mode:"floor_front",radius:70}}
 ]}
@@ -1072,23 +1072,26 @@ function officer1Frame(t){const c=t%7;if(c<1.8)return 0;if(c<3.4)return 2;if(c<5
 function officer2Frame(t){const c=(t+2.5)%8;if(c<2.4)return 0;if(c<3.6)return 1;if(c<5.6)return 0;if(c<6.8)return 2;return 3}
 const POLICE_COUNTER_IMG=new Image();POLICE_COUNTER_IMG.src="assets/scenes/police-counter.png?v=20261221p2";
 // Marido da pensão andando na calçada e dona da pensão em repouso calmo.
-const HUSBAND_WALK=[],OWNER_IDLE=[];
-for(let i=1;i<=6;i++){const a=new Image();a.src="assets/source/character-frames/husband/walk-0"+i+".png?v=20261221p5";HUSBAND_WALK.push(a)}
+const HUSBAND_WALK=[],HUSBAND_IDLE=[],OWNER_IDLE=[];
+for(let i=1;i<=6;i++){const a=new Image();a.src="assets/source/character-frames/husband/walk-0"+i+".png?v=20261221p6";HUSBAND_WALK.push(a)}
+for(let i=1;i<=4;i++){const a=new Image();a.src="assets/source/character-frames/husband/idle-0"+i+".png?v=20261221p6";HUSBAND_IDLE.push(a)}
 for(let i=1;i<=4;i++){const a=new Image();a.src="assets/source/character-frames/owner/idle-0"+i+".png?v=20261221p5";OWNER_IDLE.push(a)}
 const LODGINGS_DESK_IMG=new Image();LODGINGS_DESK_IMG.src="assets/scenes/lodgings-desk.png?v=20261221p5";
 function ownerFrame(t){const c=t%14;if(c<4.5)return 0;if(c<7)return 1;if(c<9.5)return 0;if(c<11.5)return 2;if(c<12.8)return 3;return 0}
 // O marido anda um trecho curto entre a delegacia e a pensão, em desespero:
 // vai, para um instante nas pontas, volta. Não é passeio, é espera.
-state.husband={x:532,y:478,dir:1,frame:0,frameT:0,pause:0};
+state.husband={x:532,y:478,dir:1,frame:0,frameT:0,pause:0,idleT:0};
 function updateHusband(dt){
  const hb=state.husband,obj=rooms.street1.objects.find(o=>o.id==="husband");
  if(state.room==="street1"&&!state.dialogue&&!state.cutscene){
-  if(hb.pause>0){hb.pause-=dt;hb.frame=1}
+  if(hb.pause>0){hb.pause-=dt;hb.idleT+=dt}
   else{
-   hb.x+=hb.dir*26*dt;hb.frameT+=dt;
-   if(hb.frameT>0.16){hb.frameT=0;hb.frame=(hb.frame+1)%6}
-   if(hb.x>=562){hb.x=562;hb.dir=-1;hb.pause=1.3}
-   if(hb.x<=502){hb.x=502;hb.dir=1;hb.pause=1.3}
+   // mesma cadência do detetive (0,12s/quadro) e velocidade casada ao passo,
+   // para o pé não deslizar nem a animação travar em câmera lenta
+   hb.x+=hb.dir*38*dt;hb.frameT+=dt;
+   if(hb.frameT>0.12){hb.frameT=0;hb.frame=(hb.frame+1)%6}
+   if(hb.x>=562){hb.x=562;hb.dir=-1;hb.pause=3.2;hb.idleT=0}
+   if(hb.x<=502){hb.x=502;hb.dir=1;hb.pause=3.2;hb.idleT=0}
   }
  }
  if(obj){obj.x=hb.x;obj.touchX=hb.x;obj.hintX=hb.x;obj.touchRect={x:hb.x-24,y:372,w:48,h:110}}
@@ -1304,8 +1307,8 @@ function drawSceneEntities(t){
   // Atendente atrás do balcão, mexendo em papéis; de vez em quando levanta o olhar, desdenhosa.
   entities.push({sortY:455,draw:()=>{
    const img=ATTENDANT_PAPERS[attendantFrame(t/1000)]||ATTENDANT_IMG;if(!img.complete||!img.naturalWidth)return;
-   const breathe=1+Math.sin(t/1000*1.2)*0.003,h=242*breathe,wd=h*(img.naturalWidth/img.naturalHeight);
-   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,755-wd/2,464-h,wd,h);ctx.restore();
+   const breathe=1+Math.sin(t/1000*1.2)*0.003,h=235*breathe,wd=h*(img.naturalWidth/img.naturalHeight);
+   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,755-wd/2,478-h,wd,h);ctx.restore();
   }});
   }
   entities.push({sortY:456,draw:()=>{
@@ -1323,11 +1326,16 @@ function drawSceneEntities(t){
  if(state.room==="street1"){
   const hb=state.husband;
   entities.push({sortY:hb.y,draw:()=>{
-   const img=HUSBAND_WALK[hb.frame];if(!img||!img.complete||!img.naturalWidth)return;
-   const h=104,wd=h*(img.naturalWidth/img.naturalHeight);
+   // nas pontas ele repousa: respira de cabeça baixa, mão na testa, olha em volta
+   const resting=hb.pause>0;
+   const idleIdx=hb.idleT<1.1?0:(hb.idleT<1.9?1:(hb.idleT<2.7?2:3));
+   const img=resting?HUSBAND_IDLE[idleIdx]:HUSBAND_WALK[hb.frame];
+   if(!img||!img.complete||!img.naturalWidth)return;
+   const breathe=resting?1+Math.sin(hb.idleT*2.2)*0.006:1;
+   const h=104*breathe,wd=h*(img.naturalWidth/img.naturalHeight);
    ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(hb.x,hb.y,13,4,0,0,Math.PI*2);ctx.fill();ctx.restore();
    ctx.save();ctx.imageSmoothingEnabled=false;
-   if(hb.dir<0){ctx.translate(hb.x,hb.y);ctx.scale(-1,1);ctx.drawImage(img,-wd/2,-h,wd,h)}
+   if(!resting&&hb.dir<0){ctx.translate(hb.x,hb.y);ctx.scale(-1,1);ctx.drawImage(img,-wd/2,-h,wd,h)}
    else ctx.drawImage(img,hb.x-wd/2,hb.y-h,wd,h);
    ctx.restore();
   }});
@@ -1335,7 +1343,7 @@ function drawSceneEntities(t){
  if(state.room==="lodgings"){
   entities.push({sortY:455,draw:()=>{
    const img=OWNER_IDLE[ownerFrame(t/1000)];if(!img||!img.complete||!img.naturalWidth)return;
-   const breathe=1+Math.sin(t/1000*1.1)*0.003,h=295*breathe,wd=h*(img.naturalWidth/img.naturalHeight);
+   const breathe=1+Math.sin(t/1000*1.1)*0.003,h=238*breathe,wd=h*(img.naturalWidth/img.naturalHeight);
    ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,800-wd/2,482-h,wd,h);ctx.restore();
   }});
   entities.push({sortY:456,draw:()=>{
@@ -1481,7 +1489,7 @@ function resetPrologue(){
  state.cutscene=null;state.seated=false;state.sleeping=false;state.casual=false;state.fade=0;state.fadeTarget=0;
  state.wifeAnim={x:480,y:512,dir:"south",mode:"idle",t:0,tx:480,ty:512,frame:0,frameT:0};
  $("dialogue").classList.add("hidden");closePanel();
- state.room="living";state.husband={x:532,y:478,dir:1,frame:0,frameT:0,pause:0};
+ state.room="living";state.husband={x:532,y:478,dir:1,frame:0,frameT:0,pause:0,idleT:0};
  const p=state.player;p.x=420;p.y=515;p.dir="south";p.moving=false;p.path=[];p.animFrame=0;p.animElapsed=0;p.idleTime=0;
  p.entity.flags={controlled:true,arrivedHome:false,slept:false,wifeGone:false,heardNoise:false,enteredBedroom:false};
  state.journal=[];state.inventory=[];state.story=freshStory();state.objectFlags={};state.started=false;state.pendingObject=null;state.pendingRoom=null;
