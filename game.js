@@ -57,6 +57,7 @@ function ensureAssetGroups(groups){
 }
 function roomAssetGroups(room){
  const st=state.story,g=["detective"];
+ if(st.blackLight||st.afterFaint)g.push("paranormal"); // símbolos/ilusões só depois do bastão
  if(room==="living"){g.push("living","livingFurniture");if(!st.dinnerDone)g.push("wifeIdle");if(st.slept&&!st.dressed)g.push("casual")}
  else if(room==="hall"){g.push("hall");if(st.slept&&!st.dressed)g.push("casual")}
  else if(room==="kitchen"){g.push("kitchen");if(!st.dinnerDone)g.push("wifeIdle");if(st.slept&&!st.dressed)g.push("casual")}
@@ -409,7 +410,7 @@ function openPanel(name){
  if(name==="journal"){
   // O símbolo do atendente fica desenhado na capa: aparece no painel do
   // caderno (não é o manual da estante, que é um livro impresso).
-  const symbolMark=state.story.symbolDrawn?'<div class="panel-entry" style="text-align:center"><svg width="86" height="86" viewBox="0 0 100 100" role="img" aria-label="Símbolo desenhado na capa do caderno"><g fill="none" stroke="#c9a86a" stroke-width="2.4" stroke-linecap="round"><circle cx="50" cy="50" r="17"/><circle cx="50" cy="50" r="6.5" fill="#c9a86a" stroke="none"/><path d="M50 8 q10 10 2 20"/><path d="M90 37 q-13 3 -20 12"/><path d="M75 86 q-9 -11 -18 -13"/><path d="M25 86 q9 -11 18 -13"/><path d="M10 37 q13 3 20 12"/></g></svg><p style="margin:2px 0 0">Desenhado na capa, com tinta escura.</p></div>':"";
+  const symbolMark=state.story.symbolDrawn?'<div class="panel-entry" style="text-align:center"><img src="assets/paranormal/sign-branch.png?v=20261221p21" alt="Símbolo desenhado na capa do caderno" style="width:64px;height:auto;filter:drop-shadow(0 0 6px rgba(220,180,90,.45))"><p style="margin:2px 0 0">Desenhado na capa, com tinta escura.</p></div>':"";
   content.innerHTML=symbolMark+(state.journal.length?state.journal.map(e=>entry(e.title,e.text,e.image)).join(""):'<p class="panel-copy">O caderno ainda está vazio. Observe a casa e registre o que considerar importante.</p>');
  }
  if(name==="inventory")content.innerHTML=state.inventory.length?state.inventory.map(e=>entry(e.name,e.description,e.image)).join(""):'<p class="panel-copy">O bolso está vazio.</p>';
@@ -2274,6 +2275,24 @@ function drawSignAnimations(t){
 
 const HOODED_WALK=[];
 for(let i=1;i<=4;i++)HOODED_WALK.push(lazyImage("assets/source/character-frames/hooded/walk-0"+i+".png?v=20261221p15",["hooded"]));
+// Arte paranormal em sprites pixel-art (nada de forma desenhada à mão no
+// canvas — Rafael: destoava da identidade visual). Símbolos originais
+// inspirados na tradição lovecraftiana: o olho em anel de cinco tentáculos
+// do desenho, espiral de tentáculo, runas não-humanas, estrela distorcida
+// de olho-chama, tentáculo enrolado com dois ramos e o ramo protetor
+// dourado do caderno (tradição do Elder Sign, que protege — por isso ele
+// é do farmacêutico, nunca da criatura).
+const PARA={};
+["sign-eye","sign-spiral","sign-runes","sign-star","sign-coil","sign-branch","eye-single","eye-pair","eye-large","tentacle-curl","tentacle-pair","wisp"].forEach(k=>{
+ PARA[k]=lazyImage("assets/paranormal/"+k+".png?v=20261221p21",["paranormal"]);
+});
+function drawPara(key,x,y,h,alpha,flip,rot){
+ const img=PARA[key];if(!img||!img.complete||!img.naturalWidth||alpha<=0.003)return;
+ const w=h*(img.naturalWidth/img.naturalHeight);
+ ctx.save();ctx.globalAlpha=Math.min(1,alpha);ctx.imageSmoothingEnabled=true;
+ ctx.translate(x,y);if(rot)ctx.rotate(rot);if(flip)ctx.scale(-1,1);
+ ctx.drawImage(img,-w/2,-h/2,w,h);ctx.restore();
+}
 // Ponto de luz negra: só alguns símbolos espaçados, bem esfumados, quase
 // sumindo na calçada — sem anel, sem círculo, sem borda dura (Rafael:
 // o anel roxo estava agressivo demais na tela). O pulso é lento e fraco,
@@ -2283,10 +2302,10 @@ function drawUvPoints(t){
  rooms[state.room].objects.filter(o=>o.id.startsWith("uv")&&o.id!=="uvBedroom").forEach((o,oi)=>{
   const used=state.story.interacted?.[o.id];
   const breathe=.5+.5*Math.sin((t||0)/900+oi*1.7);
-  const base=used?.05:.10+.07*breathe;
+  const base=used?.035:.075+.05*breathe;
   // três símbolos espaçados ao longo do rastro, tamanhos diferentes
-  [[-34,3,6],[0,-2,8],[36,2,5.5]].forEach(([dx,dy,r],i)=>{
-   drawEyeSymbol(o.x+dx,o.y+dy,r,base*(1-i*.18),true);
+  [["sign-eye",-36,0,30],["sign-spiral",0,-4,36],["sign-coil",38,0,28]].forEach(([key,dx,dy,h],i)=>{
+   drawPara(key,o.x+dx,o.y+dy,h,base*2.1*(1-i*.18),i===2);
   });
   // mancha esfumada sob eles, como umidade que a luz negra acorda
   ctx.save();ctx.globalCompositeOperation="lighter";
@@ -2296,24 +2315,24 @@ function drawUvPoints(t){
   ctx.restore();
  });
 }
-function drawEyeSymbol(x,y,r,alpha,smoky){
- ctx.save();ctx.strokeStyle="rgba(190,150,255,"+alpha+")";ctx.lineWidth=smoky?1.3:2;
- if(smoky){ctx.shadowColor="rgba(165,125,255,"+Math.min(1,alpha*2.2)+")";ctx.shadowBlur=7}
- ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();
- ctx.beginPath();ctx.arc(x,y,r*.38,0,Math.PI*2);ctx.stroke();
- for(let i=0;i<5;i++){const a=i/5*Math.PI*2+.5;
-  ctx.beginPath();ctx.arc(x+Math.cos(a)*r*1.25,y+Math.sin(a)*r*1.25,r*.32,a,a+2.2);ctx.stroke();}
- ctx.restore();
+function drawEyeSymbol(x,y,r,alpha){
+ drawPara("sign-eye",x,y,r*2.7,alpha);
 }
 function drawTraces(t){
  const now=performance.now();
  if(state.room==="bedroom"&&(state.symbolsRevealed||(state.story.afterFaint&&state.story.tracesHome))){
   // Na cutscene os desenhos acendem com a luz negra (symbolsAlpha); depois
   // do desmaio eles ficam no quarto, fracos, de forma permanente.
-  const base=state.symbolsRevealed?state.symbolsAlpha:.20;
+  const base=state.symbolsRevealed?state.symbolsAlpha:.35;
   const pulse=base*(.75+.25*Math.sin((t||0)/200));
-  const spots=[[90,120,20],[180,90,24],[330,150,26],[450,100,20],[540,190,28],[880,140,24],[900,300,20],[120,330,22],[300,320,24],[470,300,20],[560,330,18],[400,230,18]];
-  spots.forEach(([x,y,r],i)=>drawEyeSymbol(x,y,r,Math.max(0,pulse*(0.7+0.3*Math.sin((t||0)/300+i)))));
+  // Glifos variados acendendo um a um sob a luz negra; depois do desmaio
+  // ficam fracos nas paredes, resíduo permanente da exposição.
+  const spots=[["sign-eye",110,130,74],["sign-spiral",250,95,62],["sign-runes",395,150,110],["sign-star",520,105,66],["sign-coil",552,222,72],["sign-eye",885,135,68],["sign-spiral",905,300,54],["sign-coil",130,335,64],["sign-star",315,325,58],["sign-runes",475,300,92],["sign-eye",575,340,52],["sign-spiral",335,238,48]];
+  spots.forEach(([key,x,y,h],i)=>{
+   const on=state.symbolsRevealed?Math.max(0,Math.min(1,(state.symbolsAlpha*1.25-i/spots.length)*4)):1;
+   const a=(state.symbolsRevealed?.88:.30)*on*(0.78+0.22*Math.sin((t||0)/340+i*1.3));
+   drawPara(key,x,y,h,Math.max(0,a),i%3===2,(i%5-2)*.04);
+  });
   ctx.save();ctx.fillStyle="rgba(120,80,220,"+(.12*base)+")";ctx.fillRect(0,0,960,540);ctx.restore();
   if(state.batonLit){ // brilho violeta do bastão aceso na mão dele
    const px=state.player.x,py=state.player.y-95;
@@ -2336,7 +2355,7 @@ function drawTraces(t){
   g.addColorStop(0,"rgba(170,135,250,"+(pulse*.6)+")");g.addColorStop(1,"rgba(170,135,250,0)");
   ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,26,8,-.3,0,Math.PI*2);ctx.fill();ctx.restore();
   // só alguns símbolos, espaçados, bem fracos
-  if(i%3===1)drawEyeSymbol(x+14,y-13,6.5,pulse,true);
+  if(i%2===1)drawPara(i%4===1?"sign-eye":"sign-spiral",x+16,y-14,30,pulse*1.5,i%4===3);
  });
 }
 function hallucinationScene(){
@@ -2384,40 +2403,71 @@ function drawEdgeHints(t){
 }
 function drawHallucinationEye(t){
  if(!state.hallucinationEye)return;
- const pulse=.55+.25*Math.sin((t||0)/420),x=VIEW_OFF+690,y=215;
+ const pulse=.8+.2*Math.sin((t||0)/420),x=VIEW_OFF+690,y=215;
  ctx.save();
- const g=ctx.createRadialGradient(x,y,8,x,y,150);
- g.addColorStop(0,"rgba(8,6,18,"+(.72*pulse)+")");g.addColorStop(1,"rgba(8,6,18,0)");
- ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,150,0,Math.PI*2);ctx.fill();
- ctx.strokeStyle="rgba(205,190,225,"+pulse+")";ctx.lineWidth=3;
- ctx.beginPath();ctx.ellipse(x,y,86,42,0,0,Math.PI*2);ctx.stroke();
- ctx.strokeStyle="rgba(150,120,210,"+pulse+")";ctx.lineWidth=2;
- ctx.beginPath();ctx.arc(x,y,30,0,Math.PI*2);ctx.stroke();
- ctx.fillStyle="rgba(5,4,12,"+Math.min(1,pulse+.25)+")";
- ctx.beginPath();ctx.arc(x,y,13,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="rgba(225,215,255,"+(.8*pulse)+")";
- ctx.beginPath();ctx.arc(x-5,y-6,3,0,Math.PI*2);ctx.fill();
+ const g=ctx.createRadialGradient(x,y,8,x,y,170);
+ g.addColorStop(0,"rgba(8,6,18,"+(.78*pulse)+")");g.addColorStop(1,"rgba(8,6,18,0)");
+ ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,170,0,Math.PI*2);ctx.fill();
  ctx.restore();
+ // o olho é sprite: abre no escuro entre os postes e some no piscar dele
+ const blink=Math.max(0,Math.min(1,1.15-Math.abs(Math.sin((t||0)/900))*0.35));
+ drawPara("eye-large",x-VIEW_OFF,y,126,pulse*blink);
+}
+// Ilusões pós-exposição: olhos pequenos e pontas de tentáculo aparecem
+// nos lugares escuros e somem, sem nunca entrar no caderno (regra da
+// lucidez: o que não está registrado não aconteceu — ou aconteceu só
+// para ele). Nada antes do desmaio. Com o símbolo protetor no caderno,
+// vêm mais espaçadas e mais fracas: o caderno segura a cabeça dele.
+const ILLUSION_SPOTS={
+ street1:[["eye-pair",150,175,52],["eye-single",905,150,64],["tentacle-curl",6,430,150,1],["wisp",755,115,74]],
+ street2:[["eye-pair",885,135,54],["eye-single",425,165,60],["tentacle-pair",26,300,165],["wisp",175,105,70]],
+ bar:[["eye-pair",115,145,50],["tentacle-curl",938,425,140]],
+ lodgings:[["eye-pair",862,175,52],["wisp",118,135,68]],
+ chemist:[["eye-single",902,155,62],["tentacle-pair",30,315,155]],
+ police:[["eye-single",118,140,60]],
+ hall:[["eye-pair",480,118,46],["wisp",882,145,66]],
+ living:[["eye-pair",92,138,48]],
+ bedroom:[["eye-single",88,112,58]],
+ kitchen:[["eye-pair",905,140,48]]
+};
+function drawIllusions(t){
+ if(!state.story.afterFaint||state.cutscene||state.dialogue||state.panel)return;
+ const spots=ILLUSION_SPOTS[state.room];if(!spots||!spots.length)return;
+ const protected_=state.story.symbolDrawn;
+ const period=protected_?27000:17500;
+ const slot=Math.floor((t||0)/period);
+ let seed=slot*7919+state.room.length*104729;
+ for(const c of state.room)seed=(seed*31+c.charCodeAt(0))>>>0;
+ const spot=spots[seed%spots.length];
+ const local=((t||0)%period)/1000,start=2.5+(seed%40)/10;
+ const fadeIn=Math.min(1,Math.max(0,(local-start)/1.4));
+ const fadeOut=Math.min(1,Math.max(0,(start+6.2-local)/1.8));
+ const env=Math.min(fadeIn,fadeOut);if(env<=0)return;
+ const blink=spot[0].startsWith("eye")?Math.max(.15,Math.min(1,1.2-Math.abs(Math.sin((t||0)/640+seed))*.55)):1;
+ const sway=Math.sin((t||0)/900+seed)*3;
+ drawPara(spot[0],spot[1]+sway,spot[2],spot[3],env*blink*(protected_?.34:.5),spot[4]);
 }
 function drawPostFaintDarkness(){
- // Depois das 4h o mundo deteriora: a rua fica visivelmente mais escura,
- // com as bordas fechando sobre ele. Sem medidor, só a noite apertando.
+ // Depois das 4h o mundo deteriora: a cidade fica visivelmente mais
+ // escura e macabra, bordas fechando sobre ele. Sem medidor de sanidade,
+ // só a noite apertando — e os olhos que ela passa a ter.
  if(!state.story.afterFaint)return;
  const street=state.room==="street1"||state.room==="street2";
  ctx.save();
- ctx.fillStyle=street?"rgba(2,3,12,.20)":"rgba(2,3,12,.10)";
+ ctx.fillStyle=street?"rgba(2,3,12,.27)":"rgba(2,3,12,.15)";
  ctx.fillRect(0,0,VIEW_W,H);
- if(street){
-  const g=ctx.createRadialGradient(VIEW_W/2,H*.55,180,VIEW_W/2,H*.55,VIEW_W*.72);
-  g.addColorStop(0,"rgba(0,0,6,0)");g.addColorStop(1,"rgba(0,0,6,.38)");
-  ctx.fillStyle=g;ctx.fillRect(0,0,VIEW_W,H);
- }
+ const g=ctx.createRadialGradient(VIEW_W/2,H*.55,170,VIEW_W/2,H*.55,VIEW_W*.72);
+ g.addColorStop(0,"rgba(0,0,6,0)");g.addColorStop(1,"rgba(0,0,6,"+(street?.42:.26)+")");
+ ctx.fillStyle=g;ctx.fillRect(0,0,VIEW_W,H);
+ const top=ctx.createLinearGradient(0,0,0,H*.5);
+ top.addColorStop(0,"rgba(4,2,14,.20)");top.addColorStop(1,"rgba(4,2,14,0)");
+ ctx.fillStyle=top;ctx.fillRect(0,0,VIEW_W,H*.5);
  ctx.restore();
 }
 function render(t){
  const dt=Math.min(.04,(t-state.lastTime)/1000||0);updateCutscene(dt);updateHusband(dt);updatePlayer(dt);drawRoom(t);
  ctx.save();ctx.translate(VIEW_OFF,0);drawSignAnimations(t);drawWetTrail(t);drawSceneEntities(t);drawTraces(t);drawUvPoints(t);drawGlows(t);drawEdgeHints(t);ctx.restore();
- drawPostFaintDarkness();drawHallucinationEye(t);
+ drawPostFaintDarkness();ctx.save();ctx.translate(VIEW_OFF,0);drawIllusions(t);ctx.restore();drawHallucinationEye(t);
  if(state.pendingBedroomCutscene&&!state.cutscene&&!state.dialogue&&!state.panel&&state.room==="bedroom")bedroomBlackLightCutscene();
  if(state.pendingHooded&&!state.cutscene&&!state.dialogue&&!state.panel){state.pendingHooded=false;hoodedScene()}
  if(state.pendingHallucination&&!state.cutscene&&!state.dialogue&&!state.panel&&!state.pendingHooded){state.pendingHallucination=false;hallucinationScene()}
