@@ -77,14 +77,14 @@ bedroom:{name:"A CASA · QUARTO DO CASAL",walk:{x:0,y:472,w:960,h:68},walkablePo
 {id:"wardrobe",type:"furniture",x:892,y:400,r:42,label:"Guarda-roupa",hitRadius:72,touchX:892,touchY:490,touchRadius:55,touchRect:{x:838,y:300,w:112,h:212},hintX:892,hintY:490,approach:{mode:"floor_front",radius:70}},
 {id:"bedroomHall",type:"door",x:35,y:350,touchX:75,touchY:485,r:42,label:"Porta para o corredor",hitRadius:78,hintX:75,hintY:485,approach:{mode:"nearest_walkable",radius:35}}
 ]},
-street1:{name:"BLACKMOOR · A RUA",walk:{x:0,y:460,w:960,h:46},walkablePolygon:[{x:0,y:460},{x:960,y:460},{x:960,y:506},{x:0,y:506}],colliders:[],objects:[
-{id:"policeDoor",type:"place",x:368,y:400,touchX:368,touchY:472,touchRect:{x:333,y:360,w:70,h:115},r:40,label:"Delegacia",hitRadius:70,touchRadius:42,hintX:368,hintY:472,approach:{mode:"nearest_walkable",radius:40}},
-{id:"lodgingsDoor",type:"place",x:605,y:405,touchX:605,touchY:472,touchRect:{x:570,y:360,w:70,h:115},r:40,label:"Last Light Lodgings",hitRadius:70,touchRadius:42,hintX:605,hintY:472,approach:{mode:"nearest_walkable",radius:40}}
+street1:{name:"BLACKMOOR · A RUA",walk:{x:0,y:456,w:960,h:38},walkablePolygon:[{x:0,y:460},{x:960,y:460},{x:960,y:490},{x:0,y:490}],colliders:[],objects:[
+{id:"policeDoor",type:"place",x:368,y:400,touchX:368,touchY:478,touchRect:{x:333,y:360,w:70,h:115},r:40,label:"Delegacia",hitRadius:70,touchRadius:42,hintX:368,hintY:478,approach:{mode:"nearest_walkable",radius:40}},
+{id:"lodgingsDoor",type:"place",x:605,y:405,touchX:605,touchY:478,touchRect:{x:570,y:360,w:70,h:115},r:40,label:"Last Light Lodgings",hitRadius:70,touchRadius:42,hintX:605,hintY:478,approach:{mode:"nearest_walkable",radius:40}}
 ]},
-street2:{name:"BLACKMOOR · A RUA, MAIS ESCURA",walk:{x:0,y:460,w:960,h:46},walkablePolygon:[{x:0,y:460},{x:960,y:460},{x:960,y:506},{x:0,y:506}],colliders:[],objects:[
-{id:"barDoor",type:"place",x:128,y:405,touchX:128,touchY:472,touchRect:{x:93,y:360,w:70,h:115},r:40,label:"The Anchor",hitRadius:70,touchRadius:42,hintX:128,hintY:472,approach:{mode:"nearest_walkable",radius:40}},
-{id:"chemistDoor",type:"place",x:790,y:410,touchX:790,touchY:472,touchRect:{x:755,y:360,w:70,h:115},r:40,label:"Farmácia",hitRadius:70,touchRadius:42,hintX:790,hintY:472,approach:{mode:"nearest_walkable",radius:40}},
-{id:"ironGate",type:"place",x:945,y:420,touchX:940,touchY:472,touchRect:{x:900,y:380,w:65,h:95},r:38,label:"Portão de ferro",hitRadius:66,touchRadius:40,hintX:940,hintY:472,approach:{mode:"nearest_walkable",radius:40}}
+street2:{name:"BLACKMOOR · A RUA, MAIS ESCURA",walk:{x:0,y:490,w:960,h:34},walkablePolygon:[{x:0,y:494},{x:960,y:494},{x:960,y:520},{x:0,y:520}],colliders:[],objects:[
+{id:"barDoor",type:"place",x:128,y:405,touchX:128,touchY:508,touchRect:{x:93,y:360,w:70,h:115},r:40,label:"The Anchor",hitRadius:70,touchRadius:42,hintX:128,hintY:508,approach:{mode:"nearest_walkable",radius:40}},
+{id:"chemistDoor",type:"place",x:790,y:410,touchX:790,touchY:508,touchRect:{x:755,y:360,w:70,h:115},r:40,label:"Farmácia",hitRadius:70,touchRadius:42,hintX:790,hintY:508,approach:{mode:"nearest_walkable",radius:40}},
+{id:"ironGate",type:"place",x:945,y:420,touchX:940,touchY:508,touchRect:{x:900,y:380,w:65,h:95},r:38,label:"Portão de ferro",hitRadius:66,touchRadius:40,hintX:940,hintY:508,approach:{mode:"nearest_walkable",radius:40}}
 ]}
 };
 
@@ -386,10 +386,10 @@ function changeRoom(to){
   "hall:living":{x:900,y:520},
   "hall:bedroom":{x:105,y:520},
   "bedroom:hall":{x:850,y:520},
-  "living:street1":{x:120,y:488},
+  "living:street1":{x:120,y:478},
   "street1:living":{x:110,y:520},
-  "street1:street2":{x:95,y:488},
-  "street2:street1":{x:855,y:488}
+  "street1:street2":{x:95,y:508},
+  "street2:street1":{x:855,y:478}
  };
  const spawn=spawns[from+":"+to]||{x:480,y:515};
  const safe=clampToWalkable(spawn.x,spawn.y);p.x=safe.x;p.y=safe.y;
@@ -1157,8 +1157,13 @@ function drawSignAnimations(t){
   const flicker=rand<.16?.25:(rand<.3?.55:1);
   signGlow(-100,232,270,52,"rgba(255,190,100,A)",.15*flicker);
   const letterOn=rand<.07; // de vez em quando a letra tenta acender
-  ctx.save();ctx.fillStyle=letterOn?"rgba(255,220,150,.28)":"rgba(8,6,4,.82)";
-  ctx.fillRect(38,240,26,34);ctx.restore();
+  // A letra apagada é um escurecimento suave e elíptico, no tom do fundo do
+  // letreiro, sem borda dura: lê como luz queimada, não como um quadrado.
+  ctx.save();ctx.translate(51,257);ctx.scale(1,.82);
+  const lg=ctx.createRadialGradient(0,0,2,0,0,27);
+  if(letterOn){lg.addColorStop(0,"rgba(255,220,150,.30)");lg.addColorStop(1,"rgba(255,220,150,0)")}
+  else{lg.addColorStop(0,"rgba(9,13,9,.94)");lg.addColorStop(.55,"rgba(9,13,9,.88)");lg.addColorStop(1,"rgba(9,13,9,0)")}
+  ctx.fillStyle=lg;ctx.beginPath();ctx.arc(0,0,27,0,Math.PI*2);ctx.fill();ctx.restore();
   // Farmácia: a cor dos garrafões e do letreiro deriva devagar.
   const hue=(s*14)%360;
   signGlow(606,266,240,46,"hsla("+hue+",80%,65%,A)",.10+.04*Math.sin(s*2));
