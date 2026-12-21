@@ -884,6 +884,11 @@ Object.entries(sceneBackgrounds).forEach(([key,img])=>{
  img.onerror=()=>console.error("Falha ao carregar cenário:",key,"assets/scenes/"+sceneFiles[key]);
  img.src="assets/scenes/"+sceneFiles[key]+"?v=20261220p1";
 });
+// Máscara do "C" do The Anchor, extraída dos pixels acesos da própria letra
+// no fundo: o escurecimento cai só sobre o glifo, sem bola nem quadrado.
+const ANCHOR_C_OFF=new Image(),ANCHOR_C_GLOW=new Image();
+ANCHOR_C_OFF.src="assets/scenes/anchor-c-off.png?v=20261221p1";
+ANCHOR_C_GLOW.src="assets/scenes/anchor-c-glow.png?v=20261221p1";
 const CHARACTER_FRAMES={detective:{},wife:{}};
 const CHARACTER_DIRECTIONS=["north","south","east","west"];
 const CHARACTER_FRAME_COUNTS={detective:{north:8,south:8,east:6,west:6},wife:{north:4,south:4,east:4,west:4}};
@@ -1000,7 +1005,12 @@ function updatePlayer(dt){
  if(p.moving){p.idleTime=0}else{p.animFrame=0;p.animElapsed=0;p.idleTime+=dt;}
  if(!walkable(p.x,p.y)){const safe=clampToWalkable(p.x,p.y);p.x=safe.x;p.y=safe.y;p.path=[];p.moving=false;state.pendingObject=null;state.pendingRoom=null}
 }
+// Escala do detetive por cenário, medida contra as portas desenhadas:
+// casa porta ~195px e ele 174; rua trecho 1 portas ~111px, trecho 2 ~165px
+// (a câmera do trecho 2 é mais perto). Sem isso ele era maior que as portas.
+function detectiveScale(){return state.room==="street1"?.60:(state.room==="street2"?.85:1)}
 function drawCharacterEntity(kind,dir,frame,x,y,depth){
+ if(kind==="detective")depth*=detectiveScale();
  const h=(kind==="detective"?174:166)*depth;
  ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(x,y,15*depth,5*depth,0,0,Math.PI*2);ctx.fill();ctx.restore();
  drawDirectionalSprite(kind,dir,frame,x,y,h);
@@ -1099,7 +1109,7 @@ function drawSceneEntities(t){
    let img=CASUAL_IMAGES[state.startled&&!p.moving?"startled":"idle"],flip=false;
    if(p.moving){state.startled=false;if(p.dir==="east"||p.dir==="west"){img=CASUAL_IMAGES["walk-"+(p.animFrame%4+1)];flip=p.dir==="west"}}
    if(!img||!img.complete||!img.naturalWidth)return;
-   const h=174*depth,wd=h*(img.naturalWidth/img.naturalHeight);
+   const h=174*depth*detectiveScale(),wd=h*(img.naturalWidth/img.naturalHeight);
    ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(p.x,p.y,15*depth,5*depth,0,0,Math.PI*2);ctx.fill();ctx.restore();
    ctx.save();ctx.imageSmoothingEnabled=false;
    if(flip){ctx.translate(p.x,p.y);ctx.scale(-1,1);ctx.drawImage(img,-wd/2,-h,wd,h)}
@@ -1108,7 +1118,7 @@ function drawSceneEntities(t){
   }});
  }
  else if(!p.moving){
-  const img=idleImage(),h=174*depth;
+  const img=idleImage(),h=174*depth*detectiveScale();
   entities.push({sortY:p.y,draw:()=>{
    if(img&&img.complete&&img.naturalWidth&&img.naturalHeight){
     const w=h*(img.naturalWidth/img.naturalHeight);
@@ -1157,13 +1167,14 @@ function drawSignAnimations(t){
   const flicker=rand<.16?.25:(rand<.3?.55:1);
   signGlow(-100,232,270,52,"rgba(255,190,100,A)",.15*flicker);
   const letterOn=rand<.07; // de vez em quando a letra tenta acender
-  // A letra apagada é um escurecimento suave e elíptico, no tom do fundo do
-  // letreiro, sem borda dura: lê como luz queimada, não como um quadrado.
-  ctx.save();ctx.translate(51,257);ctx.scale(1,.82);
-  const lg=ctx.createRadialGradient(0,0,2,0,0,27);
-  if(letterOn){lg.addColorStop(0,"rgba(255,220,150,.30)");lg.addColorStop(1,"rgba(255,220,150,0)")}
-  else{lg.addColorStop(0,"rgba(9,13,9,.94)");lg.addColorStop(.55,"rgba(9,13,9,.88)");lg.addColorStop(1,"rgba(9,13,9,0)")}
-  ctx.fillStyle=lg;ctx.beginPath();ctx.arc(0,0,27,0,Math.PI*2);ctx.fill();ctx.restore();
+  // Só o glifo do "C" apaga: máscara extraída da própria letra acesa no
+  // fundo (x47,5–62,5, y252,5–271 no espaço 960), centrada nela.
+  const cImg=letterOn?ANCHOR_C_GLOW:ANCHOR_C_OFF;
+  if(cImg.complete&&cImg.naturalWidth){
+   ctx.save();ctx.globalAlpha=letterOn?.55:.96;
+   if(letterOn)ctx.globalCompositeOperation="lighter";
+   ctx.drawImage(cImg,44,247.5,22,31.5);ctx.restore();
+  }
   // Farmácia: a cor dos garrafões e do letreiro deriva devagar.
   const hue=(s*14)%360;
   signGlow(606,266,240,46,"hsla("+hue+",80%,65%,A)",.10+.04*Math.sin(s*2));
