@@ -22,7 +22,7 @@ const $=id=>document.getElementById(id);
 const freshStory=()=>({
  stage:"arrival",wifeMet:false,dinnerDone:false,slept:false,soundChecked:false,
  disappearanceSeen:false,windowChecked:false,traceChecked:false,symbolChecked:false,
- drawingSeen:false,drawingCollected:false,dressed:false,policeTalked:false,blackLight:false,
+ drawingSeen:false,drawingCollected:false,dressed:false,policeTalked:false,blackLight:false,afterFaint:false,officersHeard:false,
  photos:{summer:false,wedding:false,school:false,factory:false},portrait:false,fireplace:false,clock:false,letter:false
 });
 const state={
@@ -93,6 +93,7 @@ police:{name:"BLACKMOOR · DELEGACIA",walk:{x:0,y:462,w:960,h:63},walkablePolygo
 {id:"attendant",type:"character",x:755,y:330,touchX:755,touchY:300,touchRect:{x:680,y:205,w:150,h:140},r:44,label:"Atendente da noite",hitRadius:76,touchRadius:60,hintX:755,hintY:500,approach:{mode:"floor_front",radius:70}},
 {id:"baton",type:"clue",x:625,y:322,touchX:625,touchY:322,touchRect:{x:580,y:295,w:90,h:52},r:26,label:"Bastão sobre o balcão",hitRadius:60,touchRadius:40,hintX:625,hintY:500,approach:{mode:"floor_front",radius:70}},
 {id:"notices",type:"wall_object",x:540,y:205,touchX:540,touchY:205,touchRect:{x:425,y:140,w:230,h:135},r:40,label:"Quadro de avisos",hitRadius:70,touchRadius:50,hintX:540,hintY:500,approach:{mode:"floor_front",radius:80}},
+{id:"officers",type:"character",x:315,y:380,touchX:315,touchY:380,touchRect:{x:195,y:255,w:245,h:250},r:60,label:"Dois policiais conversando",hitRadius:90,touchRadius:70,hintX:315,hintY:505,approach:{mode:"floor_front",radius:85}},
 {id:"bench",type:"furniture",x:185,y:400,touchX:185,touchY:400,touchRect:{x:65,y:330,w:245,h:135},r:40,label:"Banco da recepção",hitRadius:70,touchRadius:50,hintX:185,hintY:505,approach:{mode:"floor_front",radius:70}}
 ]}
 
@@ -267,6 +268,8 @@ function objectInScene(o){
  if(o.id==="trace"||o.id==="symbol")return state.story.disappearanceSeen;
  if(o.id==="drawing")return !state.story.drawingCollected;
  if(o.id==="baton")return !state.story.blackLight;
+ if(o.id==="attendant")return !state.story.afterFaint;
+ if(o.id==="officers")return !!state.story.afterFaint;
  return true;
 }
 function blocked(x,y){
@@ -446,7 +449,7 @@ const OBJECT_EVENT_HANDLERS={
  inspectBarDoor:()=>inspectBarDoor(),
  inspectChemistDoor:()=>inspectChemistDoor(),
  inspectIronGate:()=>inspectIronGate(),
- talkAttendant:()=>talkAttendant(),
+ talkAttendant:()=>talkAttendant(),overhearOfficers:()=>overhearOfficers(),
  takeBaton:()=>takeBaton(),
  inspectNotices:()=>inspectNotices(),
  inspectBench:()=>inspectBench()
@@ -457,7 +460,7 @@ const OBJECT_EVENT_BY_ID={
  dinner:"startDinner",bed:"startNight",noise:"investigateNoise",window:"inspectWindow",
  trace:"inspectTrace",symbol:"inspectSymbol",bedroomPainting:"inspectBedroomPainting",
  dresser:"inspectDresser",bedsideTable:"inspectBedsideTable",wardrobe:"inspectWardrobe",frontDoor:"inspectFrontDoor",
- policeDoor:"inspectPoliceDoor",lodgingsDoor:"inspectLodgingsDoor",barDoor:"inspectBarDoor",chemistDoor:"inspectChemistDoor",ironGate:"inspectIronGate",attendant:"talkAttendant",baton:"takeBaton",notices:"inspectNotices",bench:"inspectBench"
+ policeDoor:"inspectPoliceDoor",lodgingsDoor:"inspectLodgingsDoor",barDoor:"inspectBarDoor",chemistDoor:"inspectChemistDoor",ironGate:"inspectIronGate",attendant:"talkAttendant",officers:"overhearOfficers",baton:"takeBaton",notices:"inspectNotices",bench:"inspectBench"
 };
 // Ponto já visitado: a luz de interação some depois da primeira vez.
 function everInteracted(o){
@@ -718,6 +721,28 @@ function takeBaton(){
   ["NARRAÇÃO","Ele pega o bastão e sai depressa, antes que alguém resolva notar."]
  ],()=>{addItem("Bastão de luz negra","Um bastão que emite luz negra: revela impressões digitais, fluidos e rastros invisíveis a olho nu.");addJournal("Luz negra","Ele pegou o bastão de luz negra do balcão da delegacia. O manual de investigação dizia que ela revela o que o olho não vê. A noite avançou: são 3h da manhã.");setClock("BLACKMOOR · 1926 · 3H DA MANHÃ");showToast("BLACKMOOR · 3H DA MANHÃ");save()});
 }
+function overhearOfficers(){
+ if(state.story.officersHeard){
+  sequence([
+   ["POLICIAL","...e nada de falar disso lá fora, ouviu?"],
+   ["SARGENTO","Ouvi. Mas cinco maridos numa noite só não é coincidência."],
+   ["DETETIVE","(Só mulheres grávidas. E a minha... a minha não estava. Não estava.)"]
+  ]);return;
+ }
+ state.story.officersHeard=true;
+ const lines=[
+  ["DETETIVE","(A atendente sumiu. E aqueles dois, no canto... estão falando baixo demais para ser conversa de plantão.)"],
+  ["POLICIAL","...o quinto marido apareceu agora há pouco. Mesma história: janela aberta, a mulher sumida da cama."],
+  ["SARGENTO","E você acreditou dessa vez?"],
+  ["POLICIAL","Sargento... eu fui conferir os registros. As cinco estavam grávidas. Todas."],
+  ["SARGENTO","Grávidas?"],
+  ["POLICIAL","Uma de sete meses, a da pensão. Outra nem a família sabia ainda — o médico confirmou depois. Só levaram mulheres grávidas, sargento. Só elas."],
+  ["SARGENTO","Isso não sai desta sala. Se a cidade souber, vira pânico — e o inspetor arranca a nossa pele."],
+  ["DETETIVE","(Só mulheres grávidas... Então a minha esposa não era o alvo. Não pode ter sido. Ela não estava grávida. Eu saberia. Eu... saberia, não saberia?)"]
+ ];
+ if(state.story.policeTalked)lines.splice(1,0,["DETETIVE","(Cinco maridos. Eu fui o quinto — e a atendente riu de todos nós.)"]);
+ sequence(lines,()=>{addJournal("Só mulheres grávidas","Ouvindo dois policiais no canto da delegacia: as cinco mulheres levadas esta noite estavam grávidas. Todas. A esposa dele, que ele saiba, não estava — e é isso que não fecha.");save()});
+}
 function inspectNotices(){sequence([
  ["DETETIVE","Avisos, um cartaz de procurado, coisas perdidas. Nada sobre mulheres desaparecidas."],
  ["DETETIVE","Quatro maridos antes de mim, e nem uma linha neste quadro."]],
@@ -948,6 +973,16 @@ ANCHOR_C_GLOW.src="assets/scenes/anchor-c-glow.png?v=20261221p1";
 // Atendente da delegacia e a frente do balcão (recorte do próprio fundo,
 // desenhado sobre ela para ela ficar atrás do balcão de verdade).
 const ATTENDANT_IMG=new Image();ATTENDANT_IMG.src="assets/source/character-frames/attendant/idle-01.png?v=20261221p2";
+// Atendente mexendo em papéis e os dois policiais das 4h: ciclos calmos de 4 quadros.
+const ATTENDANT_PAPERS=[],OFFICER1_TALK=[],OFFICER2_TALK=[];
+for(let i=1;i<=4;i++){
+ const a=new Image();a.src="assets/source/character-frames/attendant/papers-0"+i+".png?v=20261221p3";ATTENDANT_PAPERS.push(a);
+ const o1=new Image();o1.src="assets/source/character-frames/officer1/talk-0"+i+".png?v=20261221p3";OFFICER1_TALK.push(o1);
+ const o2=new Image();o2.src="assets/source/character-frames/officer2/talk-0"+i+".png?v=20261221p3";OFFICER2_TALK.push(o2);
+}
+function attendantFrame(t){const c=t%12;if(c<3)return 0;if(c<4.2)return 1;if(c<7)return 3;if(c<8.6)return 2;return 0}
+function officer1Frame(t){const c=t%7;if(c<1.8)return 0;if(c<3.4)return 2;if(c<5)return 1;return 3}
+function officer2Frame(t){const c=(t+2.5)%8;if(c<2.4)return 0;if(c<3.6)return 1;if(c<5.6)return 0;if(c<6.8)return 2;return 3}
 const POLICE_COUNTER_IMG=new Image();POLICE_COUNTER_IMG.src="assets/scenes/police-counter.png?v=20261221p2";
 const CHARACTER_FRAMES={detective:{},wife:{}};
 const CHARACTER_DIRECTIONS=["north","south","east","west"];
@@ -1144,12 +1179,24 @@ function drawSceneEntities(t){
  const wifeRoom=state.story.disappearanceSeen||state.player.entity.flags.wifeGone?null:(hasSlept()?"bedroom":(state.story.dinnerDone?"bedroom":"living"));
  const w=state.wifeAnim;
  if(state.room==="police"){
-  // Atendente atrás do balcão: respiração mínima, braços cruzados, sem pressa nenhuma.
+  if(state.story.afterFaint){
+   // 4h: a atendente sumiu; dois policiais conversam no canto, longe do balcão.
+   const drawOfficer=(frames,frame,x)=>{
+    const img=frames[frame];if(!img||!img.complete||!img.naturalWidth)return;
+    const breathe=1+Math.sin(t/1000*1.1+x)*0.003,h=240*breathe,wd=h*(img.naturalWidth/img.naturalHeight);
+    ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(x,503,20,6,0,0,Math.PI*2);ctx.fill();ctx.restore();
+    ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,x-wd/2,503-h,wd,h);ctx.restore();
+   };
+   entities.push({sortY:502,draw:()=>drawOfficer(OFFICER2_TALK,officer2Frame(t/1000),262)});
+   entities.push({sortY:503,draw:()=>drawOfficer(OFFICER1_TALK,officer1Frame(t/1000),368)});
+  }else{
+  // Atendente atrás do balcão, mexendo em papéis; de vez em quando levanta o olhar, desdenhosa.
   entities.push({sortY:455,draw:()=>{
-   const img=ATTENDANT_IMG;if(!img.complete||!img.naturalWidth)return;
+   const img=ATTENDANT_PAPERS[attendantFrame(t/1000)]||ATTENDANT_IMG;if(!img.complete||!img.naturalWidth)return;
    const breathe=1+Math.sin(t/1000*1.2)*0.003,h=242*breathe,wd=h*(img.naturalWidth/img.naturalHeight);
    ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,755-wd/2,464-h,wd,h);ctx.restore();
   }});
+  }
   entities.push({sortY:456,draw:()=>{
    const img=POLICE_COUNTER_IMG;if(!img.complete||!img.naturalWidth)return;
    ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,420,320,660,147.5);ctx.restore();
@@ -1268,6 +1315,7 @@ function render(t){
  state.lastTime=t;requestAnimationFrame(render);
 }
 function save(){
+ if(state.preview)return; // prévia dos policiais: nunca grava por cima do save real
  const data={room:state.room,player:{x:state.player.x,y:state.player.y},journal:state.journal,inventory:state.inventory,story:state.story,objectFlags:state.objectFlags,playerEntityFlags:state.player.entity.flags};
  try{localStorage.setItem("osussurro-save",JSON.stringify(data))}catch(e){showToast("NÃO FOI POSSÍVEL SALVAR NESTE NAVEGADOR")}
 }
@@ -1283,7 +1331,7 @@ function load(){
    return false;
   }
   const st=d.story||{};
-  setClock(st.blackLight?"BLACKMOOR · 1926 · 3H DA MANHÃ":(st.stage==="outside"?"BLACKMOOR · 1926 · 2H30 DA MANHÃ":(st.slept?"BLACKMOOR · 1926 · 2H DA MANHÃ":(st.dinnerDone?"BLACKMOOR · 1926 · 10 DA NOITE":"BLACKMOOR · 1926 · 8 DA NOITE"))));
+  setClock(st.afterFaint?"BLACKMOOR · 1926 · 4H DA MANHÃ":(st.blackLight?"BLACKMOOR · 1926 · 3H DA MANHÃ":(st.stage==="outside"?"BLACKMOOR · 1926 · 2H30 DA MANHÃ":(st.slept?"BLACKMOOR · 1926 · 2H DA MANHÃ":(st.dinnerDone?"BLACKMOOR · 1926 · 10 DA NOITE":"BLACKMOOR · 1926 · 8 DA NOITE")))));
   const safe=clampToWalkable(d.player?.x??480,d.player?.y??515);
   state.player.x=safe.x;state.player.y=safe.y;
   state.journal=d.journal??[];state.inventory=d.inventory??[];state.objectFlags=d.objectFlags??{};state.player.entity.flags={...state.player.entity.flags,...(d.playerEntityFlags||{})};Object.values(rooms).forEach(room=>room.objects.forEach(o=>{o.flags={...(o.flags||{}),...(state.objectFlags[o.id]||{})}}));
@@ -1320,7 +1368,15 @@ function startPrologue(){
 }
 fitScreen();
 load();
-if(!state.journal.length)startPrologue();
+// Prévia removível da cena das 4h (policiais), só em memória: ?preview=officers
+if(new URLSearchParams(location.search).get("preview")==="officers"){
+ state.preview=true;state.story.afterFaint=true;state.story.blackLight=true;state.story.policeTalked=true;
+ state.room="police";state.player.x=560;state.player.y=505;
+ $("location-label").textContent=rooms.police.name;
+ setClock("BLACKMOOR · 1926 · 4H DA MANHÃ");
+ setTimeout(()=>showToast("PRÉVIA · DELEGACIA ÀS 4H"),600);
+}
+if(!state.journal.length&&!state.preview)startPrologue();
 canvas.addEventListener("pointerdown",e=>{
  if(state.panel||state.dialogue||state.cutscene)return;
  const r=canvas.getBoundingClientRect();let x=(e.clientX-r.left)/r.width*VIEW_W-VIEW_OFF;const y=(e.clientY-r.top)/r.height*H;
