@@ -22,7 +22,7 @@ const $=id=>document.getElementById(id);
 const freshStory=()=>({
  stage:"arrival",wifeMet:false,dinnerDone:false,slept:false,soundChecked:false,
  disappearanceSeen:false,windowChecked:false,traceChecked:false,symbolChecked:false,
- drawingSeen:false,drawingCollected:false,
+ drawingSeen:false,drawingCollected:false,dressed:false,
  photos:{summer:false,wedding:false,school:false,factory:false},portrait:false,fireplace:false,clock:false,letter:false
 });
 const state={
@@ -54,7 +54,7 @@ living:{name:"A CASA · SALA DE ESTAR",walk:{x:0,y:472,w:960,h:68},walkablePolyg
 {id:"drawing",type:"surface_object",x:670,y:400,r:26,label:"Desenho do aluno",hitRadius:58,hintX:670,hintY:495,approach:{mode:"floor_front",radius:85}},
 {id:"dinner",type:"furniture",x:695,y:435,r:58,label:"Mesa de jantar",hitRadius:76,touchX:695,touchY:475,touchRadius:45,hintX:695,hintY:520,approach:{mode:"nearest_walkable",radius:135}},
 {id:"bookcase",type:"furniture",x:532,y:380,r:42,label:"Cristaleira",hitRadius:68,hintX:532,hintY:425,approach:{mode:"floor_front",radius:100}},
-{id:"frontDoor",type:"door",x:35,y:380,touchX:60,touchY:490,r:48,label:"Porta de saída da casa",hitRadius:76,hintX:60,hintY:490,approach:{mode:"nearest_walkable",radius:40}},
+{id:"frontDoor",type:"door",x:35,y:380,touchX:60,touchY:490,touchRect:{x:-30,y:280,w:130,h:225},r:48,label:"Porta de saída da casa",hitRadius:76,hintX:60,hintY:490,approach:{mode:"nearest_walkable",radius:40}},
 {id:"hallDoor",type:"door",x:945,y:455,touchX:940,touchY:490,r:48,label:"Passagem para o corredor",hitRadius:72,hintX:920,hintY:490,approach:{mode:"nearest_walkable",radius:70}}
 ]},
 hall:{name:"A CASA · CORREDOR",walk:{x:20,y:500,w:920,h:40},walkablePolygon:[{x:20,y:500},{x:940,y:500},{x:940,y:540},{x:20,y:540}],colliders:[],objects:[
@@ -74,17 +74,17 @@ bedroom:{name:"A CASA · QUARTO DO CASAL",walk:{x:0,y:472,w:960,h:68},walkablePo
 {id:"bedroomPainting",type:"wall_object",x:222,y:230,r:38,label:"Quadro da costa",hitRadius:66,touchRadius:30,hintX:222,hintY:475,approach:{mode:"floor_front",radius:90}},
 {id:"dresser",type:"furniture",x:225,y:405,r:48,label:"Escrivaninha",hitRadius:76,hintX:225,hintY:475,approach:{mode:"floor_front",radius:70}},
 {id:"bedsideTable",type:"furniture",x:750,y:405,r:34,label:"Criado-mudo e livros",hitRadius:70,hintX:750,hintY:475,approach:{mode:"floor_front",radius:65}},
-{id:"wardrobe",type:"furniture",x:892,y:400,r:42,label:"Guarda-roupa",hitRadius:72,touchX:892,touchY:490,touchRadius:55,hintX:892,hintY:490,approach:{mode:"floor_front",radius:70}},
+{id:"wardrobe",type:"furniture",x:892,y:400,r:42,label:"Guarda-roupa",hitRadius:72,touchX:892,touchY:490,touchRadius:55,touchRect:{x:838,y:300,w:112,h:212},hintX:892,hintY:490,approach:{mode:"floor_front",radius:70}},
 {id:"bedroomHall",type:"door",x:35,y:350,touchX:75,touchY:485,r:42,label:"Porta para o corredor",hitRadius:78,hintX:75,hintY:485,approach:{mode:"nearest_walkable",radius:35}}
 ]},
 street1:{name:"BLACKMOOR · A RUA",walk:{x:0,y:460,w:960,h:46},walkablePolygon:[{x:0,y:460},{x:960,y:460},{x:960,y:506},{x:0,y:506}],colliders:[],objects:[
-{id:"policeDoor",type:"place",x:368,y:400,touchX:368,touchY:472,r:40,label:"Delegacia",hitRadius:70,touchRadius:42,hintX:368,hintY:472,approach:{mode:"nearest_walkable",radius:40}},
-{id:"lodgingsDoor",type:"place",x:605,y:405,touchX:605,touchY:472,r:40,label:"Last Light Lodgings",hitRadius:70,touchRadius:42,hintX:605,hintY:472,approach:{mode:"nearest_walkable",radius:40}}
+{id:"policeDoor",type:"place",x:368,y:400,touchX:368,touchY:472,touchRect:{x:333,y:360,w:70,h:115},r:40,label:"Delegacia",hitRadius:70,touchRadius:42,hintX:368,hintY:472,approach:{mode:"nearest_walkable",radius:40}},
+{id:"lodgingsDoor",type:"place",x:605,y:405,touchX:605,touchY:472,touchRect:{x:570,y:360,w:70,h:115},r:40,label:"Last Light Lodgings",hitRadius:70,touchRadius:42,hintX:605,hintY:472,approach:{mode:"nearest_walkable",radius:40}}
 ]},
 street2:{name:"BLACKMOOR · A RUA, MAIS ESCURA",walk:{x:0,y:460,w:960,h:46},walkablePolygon:[{x:0,y:460},{x:960,y:460},{x:960,y:506},{x:0,y:506}],colliders:[],objects:[
-{id:"barDoor",type:"place",x:128,y:405,touchX:128,touchY:472,r:40,label:"The Anchor",hitRadius:70,touchRadius:42,hintX:128,hintY:472,approach:{mode:"nearest_walkable",radius:40}},
-{id:"chemistDoor",type:"place",x:790,y:410,touchX:790,touchY:472,r:40,label:"Farmácia",hitRadius:70,touchRadius:42,hintX:790,hintY:472,approach:{mode:"nearest_walkable",radius:40}},
-{id:"ironGate",type:"place",x:945,y:420,touchX:940,touchY:472,r:38,label:"Portão de ferro",hitRadius:66,touchRadius:40,hintX:940,hintY:472,approach:{mode:"nearest_walkable",radius:40}}
+{id:"barDoor",type:"place",x:128,y:405,touchX:128,touchY:472,touchRect:{x:93,y:360,w:70,h:115},r:40,label:"The Anchor",hitRadius:70,touchRadius:42,hintX:128,hintY:472,approach:{mode:"nearest_walkable",radius:40}},
+{id:"chemistDoor",type:"place",x:790,y:410,touchX:790,touchY:472,touchRect:{x:755,y:360,w:70,h:115},r:40,label:"Farmácia",hitRadius:70,touchRadius:42,hintX:790,hintY:472,approach:{mode:"nearest_walkable",radius:40}},
+{id:"ironGate",type:"place",x:945,y:420,touchX:940,touchY:472,touchRect:{x:900,y:380,w:65,h:95},r:38,label:"Portão de ferro",hitRadius:66,touchRadius:40,hintX:940,hintY:472,approach:{mode:"nearest_walkable",radius:40}}
 ]}
 };
 
@@ -366,7 +366,10 @@ function nearestObject(x,y){
  const radiusByType={wall_object:22,surface_object:23,environment:25,furniture:26,door:28,character:30,clue:24,floor_clue:25};
  return rooms[state.room].objects.map(o=>{
   const tx=o.touchX??o.x,ty=o.touchY??o.y;
-  return {...o,d:Math.hypot(x-tx,y-ty),touchRadius:o.touchRadius??radiusByType[o.type]??24};
+  // Portas e móveis altos têm área de toque retangular sobre o desenho inteiro:
+  // tocar no corpo da porta funciona, não só no rodapé.
+  const r=o.touchRect,inRect=r&&x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h;
+  return {...o,d:inRect?0:Math.hypot(x-tx,y-ty),touchRadius:o.touchRadius??radiusByType[o.type]??24};
  }).filter(o=>o.interactive&&o.d<=o.touchRadius&&objectInScene(o)).sort((a,b)=>a.d-b.d)[0];
 }
 function transitionRoom(to){
