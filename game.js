@@ -302,6 +302,7 @@ function objectInScene(o){
  if(o.id==="baton")return !state.story.blackLight;
  if(o.id==="attendant")return !state.story.afterFaint;
  if(o.id==="officers")return !!state.story.afterFaint;
+ if(o.id==="uvBedroom")return !!state.story.afterFaint; // sem anel jogável: o quarto é cutscene; depois, só o pensamento
  if(o.id.startsWith("uv"))return !!state.story.blackLight&&state.story.disappearanceSeen;
  return true;
 }
@@ -463,6 +464,9 @@ function changeRoom(to){
   state.player.entity.flags.enteredBedroom=true;save();
   if(state.story.soundChecked&&!state.story.disappearanceSeen)revealDisappearance();
   else if(state.story.stage==="noise")say("ESPOSA","E então? Era alguma coisa? ...Você está me assustando com essa cara. Vai ver o que foi, eu fico aqui.");
+  // Marco das 3h: voltar ao quarto com a luz negra é cutscene, não ponto
+  // jogável. Fica pendente até o fade da porta terminar (render dispara).
+  if(state.story.blackLight&&state.story.disappearanceSeen&&!state.story.afterFaint)state.pendingBedroomCutscene=true;
  }
 }
 const OBJECT_EVENT_HANDLERS={
@@ -968,7 +972,7 @@ function talkPharmacist(){
    ["ATENDENTE","Pronto. Isso aí guarda o que o senhor escrever. O que estiver no caderno, aconteceu — pode confiar. O que não estiver... pode ser a noite brincando com a sua cabeça."],
    ["DETETIVE","E se eu não escrever a tempo?"],
    ["ATENDENTE","Então escreva depressa. E não perca esse caderno. Nesta cidade, esta noite, ele é a coisa mais lúcida que o senhor tem."]],
-   ()=>{st.symbolDrawn=true;addJournal("O símbolo no caderno","O atendente da farmácia desenhou um símbolo de proteção na capa do caderno. O que for registrado nele é real; o que não for, pode ser alucinação. O caderno virou o ponto de lucidez da noite.");showToast("SÍMBOLO DESENHADO NO CADERNO");save()});
+   ()=>{st.symbolDrawn=true;addJournal("O símbolo na capa do caderno","O atendente da farmácia desenhou um símbolo de proteção na capa do caderno de investigação dele. O que for registrado nele é real; o que não for, pode ser alucinação. O caderno virou o ponto de lucidez da noite.");showToast("SÍMBOLO DESENHADO NO CADERNO");save()});
   return;
  }
  if(st.blackLight){
@@ -1068,33 +1072,45 @@ function inspectUvBar(){
  sequence(lines,()=>{addJournal("Rastros no Anchor","Dentro do bar, a luz negra revela marcas por todo o assoalho, junto ao balcão e à porta dos fundos. Não foi uma passagem: foi frequência.");save()});
 }
 function inspectUvBedroom(){
+ // Depois do desmaio, tocar no quarto só traz o pensamento — sem anel, sem
+ // repetir a cena. Antes disso, quem dispara é a entrada no quarto.
  const st=state.story;
- if(st.afterFaint){
-  say("DETETIVE",st.symbolDrawn?"Os símbolos sumiram das paredes. Ou eu parei de enxergá-los. Confiro o caderno: o que escrevi continua lá. É nisso que eu confio agora.":"Os símbolos sumiram das paredes. Ou eu parei de enxergá-los. Não sei mais distinguir o que vi do que a noite me mostrou.");
-  return;
- }
- // O marco das 3h termina em casa: o quarto inteiro acende — e apaga ele.
+ if(!st.afterFaint)return;
+ say("DETETIVE",st.symbolDrawn?"Os desenhos continuam nas paredes, fracos, como tinta que só aparece com a luz certa. Confiro o caderno: o que escrevi continua lá. É nisso que eu confio agora.":"Os desenhos continuam nas paredes, fracos. Ou eu parei de enxergá-los direito. Não sei mais distinguir o que vi do que a noite me mostrou.");
+}
+// Cutscene do marco das 3h (direção do Rafa): ele chega ao quarto com a luz
+// negra, acende, os desenhos aparecem nas paredes, ele desmaia, fade out, e
+// acorda às 4h com os desenhos ainda no quarto. Não é jogável.
+function bedroomBlackLightCutscene(){
+ const st=state.story;
+ if(!st.blackLight||!st.disappearanceSeen||st.afterFaint||state.room!=="bedroom")return;
+ state.pendingBedroomCutscene=false;
+ state.player.path=[];state.player.moving=false;state.pendingObject=null;state.pendingRoom=null;
  runCutscene([
+  stepWalkDetective(500,518),
+  stepDo(()=>{state.player.dir="north"}),
   stepDialogue([
    ["DETETIVE","Se o rastro estava na rua e no bar, aqui em casa ele deve estar..."],
-   ["NARRAÇÃO","Ele ergue o bastão no quarto. A luz negra toca as paredes."],
-   ["NARRAÇÃO","E o quarto inteiro responde."]]),
-  stepDo(()=>{state.symbolsRevealed=true;revealTraces("bedroom")}),
-  stepWait(2.2),
+   ["NARRAÇÃO","Ele ergue o bastão no quarto escuro e acende a luz negra."]]),
+  stepDo(()=>{state.batonLit=true;state.symbolsRevealed=true;state.symbolsAlpha=0}),
+  stepSymbols(1,.45),
+  stepWait(1.6),
   stepDialogue([
-   ["DETETIVE","Símbolos. Em todas as paredes. No teto. Na cabeceira da cama dela."],
+   ["DETETIVE","Desenhos. Em todas as paredes. No teto. Na cabeceira da cama dela."],
    ["DETETIVE","Eles estiveram aqui. Não uma vez. Muitas. Observando a gente dormir."],
-   ["NARRAÇÃO","O brilho cresce além do que os olhos aguentam. Um zumbido, um cheiro de maré, e o chão some debaixo dele."]]),
+   ["NARRAÇÃO","O brilho violeta cresce além do que os olhos aguentam. Um zumbido, um cheiro de maré — e o chão some debaixo dele."]]),
   stepFade(1,.8),
-  stepDo(()=>{state.symbolsRevealed=false;state.story.tracesHome=true;state.story.afterFaint=true;state.story.stage="perception";
+  stepDo(()=>{state.batonLit=false;state.symbolsRevealed=false;state.symbolsAlpha=0;
+   st.tracesHome=true;st.afterFaint=true;st.stage="perception";
+   st.interacted=st.interacted||{};st.interacted.uvBedroom=true;
    state.player.x=560;state.player.y=520;state.player.dir="south";state.player.path=[];state.player.moving=false;
    setClock("BLACKMOOR · 1926 · 4H DA MANHÃ");
-   addJournal("O quarto cheio de símbolos","Com a luz negra, o quarto do casal se revelou coberto de símbolos — paredes, teto, cabeceira. Eles estiveram ali muitas vezes. A descarga o derrubou: ele desmaiou e acordou com a noite avançada. São 4h da manhã.");save()}),
+   addJournal("O quarto cheio de desenhos","Com a luz negra, o quarto do casal se revelou coberto de desenhos — paredes, teto, cabeceira. Eles estiveram ali muitas vezes. A descarga o derrubou: ele desmaiou e acordou com a noite avançada. São 4h da manhã, e os desenhos continuam no quarto, fracos.");save()}),
   stepDialogue([["NARRAÇÃO","Ele acorda no assoalho, com a boca seca e o coração disparado. A casa está quieta. Quieta demais."]]),
   stepFade(0,.8),
   stepDialogue([
    ["DETETIVE","Quanto tempo eu fiquei apagado? ...Quatro da manhã. Perdi uma hora."],
-   ["DETETIVE","Os símbolos sumiram. Ou eu é que parei de ver. Não sei mais o que é real nesta casa."],
+   ["DETETIVE","E os desenhos... continuam aqui. Fracos, nas paredes. Então não foi imaginação."],
    ["DETETIVE","Preciso de respostas. E preciso delas agora."]]),
   stepDo(()=>showToast("BLACKMOOR · 4H DA MANHÃ"))
  ]);
@@ -1532,6 +1548,7 @@ function drawCharacterEntity(kind,dir,frame,x,y,depth){
 // --- Animações de cena: esposa viva, jantar sentado, dormir com fade ---
 state.wifeAnim={x:480,y:512,dir:"south",mode:"idle",t:0,tx:480,ty:512,frame:0,frameT:0};
 state.cutscene=null;state.casual=false;state.fade=0;state.fadeTarget=0;state.sleeping=false;state.seated=false;
+state.symbolsRevealed=false;state.symbolsAlpha=0;state.batonLit=false;state.pendingBedroomCutscene=false;
 function wifeIdleFrame(t){ // ciclo bem calmo de 14s; a respiração é um balanço sutil no desenho
  const c=t%14;
  if(c<5)return 0;                              // respirando, olhando para frente
@@ -1557,6 +1574,9 @@ function stepFade(target,rate=1.4){return dt=>{state.fadeTarget=target;
  const dir=target>state.fade?1:-1;state.fade=Math.max(0,Math.min(1,state.fade+dir*dt*rate));
  return Math.abs(state.fade-target)<0.02}}
 function stepWait(sec){let t=0;return dt=>{t+=dt;return t>=sec}}
+function stepSymbols(target,rate=.45){return dt=>{const dir=target>state.symbolsAlpha?1:-1;
+ state.symbolsAlpha=Math.max(0,Math.min(1,state.symbolsAlpha+dir*dt*rate));
+ return Math.abs(state.symbolsAlpha-target)<0.02}}
 function stepDo(fn){return ()=>{fn();return true}}
 function stepDialogue(lines){let started=false,done=false;return ()=>{
  if(!started){started=true;sequence(lines,()=>{done=true})}
@@ -1826,7 +1846,7 @@ for(let i=1;i<=4;i++){const a=new Image();a.src="assets/source/character-frames/
 // Ponto de luz negra: anel violeta pulsante sobre o rastro, só com o bastão.
 function drawUvPoints(t){
  if(!state.story.blackLight)return;
- rooms[state.room].objects.filter(o=>o.id.startsWith("uv")).forEach(o=>{
+ rooms[state.room].objects.filter(o=>o.id.startsWith("uv")&&o.id!=="uvBedroom").forEach(o=>{
   const used=state.story.interacted?.[o.id];
   const pulse=.45+.3*Math.sin((t||0)/280);
   ctx.save();
@@ -1847,11 +1867,22 @@ function drawEyeSymbol(x,y,r,alpha){
 }
 function drawTraces(t){
  const now=performance.now();
- if(state.room==="bedroom"&&state.symbolsRevealed){
-  const pulse=.55+.3*Math.sin((t||0)/200);
-  const spots=[[180,180,26],[330,140,20],[480,190,30],[620,130,22],[760,180,28],[880,150,20],[250,300,22],[520,300,26],[700,290,20],[120,300,18],[880,300,24],[420,90,18]];
-  spots.forEach(([x,y,r],i)=>drawEyeSymbol(x,y,r,pulse*(0.7+0.3*Math.sin((t||0)/300+i))));
-  ctx.save();ctx.fillStyle="rgba(120,80,220,.12)";ctx.fillRect(0,0,960,540);ctx.restore();
+ if(state.room==="bedroom"&&(state.symbolsRevealed||(state.story.afterFaint&&state.story.tracesHome))){
+  // Na cutscene os desenhos acendem com a luz negra (symbolsAlpha); depois
+  // do desmaio eles ficam no quarto, fracos, de forma permanente.
+  const base=state.symbolsRevealed?state.symbolsAlpha:.20;
+  const pulse=base*(.75+.25*Math.sin((t||0)/200));
+  const spots=[[90,120,20],[180,90,24],[330,150,26],[450,100,20],[540,190,28],[880,140,24],[900,300,20],[120,330,22],[300,320,24],[470,300,20],[560,330,18],[400,230,18]];
+  spots.forEach(([x,y,r],i)=>drawEyeSymbol(x,y,r,Math.max(0,pulse*(0.7+0.3*Math.sin((t||0)/300+i)))));
+  ctx.save();ctx.fillStyle="rgba(120,80,220,"+(.12*base)+")";ctx.fillRect(0,0,960,540);ctx.restore();
+  if(state.batonLit){ // brilho violeta do bastão aceso na mão dele
+   const px=state.player.x,py=state.player.y-95;
+   const g=ctx.createRadialGradient(px,py,4,px,py,190);
+   g.addColorStop(0,"rgba(190,150,255,.34)");g.addColorStop(1,"rgba(190,150,255,0)");
+   ctx.save();ctx.globalCompositeOperation="lighter";ctx.fillStyle=g;
+   ctx.beginPath();ctx.arc(px,py,190,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle="rgba(220,195,255,.95)";ctx.beginPath();ctx.arc(px+16,py+6,4,0,Math.PI*2);ctx.fill();ctx.restore();
+  }
   return;
  }
  const tr=state.traceReveal;
@@ -1877,6 +1908,7 @@ function hallucinationScene(){
 function render(t){
  const dt=Math.min(.04,(t-state.lastTime)/1000||0);updateCutscene(dt);updateHusband(dt);updatePlayer(dt);drawRoom(t);
  ctx.save();ctx.translate(VIEW_OFF,0);drawSignAnimations(t);drawSceneEntities(t);drawTraces(t);drawUvPoints(t);drawGlows(t);ctx.restore();
+ if(state.pendingBedroomCutscene&&!state.cutscene&&!state.dialogue&&state.room==="bedroom")bedroomBlackLightCutscene();
  if(state.pendingHooded&&!state.cutscene&&!state.dialogue){state.pendingHooded=false;hoodedScene()}
  if(state.pendingHallucination&&!state.cutscene&&!state.dialogue&&!state.pendingHooded){state.pendingHallucination=false;hallucinationScene()}
  if(state.fade>0){ctx.save();ctx.fillStyle="rgba(2,3,6,"+state.fade+")";ctx.fillRect(0,0,VIEW_W,H);ctx.restore()}
@@ -1913,7 +1945,7 @@ function load(){
 // jogador para a sala de estar no ponto de chegada.
 function resetPrologue(){
  state.dialogueOnClose=null;state.dialogue=null;state.dialogueQueue=[];
- state.cutscene=null;state.hooded=null;state.pendingHooded=false;state.pendingHallucination=false;state.traceReveal=null;state.symbolsRevealed=false;state.seated=false;state.sleeping=false;state.casual=false;state.fade=0;state.fadeTarget=0;
+ state.cutscene=null;state.hooded=null;state.pendingHooded=false;state.pendingHallucination=false;state.traceReveal=null;state.symbolsRevealed=false;state.symbolsAlpha=0;state.batonLit=false;state.pendingBedroomCutscene=false;state.seated=false;state.sleeping=false;state.casual=false;state.fade=0;state.fadeTarget=0;
  state.wifeAnim={x:480,y:512,dir:"south",mode:"idle",t:0,tx:480,ty:512,frame:0,frameT:0};
  $("dialogue").classList.add("hidden");closePanel();
  state.room="living";state.husband={x:532,y:478,dir:1,frame:0,frameT:0,pause:0,idleT:0};
@@ -1955,6 +1987,7 @@ if(new URLSearchParams(location.search).get("preview")==="pharmacist"){
  setTimeout(()=>showToast("PRÉVIA · FARMÁCIA ÀS 4H"),600);
 }
 if(state.story.afterFaint&&!state.story.hallucinationSeen&&(state.room==="street1"||state.room==="street2"))state.pendingHallucination=true;
+if(state.room==="bedroom"&&state.story.blackLight&&state.story.disappearanceSeen&&!state.story.afterFaint&&!state.preview)state.pendingBedroomCutscene=true;
 if(state.story.hasKey&&!state.story.hoodedSeen&&state.room==="street2")state.pendingHooded=true;
 if(!state.journal.length&&!state.preview)startPrologue();
 canvas.addEventListener("pointerdown",e=>{
