@@ -1162,6 +1162,7 @@ for(let i=1;i<=4;i++){
  const e=new Image();e.src="assets/source/character-frames/drunk/idle-0"+i+".png?v=20261221p7";DRUNK_IDLE.push(e);
 }
 const BAR_COUNTER_IMG=new Image();BAR_COUNTER_IMG.src="assets/scenes/bar-counter.png?v=20261221p9";
+const BAR_BOX_IMG=new Image();BAR_BOX_IMG.src="assets/scenes/bar-box.png?v=20261221p10";
 function barOwnerFrame(t){const c=t%13;if(c<4)return 0;if(c<5.6)return 1;if(c<8.5)return 0;if(c<10.5)return 2;return 3}
 function girl1Frame(t){const c=t%9;if(c<2.6)return 0;if(c<4)return 1;if(c<6.2)return 2;if(c<7.4)return 3;return 0}
 function girl2Frame(t){const c=(t+3)%10;if(c<2.8)return 0;if(c<5)return 1;if(c<7.2)return 2;if(c<8.6)return 3;return 1}
@@ -1459,6 +1460,10 @@ function drawSceneEntities(t){
   entities.push({sortY:456,draw:()=>{ // tampo + frente do balcão sobre o dono
    const img=BAR_COUNTER_IMG;if(!img.complete||!img.naturalWidth)return;
    ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,470,318,490,164);ctx.restore();
+  }});
+  entities.push({sortY:457,draw:()=>{ // caixa sobre o balcão, na frente do dono
+   const img=BAR_BOX_IMG;if(!img.complete||!img.naturalWidth)return;
+   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,725,300,65,40);ctx.restore();
   }});
   // As duas juntas, à direita do dono, encostadas no balcão.
   drawNpc(GIRL1_IDLE,girl1Frame(t/1000),838,508,218);
