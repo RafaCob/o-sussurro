@@ -702,14 +702,14 @@ function talkAttendant(){
   ["DETETIVE","Boa noite. Preciso registrar um desaparecimento. Minha esposa foi levada de casa esta noite."],
   ["ATENDENTE","Mais um? Esses bêbados da noite não dão paz."],
   ["DETETIVE","Não estou bêbado. A janela estava aberta, havia água salgada no assoalho e um símbolo na parede. Ela gritou."],
-  ["ATENDENTE","Água salgada. Um símbolo. O senhor é o quinto esta noite com uma história dessas."],
-  ["DETETIVE","Quinto? Então outras mulheres desapareceram?"],
-  ["ATENDENTE","Outros maridos apareceram, isso sim. Todos de pijama, todos com a mesma conversa. De manhã a gente verifica."],
+  ["ATENDENTE","Água salgada. Um símbolo. O senhor andou bebendo, não andou?"],
+  ["DETETIVE","Não bebi nada. Estou dizendo que levaram minha esposa."],
+  ["ATENDENTE","Todo mundo que entra aqui de madrugada tem uma história. De manhã a gente verifica a sua."],
   ["DETETIVE","De manhã pode ser tarde demais."],
   ["ATENDENTE","Então o senhor que procure. Eu registro. É o que eu faço aqui."]
  ];
  if(state.story.blackLight)lines.push(["ATENDENTE","E devolva o que pegou do balcão quando terminar, ouviu?"]);
- sequence(lines,()=>{addJournal("A delegacia, por dentro","A atendente da noite não deu atenção ao relato: ele é o quinto marido a aparecer esta madrugada com a mesma história. Ninguém vai ajudar oficialmente.");save()});
+ sequence(lines,()=>{addJournal("A delegacia, por dentro","A atendente da noite não deu atenção ao relato: registrou sem acreditar em uma palavra. Ninguém vai ajudar oficialmente.");save()});
 }
 function takeBaton(){
  if(state.story.blackLight)return;
@@ -719,7 +719,7 @@ function takeBaton(){
   ["DETETIVE","O manual de investigação lá de casa falava disso: luz negra revela impressões digitais e fluidos que o olho não vê."],
   ["DETETIVE","Se quem levou minha esposa deixou um rastro, é com isto que eu vou enxergar."],
   ["NARRAÇÃO","Ele pega o bastão e sai depressa, antes que alguém resolva notar."]
- ],()=>{addItem("Bastão de luz negra","Um bastão que emite luz negra: revela impressões digitais, fluidos e rastros invisíveis a olho nu.");addJournal("Luz negra","Ele pegou o bastão de luz negra do balcão da delegacia. O manual de investigação dizia que ela revela o que o olho não vê. A noite avançou: são 3h da manhã.");setClock("BLACKMOOR · 1926 · 3H DA MANHÃ");showToast("BLACKMOOR · 3H DA MANHÃ");save()});
+ ],()=>{addItem("Bastão de luz negra","Um bastão que emite luz negra: revela impressões digitais, fluidos e rastros invisíveis a olho nu.","assets/items/bastao_luz_negra.png?v=20261221p4");addJournal("Luz negra","Ele pegou o bastão de luz negra do balcão da delegacia. O manual de investigação dizia que ela revela o que o olho não vê. A noite avançou: são 3h da manhã.");setClock("BLACKMOOR · 1926 · 3H DA MANHÃ");showToast("BLACKMOOR · 3H DA MANHÃ");save()});
 }
 function overhearOfficers(){
  if(state.story.officersHeard){
@@ -740,14 +740,14 @@ function overhearOfficers(){
   ["SARGENTO","Isso não sai desta sala. Se a cidade souber, vira pânico — e o inspetor arranca a nossa pele."],
   ["DETETIVE","(Só mulheres grávidas... Então a minha esposa não era o alvo. Não pode ter sido. Ela não estava grávida. Eu saberia. Eu... saberia, não saberia?)"]
  ];
- if(state.story.policeTalked)lines.splice(1,0,["DETETIVE","(Cinco maridos. Eu fui o quinto — e a atendente riu de todos nós.)"]);
+ if(state.story.policeTalked)lines.splice(1,0,["DETETIVE","(Cinco maridos. E a atendente me tratou como um bêbado qualquer.)"]);
  sequence(lines,()=>{addJournal("Só mulheres grávidas","Ouvindo dois policiais no canto da delegacia: as cinco mulheres levadas esta noite estavam grávidas. Todas. A esposa dele, que ele saiba, não estava — e é isso que não fecha.");save()});
 }
 function inspectNotices(){sequence([
  ["DETETIVE","Avisos, um cartaz de procurado, coisas perdidas. Nada sobre mulheres desaparecidas."],
- ["DETETIVE","Quatro maridos antes de mim, e nem uma linha neste quadro."]],
- ()=>addJournal("O quadro de avisos","O quadro da delegacia não traz nada sobre desaparecimentos, apesar de outros maridos já terem passado por lá esta noite."));}
-function inspectBench(){say("DETETIVE","Um banco duro para quem espera. Quantos maridos sentaram aqui esta noite, esperando alguém acreditar neles?")}
+ ["DETETIVE","Se alguém mais desapareceu esta noite, não é aqui que eu vou saber."]],
+ ()=>addJournal("O quadro de avisos","O quadro da delegacia não traz nada sobre desaparecimentos. Avisos velhos, um procurado, coisas perdidas."));}
+function inspectBench(){say("DETETIVE","Um banco duro para quem espera. Esperar aqui até de manhã não é uma opção.")}
 function inspectLodgingsDoor(){sequence([
  ["DETETIVE","Last Light Lodgings. A última luz."],
  ["DETETIVE","Uma janela acesa a esta hora. Quem dorme numa pensão acorda com qualquer barulho — e lembra dele."]],
@@ -984,6 +984,8 @@ function attendantFrame(t){const c=t%12;if(c<3)return 0;if(c<4.2)return 1;if(c<7
 function officer1Frame(t){const c=t%7;if(c<1.8)return 0;if(c<3.4)return 2;if(c<5)return 1;return 3}
 function officer2Frame(t){const c=(t+2.5)%8;if(c<2.4)return 0;if(c<3.6)return 1;if(c<5.6)return 0;if(c<6.8)return 2;return 3}
 const POLICE_COUNTER_IMG=new Image();POLICE_COUNTER_IMG.src="assets/scenes/police-counter.png?v=20261221p2";
+// Bastão de luz negra: asset separado sobre o balcão, removido ao ser pego.
+const BATON_IMG=new Image();BATON_IMG.src="assets/items/bastao_luz_negra.png?v=20261221p4";
 const CHARACTER_FRAMES={detective:{},wife:{}};
 const CHARACTER_DIRECTIONS=["north","south","east","west"];
 const CHARACTER_FRAME_COUNTS={detective:{north:8,south:8,east:6,west:6},wife:{north:4,south:4,east:4,west:4}};
@@ -1200,13 +1202,12 @@ function drawSceneEntities(t){
   entities.push({sortY:456,draw:()=>{
    const img=POLICE_COUNTER_IMG;if(!img.complete||!img.naturalWidth)return;
    ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,420,320,660,147.5);ctx.restore();
-   if(!state.story.blackLight){ // o bastão esquecido sobre o balcão
-    ctx.save();ctx.translate(625,324);ctx.rotate(-.06);
-    ctx.fillStyle="#14161c";ctx.strokeStyle="#3a4152";ctx.lineWidth=1.5;
-    ctx.beginPath();ctx.roundRect(-34,-5,68,10,5);ctx.fill();ctx.stroke();
-    const pulse=.55+.3*Math.sin(t/300);
-    ctx.fillStyle="rgba(150,110,255,"+pulse+")";ctx.beginPath();ctx.arc(30,0,4,0,Math.PI*2);ctx.fill();
-    ctx.restore();
+   if(!state.story.blackLight&&BATON_IMG.complete&&BATON_IMG.naturalWidth){ // o bastão esquecido sobre o balcão (asset próprio)
+    const pulse=.35+.2*Math.sin(t/300);
+    ctx.save();ctx.fillStyle="rgba(150,110,255,"+pulse+")";ctx.beginPath();ctx.ellipse(592,322,16,9,0,0,Math.PI*2);ctx.fill();ctx.restore();
+    ctx.save();ctx.translate(625,324);ctx.rotate(-.05);ctx.imageSmoothingEnabled=false;
+    const bw=84,bh=bw*(BATON_IMG.naturalHeight/BATON_IMG.naturalWidth);
+    ctx.drawImage(BATON_IMG,-bw/2,-bh/2,bw,bh);ctx.restore();
    }
   }});
  }
