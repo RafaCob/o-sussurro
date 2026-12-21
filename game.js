@@ -122,7 +122,7 @@ const state={
  player:{x:420,y:515,speed:112,dir:"south",moving:false,path:[],animFrame:0,animElapsed:0,idleTime:0},
  panel:null,dialogue:null,dialogueQueue:[],dialogueOnClose:null,pendingSequences:[],pendingToast:null,
  journal:[],inventory:[],story:freshStory(),toastTimer:0,lastTime:0,
- pendingObject:null,pendingRoom:null,objectFlags:{},started:false,preview:false,previewKind:null,startled:false
+ pendingObject:null,pendingRoom:null,pendingRoomTarget:null,objectFlags:{},started:false,preview:false,previewKind:null,startled:false
 };
 
 state.player.entity={id:"detective",kind:"character",properties:{role:"protagonist",age:32,occupation:"detetive particular",movement:"tap-to-walk",collisionAnchor:"feet"},flags:{controlled:true,arrivedHome:false,slept:false,wifeGone:false,heardNoise:false,enteredBedroom:false}};
@@ -146,8 +146,8 @@ living:{name:"A CASA · SALA DE ESTAR",walk:{x:0,y:472,w:960,h:68},walkablePolyg
 {id:"drawing",type:"surface_object",x:670,y:400,touchRect:{x:638,y:372,w:66,h:58},touchPriority:2,r:26,label:"Desenho da criança",hitRadius:58,hintX:670,hintY:495,approach:{mode:"floor_front",radius:85}},
 {id:"dinner",type:"furniture",x:760,y:435,touchRect:{x:620,y:347,w:280,h:165},r:58,label:"Mesa de jantar",hitRadius:76,touchX:760,touchY:475,touchRadius:45,hintX:695,hintY:520,approach:{mode:"nearest_walkable",radius:135}},
 {id:"bookcase",type:"furniture",x:532,y:380,touchRect:{x:455,y:277,w:155,h:215},r:42,label:"Estante",hitRadius:68,hintX:532,hintY:425,approach:{mode:"floor_front",radius:100}},
-{id:"frontDoor",type:"door",x:35,y:380,touchX:60,touchY:490,touchRect:{x:-24,y:287,w:118,h:195},r:48,label:"Porta da rua",hitRadius:76,hintX:60,hintY:490,approach:{mode:"nearest_walkable",radius:40}},
-{id:"hallDoor",type:"door",x:789,y:385,touchX:789,touchY:490,touchRect:{x:730,y:287,w:118,h:195},r:48,label:"Passagem para o corredor",hitRadius:72,hintX:789,hintY:490,approach:{mode:"nearest_walkable",radius:70}}
+{id:"frontDoor",type:"door",x:35,y:380,touchX:60,touchY:490,touchRect:{x:-24,y:287,w:118,h:253},r:48,label:"Porta da rua",hitRadius:76,hintX:60,hintY:490,approach:{mode:"nearest_walkable",radius:40}},
+{id:"hallDoor",type:"door",x:789,y:385,touchX:789,touchY:490,touchRect:{x:730,y:287,w:118,h:253},r:48,label:"Passagem para o corredor",hitRadius:72,hintX:789,hintY:490,approach:{mode:"nearest_walkable",radius:70}}
 ]},
 hall:{name:"A CASA · CORREDOR",walk:{x:20,y:500,w:920,h:40},walkablePolygon:[{x:20,y:500},{x:940,y:500},{x:940,y:540},{x:20,y:540}],colliders:[],objects:[
 {id:"livingDoor",type:"door",x:132,y:380,touchX:132,touchY:485,touchRect:{x:68,y:270,w:128,h:220},r:48,label:"Porta da sala de estar",hitRadius:76,hintX:132,hintY:485,approach:{mode:"nearest_walkable",radius:35}},
@@ -179,7 +179,7 @@ bedroom:{name:"A CASA · QUARTO DO CASAL",walk:{x:0,y:472,w:960,h:68},walkablePo
 {id:"wetTrail",type:"floor_clue",x:690,y:505,touchX:690,touchY:505,touchRect:{x:575,y:472,w:275,h:63},touchPriority:-1,r:42,label:"Rastro molhado no assoalho",hitRadius:80,touchRadius:52,hintX:690,hintY:510,approach:{mode:"nearest_walkable",radius:70}},
 {id:"uvBedroom",type:"clue",x:640,y:500,touchX:640,touchY:500,touchRect:{x:605,y:465,w:70,h:70},r:26,label:"Luz negra no quarto",hitRadius:60,touchRadius:40,hintX:640,hintY:500,approach:{mode:"nearest_walkable",radius:55}},
 {id:"wardrobe",type:"furniture",x:892,y:400,r:42,label:"Guarda-roupa",hitRadius:72,touchX:892,touchY:490,touchRadius:55,touchRect:{x:838,y:300,w:112,h:212},hintX:892,hintY:490,approach:{mode:"floor_front",radius:70}},
-{id:"bedroomHall",type:"door",x:35,y:350,touchX:35,touchY:485,touchRect:{x:-24,y:287,w:118,h:195},r:42,label:"Porta para o corredor",hitRadius:78,hintX:75,hintY:485,approach:{mode:"nearest_walkable",radius:35}}
+{id:"bedroomHall",type:"door",x:35,y:350,touchX:35,touchY:485,touchRect:{x:-24,y:287,w:118,h:253},r:42,label:"Porta para o corredor",hitRadius:78,hintX:75,hintY:485,approach:{mode:"nearest_walkable",radius:35}}
 ]},
 street1:{name:"BLACKMOOR · A RUA",walk:{x:0,y:460,w:960,h:30},walkablePolygon:[{x:0,y:460},{x:960,y:460},{x:960,y:490},{x:0,y:490}],colliders:[],objects:[
 {id:"policeDoor",type:"place",x:368,y:400,touchX:368,touchY:478,touchRect:{x:325,y:312,w:86,h:146},r:40,label:"Delegacia",hitRadius:70,touchRadius:42,hintX:368,hintY:478,approach:{mode:"nearest_walkable",radius:40}},
@@ -238,30 +238,33 @@ const ROOM_PORTALS={
  // balcão ou na parede ao lado nunca troca de cômodo. doorX/doorY é o
  // ponto do piso em frente à porta para onde ele caminha antes do fade.
  // edge: saídas pela borda da rua, que acompanham a largura da tela.
- living:[{id:"living_to_hall",x:730,y:287,w:118,h:195,to:"hall",doorX:789,doorY:520}],
+ living:[{id:"living_to_hall",x:730,y:287,w:118,h:253,to:"hall",doorX:789,doorY:520}],
  hall:[
-  {id:"hall_to_living",x:68,y:270,w:128,h:220,to:"living",doorX:132,doorY:520},
-  {id:"hall_to_kitchen",x:418,y:270,w:124,h:220,to:"kitchen",doorX:480,doorY:520},
-  {id:"hall_to_bedroom",x:764,y:270,w:128,h:220,to:"bedroom",doorX:828,doorY:520}
+  {id:"hall_to_living",x:68,y:270,w:128,h:270,to:"living",doorX:132,doorY:520},
+  {id:"hall_to_kitchen",x:418,y:270,w:124,h:270,to:"kitchen",doorX:480,doorY:520},
+  {id:"hall_to_bedroom",x:764,y:270,w:128,h:270,to:"bedroom",doorX:828,doorY:520}
  ],
- kitchen:[{id:"kitchen_to_hall",x:-101,y:173,w:179,h:313,to:"hall",doorX:35,doorY:505}],
- bedroom:[{id:"bedroom_to_hall",x:-24,y:287,w:118,h:195,to:"hall",doorX:35,doorY:520}],
+ kitchen:[{id:"kitchen_to_hall",x:-101,y:173,w:179,h:367,to:"hall",doorX:35,doorY:505}],
+ bedroom:[{id:"bedroom_to_hall",x:-24,y:287,w:118,h:253,to:"hall",doorX:35,doorY:520}],
  street1:[
-  {id:"street1_home",x:0,y:300,w:56,h:190,to:"living",doorX:28,doorY:478,edge:"left"},
-  {id:"street1_to_street2",x:904,y:300,w:56,h:190,to:"street2",doorX:932,doorY:478,edge:"right"}
+  {id:"street1_home",x:0,y:200,w:104,h:340,to:"living",doorX:40,doorY:478,edge:"left"},
+  {id:"street1_to_street2",x:856,y:200,w:104,h:340,to:"street2",doorX:920,doorY:478,edge:"right"}
  ],
- street2:[{id:"street2_to_street1",x:0,y:300,w:50,h:220,to:"street1",doorX:25,doorY:508,edge:"left"}],
- police:[{id:"police_to_street1",x:-95,y:85,w:140,h:395,to:"street1",doorX:25,doorY:505}],
- lodgings:[{id:"lodgings_to_street1",x:-95,y:85,w:140,h:395,to:"street1",doorX:25,doorY:505}],
- bar:[{id:"bar_to_street2",x:-95,y:85,w:140,h:395,to:"street2",doorX:25,doorY:505}],
- chemist:[{id:"chemist_to_street2",x:-95,y:85,w:140,h:395,to:"street2",doorX:25,doorY:505}]
+ street2:[{id:"street2_to_street1",x:0,y:200,w:104,h:340,to:"street1",doorX:40,doorY:508,edge:"left"}],
+ police:[{id:"police_to_street1",x:-95,y:85,w:160,h:455,to:"street1",doorX:25,doorY:505}],
+ lodgings:[{id:"lodgings_to_street1",x:-95,y:85,w:160,h:455,to:"street1",doorX:25,doorY:505}],
+ bar:[{id:"bar_to_street2",x:-95,y:85,w:160,h:455,to:"street2",doorX:25,doorY:505}],
+ chemist:[{id:"chemist_to_street2",x:-95,y:85,w:160,h:455,to:"street2",doorX:25,doorY:505}]
 };
 function portalAt(x,y){
  return (ROOM_PORTALS[state.room]||[]).filter(p=>!(p.id==="hall_to_kitchen"&&hasSlept()&&!state.story.soundChecked)).find(p=>{
-  // Saída pela borda: faixa estreita colada na borda da tela, em
-  // qualquer largura — nunca sobre a vitrine do prédio da esquina.
-  const x0=p.edge==="left"?-VIEW_OFF:(p.edge==="right"?W+VIEW_OFF-p.w:p.x);
-  const x1=p.edge==="left"?-VIEW_OFF+p.w:(p.edge==="right"?W+VIEW_OFF:p.x+p.w);
+  // Saída pela borda da rua (voltar para casa / trocar de trecho): faixa
+  // larga em coordenadas do jogo, da margem até ~104px da composição,
+  // em qualquer largura de tela e incluindo a calçada — tocar à esquerda
+  // na calçada ou nos prédios da esquina sempre volta. Objetos são
+  // checados antes do portal, então porta nenhuma é roubada por ele.
+  const x0=p.edge==="left"?-VIEW_OFF:(p.edge==="right"?W-104:p.x);
+  const x1=p.edge==="left"?104:(p.edge==="right"?W+VIEW_OFF:p.x+p.w);
   return x>=x0&&x<=x1&&y>=p.y&&y<=p.y+p.h;
  })||null;
 }
@@ -617,10 +620,21 @@ function moveTo(x,y,pending=null,pendingRoom=null){
  if(y<floor.y-16)return;
  const tx=Math.max(floor.x+5-VIEW_OFF,Math.min(floor.x+floor.w-5+VIEW_OFF,x));
  const ty=Math.max(floor.y+5,Math.min(floor.y+floor.h-5,y));
- const p=state.player,route=findPath(p.x,p.y,tx,ty);
- if(!route.length&&Math.hypot(p.x-tx,p.y-ty)>18){showToast("CAMINHO BLOQUEADO");return}
+ const p=state.player;let route=findPath(p.x,p.y,tx,ty);
+ if(!route.length&&Math.hypot(p.x-tx,p.y-ty)>18){
+  // Rota direta falhou (bloqueio dinâmico, ex.: marido no caminho):
+  // tenta via meio da faixa antes de desistir — voltar para casa ou
+  // trocar de trecho nunca pode depender de um caminho perfeito.
+  const midX=Math.max(floor.x+40,Math.min(floor.x+floor.w-40,(p.x+tx)/2)),midY=floor.y+floor.h-6;
+  const legA=findPath(p.x,p.y,midX,midY),legB=findPath(midX,midY,tx,ty);
+  if(legA.length&&legB.length)route=legA.concat(legB);
+ }
+ if(!route.length&&Math.hypot(p.x-tx,p.y-ty)>18){
+  if(pendingRoom){state.pendingObject=null;state.pendingRoom=null;transitionRoom(pendingRoom);return}
+  showToast("CAMINHO BLOQUEADO");return}
  p.path=route;p.moving=p.path.length>0;state.pendingObject=pending;state.pendingRoom=pendingRoom;
- if(!p.moving&&pendingRoom){state.pendingRoom=null;transitionRoom(pendingRoom);return}
+ state.pendingRoomTarget=pendingRoom?{x:tx,y:ty}:null;
+ if(!p.moving&&pendingRoom){state.pendingRoom=null;state.pendingRoomTarget=null;transitionRoom(pendingRoom);return}
  if(!p.moving&&pending){interact(pending);state.pendingObject=null}
 }
 function nearestObject(x,y){
@@ -651,7 +665,7 @@ function transitionRoom(to){
 function changeRoom(to){
  const from=state.room;if(!rooms[to]||to===from)return;
  state.room=to;
- const p=state.player;p.path=[];p.moving=false;state.pendingObject=null;state.pendingRoom=null;p.dir="south";
+ const p=state.player;p.path=[];p.moving=false;state.pendingObject=null;state.pendingRoom=null;state.pendingRoomTarget=null;p.dir="south";
  // Entradas posicionam o personagem ao lado da porta correspondente, não no extremo oposto do cômodo.
  const spawns={
   "living:hall":{x:110,y:520},
@@ -1402,7 +1416,7 @@ function bedroomBlackLightCutscene(){
  const st=state.story;
  if(!st.blackLight||!st.disappearanceSeen||st.afterFaint||state.room!=="bedroom")return;
  state.pendingBedroomCutscene=false;
- state.player.path=[];state.player.moving=false;state.pendingObject=null;state.pendingRoom=null;
+ state.player.path=[];state.player.moving=false;state.pendingObject=null;state.pendingRoom=null;state.pendingRoomTarget=null;
  runCutscene([
   stepWalkDetective(500,518),
   stepDo(()=>{state.player.dir="north"}),
@@ -1931,14 +1945,25 @@ function updatePlayer(dt){
   const target=p.path[0],dx=target.x-p.x,dy=target.y-p.y,d=Math.hypot(dx,dy),step=p.speed*dt;
   if(d<=step+1){p.x=target.x;p.y=target.y;p.path.shift()}else{p.x+=dx/d*step;p.y+=dy/d*step}
   p.moving=p.path.length>0;
-  if(!p.moving&&state.pendingRoom){const to=state.pendingRoom;state.pendingRoom=null;transitionRoom(to);return}
+  if(!p.moving&&state.pendingRoom){const to=state.pendingRoom;state.pendingRoom=null;state.pendingRoomTarget=null;transitionRoom(to);return}
   if(!p.moving&&state.pendingObject){const targetObject=state.pendingObject;state.pendingObject=null;interact(targetObject)}
   p.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?"east":"west"):(dy>0?"south":"north");
   if(p.moving){const frameInterval=(p.dir==="east"||p.dir==="west")?0.12:0.09;p.animElapsed+=dt;while(p.animElapsed>=frameInterval){p.animElapsed-=frameInterval;p.animFrame=(p.animFrame+1)%CHARACTER_FRAME_COUNTS.detective[p.dir];}}
  }
  // O tempo parado conta sempre que ele não está andando (antes, só contava dentro do passo).
  if(p.moving){p.idleTime=0}else{p.animFrame=0;p.animElapsed=0;p.idleTime+=dt;}
- if(!walkable(p.x,p.y)){const safe=clampToWalkable(p.x,p.y);p.x=safe.x;p.y=safe.y;p.path=[];p.moving=false;state.pendingObject=null;state.pendingRoom=null}
+ if(!walkable(p.x,p.y)){
+  // Bloqueio dinâmico (marido andando, poste) empurrou ele para fora da
+  // faixa: reposiciona sem cancelar a travessia de cômodo pendente —
+  // re-rota até a porta em vez de esquecer que ele estava voltando.
+  const safe=clampToWalkable(p.x,p.y);p.x=safe.x;p.y=safe.y;
+  if(state.pendingRoom&&state.pendingRoomTarget){
+   const route=findPath(p.x,p.y,state.pendingRoomTarget.x,state.pendingRoomTarget.y);
+   if(route.length){p.path=route;p.moving=true}
+   else if(Math.hypot(p.x-state.pendingRoomTarget.x,p.y-state.pendingRoomTarget.y)<70){const to=state.pendingRoom;state.pendingRoom=null;state.pendingRoomTarget=null;p.path=[];p.moving=false;transitionRoom(to)}
+   else{p.path=[];p.moving=false;state.pendingObject=null}
+  }else{p.path=[];p.moving=false;state.pendingObject=null;state.pendingRoom=null;state.pendingRoomTarget=null}
+ }
 }
 // Escala do detetive por cenário, medida contra as portas desenhadas:
 // casa porta ~195px e ele 174; rua trecho 1 portas ~111px, trecho 2 ~165px
@@ -2249,22 +2274,31 @@ function drawSignAnimations(t){
 
 const HOODED_WALK=[];
 for(let i=1;i<=4;i++)HOODED_WALK.push(lazyImage("assets/source/character-frames/hooded/walk-0"+i+".png?v=20261221p15",["hooded"]));
-// Ponto de luz negra: anel violeta pulsante sobre o rastro, só com o bastão.
+// Ponto de luz negra: só alguns símbolos espaçados, bem esfumados, quase
+// sumindo na calçada — sem anel, sem círculo, sem borda dura (Rafael:
+// o anel roxo estava agressivo demais na tela). O pulso é lento e fraco,
+// só o bastante para o olho encontrar; depois de revelado, quase some.
 function drawUvPoints(t){
  if(!state.story.blackLight)return;
- rooms[state.room].objects.filter(o=>o.id.startsWith("uv")&&o.id!=="uvBedroom").forEach(o=>{
+ rooms[state.room].objects.filter(o=>o.id.startsWith("uv")&&o.id!=="uvBedroom").forEach((o,oi)=>{
   const used=state.story.interacted?.[o.id];
-  const pulse=.45+.3*Math.sin((t||0)/280);
-  ctx.save();
-  ctx.strokeStyle="rgba(170,130,255,"+(used?.35:pulse)+")";ctx.lineWidth=2;
-  ctx.beginPath();ctx.ellipse(o.x,o.y,17,7,0,0,Math.PI*2);ctx.stroke();
-  ctx.fillStyle="rgba(200,170,255,"+(used?.4:.9)+")";
-  ctx.beginPath();ctx.arc(o.x,o.y-2,3,0,Math.PI*2);ctx.fill();
+  const breathe=.5+.5*Math.sin((t||0)/900+oi*1.7);
+  const base=used?.05:.10+.07*breathe;
+  // três símbolos espaçados ao longo do rastro, tamanhos diferentes
+  [[-34,3,6],[0,-2,8],[36,2,5.5]].forEach(([dx,dy,r],i)=>{
+   drawEyeSymbol(o.x+dx,o.y+dy,r,base*(1-i*.18),true);
+  });
+  // mancha esfumada sob eles, como umidade que a luz negra acorda
+  ctx.save();ctx.globalCompositeOperation="lighter";
+  const g=ctx.createRadialGradient(o.x,o.y,2,o.x,o.y,52);
+  g.addColorStop(0,"rgba(150,115,235,"+(base*.55)+")");g.addColorStop(1,"rgba(150,115,235,0)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(o.x,o.y,52,13,0,0,Math.PI*2);ctx.fill();
   ctx.restore();
  });
 }
-function drawEyeSymbol(x,y,r,alpha){
- ctx.save();ctx.strokeStyle="rgba(190,150,255,"+alpha+")";ctx.lineWidth=2;
+function drawEyeSymbol(x,y,r,alpha,smoky){
+ ctx.save();ctx.strokeStyle="rgba(190,150,255,"+alpha+")";ctx.lineWidth=smoky?1.3:2;
+ if(smoky){ctx.shadowColor="rgba(165,125,255,"+Math.min(1,alpha*2.2)+")";ctx.shadowBlur=7}
  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();
  ctx.beginPath();ctx.arc(x,y,r*.38,0,Math.PI*2);ctx.stroke();
  for(let i=0;i<5;i++){const a=i/5*Math.PI*2+.5;
@@ -2293,12 +2327,16 @@ function drawTraces(t){
  }
  const tr=state.traceReveal;
  if(!tr||tr.room!==state.room||now>tr.until)return;
- const fade=Math.min(1,(tr.until-now)/1500),pulse=(.6+.3*Math.sin((t||0)/240))*fade;
+ const fade=Math.min(1,(tr.until-now)/1500),pulse=(.34+.12*Math.sin((t||0)/520))*fade;
  const paths={street1:[[560,478],[620,474],[680,472],[745,470],[815,468]],street2:[[300,512],[370,508],[430,505],[540,506],[660,507],[790,508],[900,508]],bar:[[300,512],[400,508],[500,504],[600,502],[700,500],[800,502]]};
  (paths[state.room]||[]).forEach(([x,y],i)=>{
-  ctx.save();ctx.fillStyle="rgba(175,140,255,"+(pulse*.8)+")";
-  ctx.beginPath();ctx.ellipse(x,y,13,4.5,-.3,0,Math.PI*2);ctx.fill();ctx.restore();
-  if(i%2===0)drawEyeSymbol(x+16,y-14,7,pulse*.8);
+  // mancha úmida esfumada, sem borda: gradiente radial achatado
+  ctx.save();ctx.globalCompositeOperation="lighter";
+  const g=ctx.createRadialGradient(x,y,1,x,y,26);
+  g.addColorStop(0,"rgba(170,135,250,"+(pulse*.6)+")");g.addColorStop(1,"rgba(170,135,250,0)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,26,8,-.3,0,Math.PI*2);ctx.fill();ctx.restore();
+  // só alguns símbolos, espaçados, bem fracos
+  if(i%3===1)drawEyeSymbol(x+14,y-13,6.5,pulse,true);
  });
 }
 function hallucinationScene(){
@@ -2317,6 +2355,32 @@ function hallucinationScene(){
   ["DETETIVE","(Nada. Não há nada aqui sobre isso.)"]);
  lines.push(["DETETIVE","(A delegacia. Preciso chegar à delegacia e ouvir gente de verdade falando.)"]);
  sequence(lines,()=>{st.hallucinationSeen=true;state.hallucinationEye=false;save()},{defer:true});
+}
+// Bordas da rua: um respiro de luz quente na calçada e uma setinha
+// fantasma indicam a saída (esquerda do trecho 1 = voltar para casa, em
+// qualquer horário). Sem label flutuante, sem anel: só o suficiente para
+// o jogador saber que a rua continua — e que casa é para lá.
+function drawEdgeHints(t){
+ if(state.room!=="street1"&&state.room!=="street2")return;
+ const breathe=.5+.5*Math.sin((t||0)/1100);
+ const hint=(x,y,dir,strong)=>{
+  const a=(strong?.30:.16)+.10*breathe;
+  ctx.save();ctx.globalCompositeOperation="lighter";
+  const g=ctx.createRadialGradient(x,y,2,x,y,58);
+  g.addColorStop(0,"rgba(255,196,120,"+(a*.7)+")");g.addColorStop(1,"rgba(255,196,120,0)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,58,15,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle="rgba(255,220,165,"+a+")";ctx.lineWidth=2.4;ctx.lineCap="round";
+  ctx.shadowColor="rgba(255,196,120,"+a+")";ctx.shadowBlur=8;
+  const cx=x+dir*6*Math.sin((t||0)/700);
+  ctx.beginPath();
+  ctx.moveTo(cx-dir*7,y-34);ctx.lineTo(cx+dir*7,y-22);ctx.lineTo(cx-dir*7,y-10);
+  ctx.stroke();ctx.restore();
+ };
+ if(state.room==="street1"){
+  // casa: mais forte quando ele tem o bastão e ainda não desmaiou
+  hint(30,478,-1,state.story.blackLight&&!state.story.afterFaint);
+  hint(930,478,1,false);
+ }else hint(30,508,-1,false);
 }
 function drawHallucinationEye(t){
  if(!state.hallucinationEye)return;
@@ -2352,7 +2416,7 @@ function drawPostFaintDarkness(){
 }
 function render(t){
  const dt=Math.min(.04,(t-state.lastTime)/1000||0);updateCutscene(dt);updateHusband(dt);updatePlayer(dt);drawRoom(t);
- ctx.save();ctx.translate(VIEW_OFF,0);drawSignAnimations(t);drawWetTrail(t);drawSceneEntities(t);drawTraces(t);drawUvPoints(t);drawGlows(t);ctx.restore();
+ ctx.save();ctx.translate(VIEW_OFF,0);drawSignAnimations(t);drawWetTrail(t);drawSceneEntities(t);drawTraces(t);drawUvPoints(t);drawGlows(t);drawEdgeHints(t);ctx.restore();
  drawPostFaintDarkness();drawHallucinationEye(t);
  if(state.pendingBedroomCutscene&&!state.cutscene&&!state.dialogue&&!state.panel&&state.room==="bedroom")bedroomBlackLightCutscene();
  if(state.pendingHooded&&!state.cutscene&&!state.dialogue&&!state.panel){state.pendingHooded=false;hoodedScene()}
@@ -2516,7 +2580,7 @@ function resetPrologue(){
  state.room="living";state.husband={x:532,y:478,dir:1,frame:0,frameT:0,pause:0,idleT:0};
  const p=state.player;p.x=420;p.y=515;p.dir="south";p.moving=false;p.path=[];p.animFrame=0;p.animElapsed=0;p.idleTime=0;
  p.entity.flags={controlled:true,arrivedHome:false,slept:false,wifeGone:false,heardNoise:false,enteredBedroom:false};
- state.journal=[];state.inventory=[];state.story=freshStory();state.objectFlags={};state.started=false;state.pendingObject=null;state.pendingRoom=null;
+ state.journal=[];state.inventory=[];state.story=freshStory();state.objectFlags={};state.started=false;state.pendingObject=null;state.pendingRoom=null;state.pendingRoomTarget=null;
  Object.values(rooms).forEach(room=>room.objects.forEach(o=>{o.flags={...(OBJECT_DEFINITIONS[o.id]?.flags||{})}}));
  setRoomLabel("living");
  setClock("BLACKMOOR · 1926 · 8 DA NOITE",true);$("chapter-card").classList.add("hidden");
