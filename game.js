@@ -110,7 +110,7 @@ bar:{name:"BLACKMOOR · THE ANCHOR",walk:{x:0,y:462,w:960,h:63},walkablePolygon:
 {id:"bar_counter_footprint",ownerId:"barOwner",type:"furniture",x:455,y:445,w:505,h:20,blocksMovement:true},
 {id:"bar_table_footprint",ownerId:"drunk",type:"furniture",x:165,y:450,w:190,h:14,blocksMovement:true}
 ],objects:[
-{id:"barOwner",type:"character",x:720,y:330,touchX:720,touchY:300,touchRect:{x:650,y:235,w:140,h:110},r:44,label:"Dono do bar",hitRadius:76,touchRadius:60,hintX:720,hintY:500,approach:{mode:"floor_front",radius:70}},
+{id:"barOwner",type:"character",x:720,y:330,touchX:720,touchY:300,touchRect:{x:650,y:222,w:140,h:105},r:44,label:"Dono do bar",hitRadius:76,touchRadius:60,hintX:720,hintY:500,approach:{mode:"floor_front",radius:70}},
 {id:"girl1",type:"character",x:838,y:400,touchX:838,touchY:400,touchRect:{x:800,y:285,w:76,h:225},r:40,label:"Garota do bar",hitRadius:70,touchRadius:55,hintX:838,hintY:505,approach:{mode:"floor_front",radius:60}},
 {id:"girl2",type:"character",x:912,y:405,touchX:912,touchY:405,touchRect:{x:876,y:290,w:72,h:225},r:40,label:"Garota do bar",hitRadius:70,touchRadius:55,hintX:912,hintY:510,approach:{mode:"floor_front",radius:60}}
 ]}
@@ -1161,7 +1161,7 @@ for(let i=1;i<=4;i++){
  const d=new Image();d.src="assets/source/character-frames/smoker/idle-0"+i+".png?v=20261221p7";SMOKER_IDLE.push(d);
  const e=new Image();e.src="assets/source/character-frames/drunk/idle-0"+i+".png?v=20261221p7";DRUNK_IDLE.push(e);
 }
-const BAR_COUNTER_IMG=new Image();BAR_COUNTER_IMG.src="assets/scenes/bar-counter.png?v=20261221p7";
+const BAR_COUNTER_IMG=new Image();BAR_COUNTER_IMG.src="assets/scenes/bar-counter.png?v=20261221p9";
 function barOwnerFrame(t){const c=t%13;if(c<4)return 0;if(c<5.6)return 1;if(c<8.5)return 0;if(c<10.5)return 2;return 3}
 function girl1Frame(t){const c=t%9;if(c<2.6)return 0;if(c<4)return 1;if(c<6.2)return 2;if(c<7.4)return 3;return 0}
 function girl2Frame(t){const c=(t+3)%10;if(c<2.8)return 0;if(c<5)return 1;if(c<7.2)return 2;if(c<8.6)return 3;return 1}
@@ -1452,12 +1452,13 @@ function drawSceneEntities(t){
    ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,x-wd/2,baseY-hh,wd,hh);ctx.restore();
   }});
   drawNpc(DRUNK_IDLE,drunkFrame(t/1000),302,482,176,481); // sentado à mesa, sem interação
-  // Dono atrás do balcão: a base dele termina no fundo do balcão (y482),
-  // para os pés e a sombra não vazarem na frente dele.
-  drawNpc(BAROWNER_IDLE,barOwnerFrame(t/1000),720,482,252,455,true);
-  entities.push({sortY:456,draw:()=>{ // frente do balcão sobre o dono
+  // Dono mais ao fundo e um pouco menor (224px, base y446): o recorte do
+  // balcão inclui o tampo (desde y318), então a superfície, a caixa e o copo
+  // ficam na frente da barriga dele — ele lê atrás do balcão, não na frente.
+  drawNpc(BAROWNER_IDLE,barOwnerFrame(t/1000),720,446,224,455,true);
+  entities.push({sortY:456,draw:()=>{ // tampo + frente do balcão sobre o dono
    const img=BAR_COUNTER_IMG;if(!img.complete||!img.naturalWidth)return;
-   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,470,345,490,137);ctx.restore();
+   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,470,318,490,164);ctx.restore();
   }});
   // As duas juntas, à direita do dono, encostadas no balcão.
   drawNpc(GIRL1_IDLE,girl1Frame(t/1000),838,508,218);
