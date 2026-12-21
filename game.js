@@ -111,8 +111,8 @@ bar:{name:"BLACKMOOR · THE ANCHOR",walk:{x:0,y:462,w:960,h:63},walkablePolygon:
 {id:"bar_table_footprint",ownerId:"drunk",type:"furniture",x:165,y:450,w:190,h:14,blocksMovement:true}
 ],objects:[
 {id:"barOwner",type:"character",x:720,y:330,touchX:720,touchY:300,touchRect:{x:650,y:235,w:140,h:110},r:44,label:"Dono do bar",hitRadius:76,touchRadius:60,hintX:720,hintY:500,approach:{mode:"floor_front",radius:70}},
-{id:"girl1",type:"character",x:400,y:400,touchX:400,touchY:400,touchRect:{x:352,y:285,w:96,h:225},r:40,label:"Garota do bar",hitRadius:70,touchRadius:55,hintX:400,hintY:505,approach:{mode:"floor_front",radius:60}},
-{id:"girl2",type:"character",x:545,y:405,touchX:545,touchY:405,touchRect:{x:497,y:290,w:96,h:225},r:40,label:"Garota do bar",hitRadius:70,touchRadius:55,hintX:545,hintY:510,approach:{mode:"floor_front",radius:60}}
+{id:"girl1",type:"character",x:838,y:400,touchX:838,touchY:400,touchRect:{x:800,y:285,w:76,h:225},r:40,label:"Garota do bar",hitRadius:70,touchRadius:55,hintX:838,hintY:505,approach:{mode:"floor_front",radius:60}},
+{id:"girl2",type:"character",x:912,y:405,touchX:912,touchY:405,touchRect:{x:876,y:290,w:72,h:225},r:40,label:"Garota do bar",hitRadius:70,touchRadius:55,hintX:912,hintY:510,approach:{mode:"floor_front",radius:60}}
 ]}
 
 };
@@ -1445,20 +1445,23 @@ function drawSceneEntities(t){
   }});
  }
  if(state.room==="bar"){
-  const drawNpc=(frames,frame,x,baseY,h,sortY)=>entities.push({sortY:sortY??baseY,draw:()=>{
+  const drawNpc=(frames,frame,x,baseY,h,sortY,noShadow)=>entities.push({sortY:sortY??baseY,draw:()=>{
    const img=frames[frame];if(!img||!img.complete||!img.naturalWidth)return;
    const breathe=1+Math.sin(t/1000*1.2+x)*0.003,hh=h*breathe,wd=hh*(img.naturalWidth/img.naturalHeight);
-   ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(x,baseY,16,5,0,0,Math.PI*2);ctx.fill();ctx.restore();
+   if(!noShadow){ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(x,baseY,16,5,0,0,Math.PI*2);ctx.fill();ctx.restore();}
    ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,x-wd/2,baseY-hh,wd,hh);ctx.restore();
   }});
   drawNpc(DRUNK_IDLE,drunkFrame(t/1000),302,482,176,481); // sentado à mesa, sem interação
-  drawNpc(BAROWNER_IDLE,barOwnerFrame(t/1000),720,498,252,455);
+  // Dono atrás do balcão: a base dele termina no fundo do balcão (y482),
+  // para os pés e a sombra não vazarem na frente dele.
+  drawNpc(BAROWNER_IDLE,barOwnerFrame(t/1000),720,482,252,455,true);
   entities.push({sortY:456,draw:()=>{ // frente do balcão sobre o dono
    const img=BAR_COUNTER_IMG;if(!img.complete||!img.naturalWidth)return;
    ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,470,345,490,137);ctx.restore();
   }});
-  drawNpc(GIRL1_IDLE,girl1Frame(t/1000),400,508,218);
-  drawNpc(GIRL2_IDLE,girl2Frame(t/1000),545,512,218);
+  // As duas juntas, à direita do dono, encostadas no balcão.
+  drawNpc(GIRL1_IDLE,girl1Frame(t/1000),838,508,218);
+  drawNpc(GIRL2_IDLE,girl2Frame(t/1000),912,512,218);
  }
  if(state.room==="lodgings"){
   entities.push({sortY:455,draw:()=>{
