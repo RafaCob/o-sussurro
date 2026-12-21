@@ -87,38 +87,38 @@ street2:{name:"BLACKMOOR · A RUA, MAIS ESCURA",walk:{x:0,y:490,w:960,h:34},walk
 {id:"chemistDoor",type:"place",x:790,y:410,touchX:790,touchY:508,touchRect:{x:755,y:360,w:70,h:115},r:40,label:"Farmácia",hitRadius:70,touchRadius:42,hintX:790,hintY:508,approach:{mode:"nearest_walkable",radius:40}},
 {id:"ironGate",type:"place",x:945,y:420,touchX:940,touchY:508,touchRect:{x:900,y:380,w:65,h:95},r:38,label:"Portão de ferro",hitRadius:66,touchRadius:40,hintX:940,hintY:508,approach:{mode:"nearest_walkable",radius:40}}
 ]},
-police:{name:"BLACKMOOR · DELEGACIA",walk:{x:0,y:462,w:960,h:63},walkablePolygon:[{x:0,y:462},{x:960,y:462},{x:960,y:525},{x:0,y:525}],colliders:[
+police:{name:"BLACKMOOR · DELEGACIA",walk:{x:0,y:478,w:960,h:47},walkablePolygon:[{x:0,y:478},{x:960,y:478},{x:960,y:525},{x:0,y:525}],colliders:[
 {id:"counter_footprint",ownerId:"attendant",type:"furniture",x:430,y:445,w:650,h:20,blocksMovement:true},
 {id:"bench_footprint",ownerId:"bench",type:"furniture",x:70,y:452,w:235,h:12,blocksMovement:true}
 ],objects:[
-{id:"attendant",type:"character",x:755,y:330,touchX:755,touchY:300,touchRect:{x:690,y:240,w:130,h:95},r:44,label:"Atendente da noite",hitRadius:76,touchRadius:60,hintX:755,hintY:500,approach:{mode:"floor_front",radius:70}},
+{id:"attendant",type:"character",x:755,y:330,touchX:755,touchY:300,touchRect:{x:690,y:252,w:130,h:95},r:44,label:"Atendente da noite",hitRadius:76,touchRadius:60,hintX:755,hintY:500,approach:{mode:"floor_front",radius:70}},
 {id:"baton",type:"clue",x:625,y:322,touchX:625,touchY:322,touchRect:{x:580,y:295,w:90,h:52},r:26,label:"Bastão sobre o balcão",hitRadius:60,touchRadius:40,hintX:625,hintY:500,approach:{mode:"floor_front",radius:70}},
 {id:"notices",type:"wall_object",x:540,y:205,touchX:540,touchY:205,touchRect:{x:425,y:140,w:230,h:135},r:40,label:"Quadro de avisos",hitRadius:70,touchRadius:50,hintX:540,hintY:500,approach:{mode:"floor_front",radius:80}},
 {id:"officers",type:"character",x:315,y:380,touchX:315,touchY:380,touchRect:{x:195,y:255,w:245,h:250},r:60,label:"Dois policiais conversando",hitRadius:90,touchRadius:70,hintX:315,hintY:505,approach:{mode:"floor_front",radius:85}},
 {id:"bench",type:"furniture",x:185,y:400,touchX:185,touchY:400,touchRect:{x:65,y:330,w:245,h:135},r:40,label:"Banco da recepção",hitRadius:70,touchRadius:50,hintX:185,hintY:505,approach:{mode:"floor_front",radius:70}}
 ]},
-lodgings:{name:"BLACKMOOR · LAST LIGHT LODGINGS",walk:{x:0,y:462,w:960,h:63},walkablePolygon:[{x:0,y:462},{x:960,y:462},{x:960,y:525},{x:0,y:525}],colliders:[
+lodgings:{name:"BLACKMOOR · LAST LIGHT LODGINGS",walk:{x:0,y:478,w:960,h:47},walkablePolygon:[{x:0,y:478},{x:960,y:478},{x:960,y:525},{x:0,y:525}],colliders:[
 {id:"desk_footprint",ownerId:"owner",type:"furniture",x:590,y:445,w:370,h:20,blocksMovement:true},
 {id:"armchair_footprint",ownerId:"tea",type:"furniture",x:245,y:450,w:135,h:14,blocksMovement:true},
 {id:"tea_table_footprint",ownerId:"tea",type:"furniture",x:390,y:452,w:85,h:12,blocksMovement:true}
 ],objects:[
-{id:"owner",type:"character",x:800,y:330,touchX:800,touchY:290,touchRect:{x:735,y:235,w:130,h:105},r:44,label:"Dona da pensão",hitRadius:76,touchRadius:60,hintX:800,hintY:500,approach:{mode:"floor_front",radius:70}},
+{id:"owner",type:"character",x:800,y:330,touchX:800,touchY:290,touchRect:{x:735,y:247,w:130,h:105},r:44,label:"Dona da pensão",hitRadius:76,touchRadius:60,hintX:800,hintY:500,approach:{mode:"floor_front",radius:70}},
 {id:"register",type:"surface_object",x:770,y:322,touchX:770,touchY:322,touchRect:{x:700,y:298,w:140,h:52},r:26,label:"Livro de registro",hitRadius:56,touchRadius:40,hintX:770,hintY:500,approach:{mode:"floor_front",radius:70}},
 {id:"tea",type:"furniture",x:430,y:390,touchX:430,touchY:390,touchRect:{x:375,y:325,w:115,h:130},r:38,label:"Poltrona e chá",hitRadius:66,touchRadius:50,hintX:430,hintY:505,approach:{mode:"floor_front",radius:70}}
 ]},
-bar:{name:"BLACKMOOR · THE ANCHOR",walk:{x:0,y:462,w:960,h:63},walkablePolygon:[{x:0,y:462},{x:960,y:462},{x:960,y:525},{x:0,y:525}],colliders:[
+bar:{name:"BLACKMOOR · THE ANCHOR",walk:{x:0,y:478,w:960,h:47},walkablePolygon:[{x:0,y:478},{x:960,y:478},{x:960,y:525},{x:0,y:525}],colliders:[
 {id:"bar_counter_footprint",ownerId:"barOwner",type:"furniture",x:455,y:445,w:505,h:20,blocksMovement:true},
 {id:"bar_table_footprint",ownerId:"drunk",type:"furniture",x:165,y:450,w:190,h:14,blocksMovement:true}
 ],objects:[
-{id:"barOwner",type:"character",x:720,y:330,touchX:720,touchY:300,touchRect:{x:650,y:228,w:140,h:105},r:44,label:"Dono do bar",hitRadius:76,touchRadius:60,hintX:720,hintY:500,approach:{mode:"floor_front",radius:70}},
+{id:"barOwner",type:"character",x:720,y:330,touchX:720,touchY:300,touchRect:{x:650,y:244,w:140,h:105},r:44,label:"Dono do bar",hitRadius:76,touchRadius:60,hintX:720,hintY:500,approach:{mode:"floor_front",radius:70}},
 {id:"girl1",type:"character",x:838,y:400,touchX:838,touchY:400,touchRect:{x:800,y:285,w:76,h:225},r:40,label:"Garota do bar",hitRadius:70,touchRadius:55,hintX:838,hintY:505,approach:{mode:"floor_front",radius:60}},
 {id:"girl2",type:"character",x:912,y:405,touchX:912,touchY:405,touchRect:{x:876,y:290,w:72,h:225},r:40,label:"Garota do bar",hitRadius:70,touchRadius:55,hintX:912,hintY:510,approach:{mode:"floor_front",radius:60}}
 ]},
-chemist:{name:"BLACKMOOR · A FARMÁCIA",walk:{x:0,y:462,w:960,h:63},walkablePolygon:[{x:0,y:462},{x:960,y:462},{x:960,y:525},{x:0,y:525}],colliders:[
-{id:"chemist_counter_footprint",ownerId:"pharmacist",type:"furniture",x:300,y:445,w:520,h:20,blocksMovement:true},
+chemist:{name:"BLACKMOOR · A FARMÁCIA",walk:{x:0,y:478,w:960,h:47},walkablePolygon:[{x:0,y:478},{x:960,y:478},{x:960,y:525},{x:0,y:525}],colliders:[
+{id:"chemist_counter_footprint",ownerId:"pharmacist",type:"furniture",x:300,y:445,w:660,h:20,blocksMovement:true},
 {id:"chemist_drawers_footprint",ownerId:"carboys",type:"furniture",x:80,y:445,w:210,h:20,blocksMovement:true}
 ],objects:[
-{id:"pharmacist",type:"character",x:530,y:330,touchX:530,touchY:280,touchRect:{x:465,y:210,w:130,h:125},r:44,label:"Atendente da farmácia",hitRadius:76,touchRadius:60,hintX:530,hintY:500,approach:{mode:"floor_front",radius:70}},
+{id:"pharmacist",type:"character",x:530,y:330,touchX:530,touchY:280,touchRect:{x:465,y:232,w:130,h:110},r:44,label:"Atendente da farmácia",hitRadius:76,touchRadius:60,hintX:530,hintY:500,approach:{mode:"floor_front",radius:70}},
 {id:"carboys",type:"wall_object",x:712,y:160,touchX:712,touchY:160,touchRect:{x:635,y:105,w:155,h:110},r:40,label:"Garrafões coloridos",hitRadius:66,touchRadius:50,hintX:712,hintY:500,approach:{mode:"floor_front",radius:80}}
 ]}
 
@@ -1223,13 +1223,13 @@ for(let i=1;i<=4;i++){
 function attendantFrame(t){const c=t%12;if(c<3)return 0;if(c<4.2)return 1;if(c<7)return 3;if(c<8.6)return 2;return 0}
 function officer1Frame(t){const c=t%7;if(c<1.8)return 0;if(c<3.4)return 2;if(c<5)return 1;return 3}
 function officer2Frame(t){const c=(t+2.5)%8;if(c<2.4)return 0;if(c<3.6)return 1;if(c<5.6)return 0;if(c<6.8)return 2;return 3}
-const POLICE_COUNTER_IMG=new Image();POLICE_COUNTER_IMG.src="assets/scenes/police-counter.png?v=20261221p2";
+const POLICE_COUNTER_IMG=new Image();POLICE_COUNTER_IMG.src="assets/scenes/police-counter.png?v=20261221p13";
 // Marido da pensão andando na calçada e dona da pensão em repouso calmo.
 const HUSBAND_WALK=[],HUSBAND_IDLE=[],OWNER_IDLE=[];
 for(let i=1;i<=6;i++){const a=new Image();a.src="assets/source/character-frames/husband/walk-0"+i+".png?v=20261221p6";HUSBAND_WALK.push(a)}
 for(let i=1;i<=4;i++){const a=new Image();a.src="assets/source/character-frames/husband/idle-0"+i+".png?v=20261221p6";HUSBAND_IDLE.push(a)}
 for(let i=1;i<=4;i++){const a=new Image();a.src="assets/source/character-frames/owner/idle-0"+i+".png?v=20261221p5";OWNER_IDLE.push(a)}
-const LODGINGS_DESK_IMG=new Image();LODGINGS_DESK_IMG.src="assets/scenes/lodgings-desk.png?v=20261221p5";
+const LODGINGS_DESK_IMG=new Image();LODGINGS_DESK_IMG.src="assets/scenes/lodgings-desk.png?v=20261221p13";
 function ownerFrame(t){const c=t%14;if(c<4.5)return 0;if(c<7)return 1;if(c<9.5)return 0;if(c<11.5)return 2;if(c<12.8)return 3;return 0}
 // Bar: dono atrás do balcão, duas garotas, o bêbado sentado e o fumante da rua.
 const BAROWNER_IDLE=[],GIRL1_IDLE=[],GIRL2_IDLE=[],SMOKER_IDLE=[],DRUNK_IDLE=[];
@@ -1240,7 +1240,7 @@ for(let i=1;i<=4;i++){
  const d=new Image();d.src="assets/source/character-frames/smoker/idle-0"+i+".png?v=20261221p7";SMOKER_IDLE.push(d);
  const e=new Image();e.src="assets/source/character-frames/drunk/idle-0"+i+".png?v=20261221p7";DRUNK_IDLE.push(e);
 }
-const BAR_COUNTER_IMG=new Image();BAR_COUNTER_IMG.src="assets/scenes/bar-counter.png?v=20261221p9";
+const BAR_COUNTER_IMG=new Image();BAR_COUNTER_IMG.src="assets/scenes/bar-counter.png?v=20261221p13";
 const BAR_BOX_IMG=new Image();BAR_BOX_IMG.src="assets/scenes/bar-box.png?v=20261221p10";
 const BAR_GLASS_IMG=new Image();BAR_GLASS_IMG.src="assets/scenes/bar-glass.png?v=20261221p11";
 function barOwnerFrame(t){const c=t%13;if(c<4)return 0;if(c<5.6)return 1;if(c<8.5)return 0;if(c<10.5)return 2;return 3}
@@ -1251,7 +1251,7 @@ function drunkFrame(t){const c=t%12;if(c<3.5)return 0;if(c<5)return 1;if(c<7.5)r
 // Farmácia: atendente tatuado mexendo nas coisas do balcão.
 const PHARMACIST_IDLE=[];
 for(let i=1;i<=4;i++){const a=new Image();a.src="assets/source/character-frames/pharmacist/idle-0"+i+".png?v=20261221p12";PHARMACIST_IDLE.push(a)}
-const CHEMIST_COUNTER_IMG=new Image();CHEMIST_COUNTER_IMG.src="assets/scenes/chemist-counter.png?v=20261221p12";
+const CHEMIST_COUNTER_IMG=new Image();CHEMIST_COUNTER_IMG.src="assets/scenes/chemist-counter.png?v=20261221p13";
 function pharmacistFrame(t){const c=t%13;if(c<3.6)return 0;if(c<6.4)return 1;if(c<9)return 0;if(c<11)return 2;return 3}
 // O marido anda um trecho curto entre a delegacia e a pensão, em desespero:
 // vai, para um instante nas pontas, volta. Não é passeio, é espera.
@@ -1482,13 +1482,13 @@ function drawSceneEntities(t){
   // Atendente atrás do balcão, mexendo em papéis; de vez em quando levanta o olhar, desdenhosa.
   entities.push({sortY:455,draw:()=>{
    const img=ATTENDANT_PAPERS[attendantFrame(t/1000)]||ATTENDANT_IMG;if(!img.complete||!img.naturalWidth)return;
-   const breathe=1+Math.sin(t/1000*1.2)*0.003,h=235*breathe,wd=h*(img.naturalWidth/img.naturalHeight);
-   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,755-wd/2,478-h,wd,h);ctx.restore();
+   const breathe=1+Math.sin(t/1000*1.2)*0.003,h=232*breathe,wd=h*(img.naturalWidth/img.naturalHeight);
+   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,755-wd/2,484-h,wd,h);ctx.restore();
   }});
   }
   entities.push({sortY:456,draw:()=>{
    const img=POLICE_COUNTER_IMG;if(!img.complete||!img.naturalWidth)return;
-   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,420,320,660,147.5);ctx.restore();
+   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,420,320,660,170);ctx.restore();
    if(!state.story.blackLight&&BATON_IMG.complete&&BATON_IMG.naturalWidth){ // o bastão esquecido sobre o balcão (asset próprio)
     const pulse=.35+.2*Math.sin(t/300);
     ctx.save();ctx.fillStyle="rgba(150,110,255,"+pulse+")";ctx.beginPath();ctx.ellipse(592,322,16,9,0,0,Math.PI*2);ctx.fill();ctx.restore();
@@ -1542,10 +1542,10 @@ function drawSceneEntities(t){
   // pra alinhar com o balcão): o recorte do
   // balcão inclui o tampo (desde y318), então a superfície, a caixa e o copo
   // ficam na frente da barriga dele — ele lê atrás do balcão, não na frente.
-  drawNpc(BAROWNER_IDLE,barOwnerFrame(t/1000),720,456,224,455,true);
+  drawNpc(BAROWNER_IDLE,barOwnerFrame(t/1000),720,464,221,455,true);
   entities.push({sortY:456,draw:()=>{ // tampo + frente do balcão sobre o dono
    const img=BAR_COUNTER_IMG;if(!img.complete||!img.naturalWidth)return;
-   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,470,318,490,164);ctx.restore();
+   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,470,318,490,172);ctx.restore();
   }});
   entities.push({sortY:457,draw:()=>{ // caixa sobre o balcão, na frente do dono
    const img=BAR_BOX_IMG;if(!img.complete||!img.naturalWidth)return;
@@ -1565,8 +1565,8 @@ function drawSceneEntities(t){
   // almofariz, frascos, lamparina — na frente do corpo dele, nos 4 quadros.
   entities.push({sortY:455,draw:()=>{
    const img=PHARMACIST_IDLE[pharmacistFrame(t/1000)];if(!img||!img.complete||!img.naturalWidth)return;
-   const breathe=1+Math.sin(t/1000*1.15)*0.003,h=255*breathe,wd=h*(img.naturalWidth/img.naturalHeight);
-   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,530-wd/2,472-h,wd,h);ctx.restore();
+   const breathe=1+Math.sin(t/1000*1.15)*0.003,h=240*breathe,wd=h*(img.naturalWidth/img.naturalHeight);
+   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,530-wd/2,480-h,wd,h);ctx.restore();
   }});
   entities.push({sortY:456,draw:()=>{
    const img=CHEMIST_COUNTER_IMG;if(!img.complete||!img.naturalWidth)return;
@@ -1576,12 +1576,12 @@ function drawSceneEntities(t){
  if(state.room==="lodgings"){
   entities.push({sortY:455,draw:()=>{
    const img=OWNER_IDLE[ownerFrame(t/1000)];if(!img||!img.complete||!img.naturalWidth)return;
-   const breathe=1+Math.sin(t/1000*1.1)*0.003,h=238*breathe,wd=h*(img.naturalWidth/img.naturalHeight);
-   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,800-wd/2,482-h,wd,h);ctx.restore();
+   const breathe=1+Math.sin(t/1000*1.1)*0.003,h=234*breathe,wd=h*(img.naturalWidth/img.naturalHeight);
+   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,800-wd/2,487-h,wd,h);ctx.restore();
   }});
   entities.push({sortY:456,draw:()=>{
    const img=LODGINGS_DESK_IMG;if(!img.complete||!img.naturalWidth)return;
-   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,590,317.5,490,162.5);ctx.restore();
+   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,590,317.5,490,172.5);ctx.restore();
   }});
  }
  if(state.seated){
