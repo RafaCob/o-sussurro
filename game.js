@@ -59,6 +59,7 @@ function roomAssetGroups(room){
  const st=state.story,g=["detective"];
  if(room==="living"){g.push("living","livingFurniture");if(!st.dinnerDone)g.push("wifeIdle");if(st.slept&&!st.dressed)g.push("casual")}
  else if(room==="hall"){g.push("hall");if(st.slept&&!st.dressed)g.push("casual")}
+ else if(room==="kitchen"){g.push("kitchen");if(!st.dinnerDone)g.push("wifeIdle");if(st.slept&&!st.dressed)g.push("casual")}
  else if(room==="bedroom"){
   const after=st.disappearanceSeen||st.soundChecked;
   g.push(after?"bedroomAfter":"bedroomBefore","bedroomFurniture");
@@ -66,11 +67,11 @@ function roomAssetGroups(room){
   if(st.dinnerDone&&!st.disappearanceSeen)g.push("wifePajama");
   if(st.dinnerDone&&!st.dressed)g.push("casual");
  }
- else if(room==="street1")g.push("street1");
- else if(room==="street2"){g.push("street2");if(st.hasKey&&!st.hoodedSeen)g.push("hooded")}
+ else if(room==="street1")g.push("street1","expressions");
+ else if(room==="street2"){g.push("street2","expressions");if(st.hasKey&&!st.hoodedSeen)g.push("hooded")}
  else if(room==="police"){g.push("police");if(st.afterFaint)g.push("officers");else{g.push("attendant");if(!st.blackLight)g.push("baton")}}
  else if(room==="lodgings")g.push("lodgings");
- else if(room==="bar")g.push("bar");
+ else if(room==="bar")g.push("bar","expressions");
  else if(room==="chemist")g.push("chemist");
  return g;
 }
@@ -87,7 +88,7 @@ function openRoomWithFade(room){
  state.fade=1;state.fadeTarget=1;
  ensureRoomAssets(room).then(()=>{state.fadeTarget=0;preloadAdjacent(room)});
 }
-const ADJACENT_ROOMS={living:["hall","street1"],hall:["living","bedroom"],bedroom:["hall"],street1:["living","street2","police","lodgings"],street2:["street1","bar","chemist"],police:["street1"],lodgings:["street1"],bar:["street2"],chemist:["street2"]};
+const ADJACENT_ROOMS={living:["hall","street1"],hall:["living","bedroom","kitchen"],bedroom:["hall"],kitchen:["hall"],street1:["living","street2","police","lodgings"],street2:["street1","bar","chemist"],police:["street1"],lodgings:["street1"],bar:["street2"],chemist:["street2"]};
 let preloadTimer=0;
 function preloadAdjacent(room){
  clearTimeout(preloadTimer);
@@ -104,7 +105,7 @@ function preloadAdjacent(room){
 const freshStory=()=>({
  stage:"arrival",clockRank:0,leftHome:false,wifeMet:false,dinnerDone:false,slept:false,soundChecked:false,
  disappearanceSeen:false,windowChecked:false,traceChecked:false,symbolChecked:false,
- drawingSeen:false,drawingCollected:false,dressed:false,policeTalked:false,blackLight:false,afterFaint:false,officersHeard:false,husbandTalked:false,ownerTalked:false,barOwnerTalked:false,girl1Talked:false,girl2Talked:false,pharmacistTalkedBeforeFaint:false,pharmacistTalked230:false,pharmacistTalked3h:false,pharmacistMetLate:false,symbolDrawn:false,tracesStreet1:false,tracesStreet2:false,tracesBar:false,tracesHome:false,hallucinationSeen:false,barConfronted:false,hasKey:false,hoodedSeen:false,gateOpened:false,
+ drawingSeen:false,drawingCollected:false,dressed:false,wetTrailChecked:false,policeTalked:false,blackLight:false,afterFaint:false,officersHeard:false,husbandTalked:false,ownerTalked:false,barOwnerTalked:false,girl1Talked:false,girl2Talked:false,pharmacistTalkedBeforeFaint:false,pharmacistTalked230:false,pharmacistTalked3h:false,pharmacistMetLate:false,symbolDrawn:false,tracesStreet1:false,tracesStreet2:false,tracesBar:false,tracesHome:false,hallucinationSeen:false,barConfronted:false,hasKey:false,hoodedSeen:false,gateOpened:false,
  photos:{summer:false,factory:false},portrait:false,fireplace:false,clock:false,letter:false,bookcaseRead:false,barProofHint:false,ownerDelegaciaHint:false,interacted:{}
 });
 // Ordem da noite: stage e relógio só avançam, nunca regridem (voltar para
@@ -152,6 +153,16 @@ hall:{name:"A CASA · CORREDOR",walk:{x:20,y:500,w:920,h:40},walkablePolygon:[{x
 {id:"livingDoor",type:"door",x:132,y:380,touchX:132,touchY:485,touchRect:{x:68,y:270,w:128,h:220},r:48,label:"Porta da sala de estar",hitRadius:76,hintX:132,hintY:485,approach:{mode:"nearest_walkable",radius:35}},
 {id:"noise",type:"clue",x:480,y:345,touchRect:{x:418,y:270,w:124,h:220},r:48,label:"Porta do fundo do corredor · investigar o ruído",hitRadius:78,hintX:480,hintY:475,approach:{mode:"floor_front",radius:90}},
 {id:"bedroomDoor",type:"door",x:828,y:380,touchX:828,touchY:485,touchRect:{x:764,y:270,w:128,h:220},r:48,label:"Porta do quarto do casal",hitRadius:76,hintX:828,hintY:485,approach:{mode:"nearest_walkable",radius:35}}]},
+kitchen:{name:"A CASA · COZINHA",walk:{x:0,y:478,w:960,h:47},walkablePolygon:[{x:0,y:478},{x:960,y:478},{x:960,y:525},{x:0,y:525}],colliders:[
+{id:"kitchen_stove_footprint",ownerId:"kitchenStove",type:"furniture",x:150,y:448,w:180,h:38,blocksMovement:true},
+{id:"kitchen_table_footprint",ownerId:"kitchenTable",type:"furniture",x:410,y:452,w:170,h:34,blocksMovement:true},
+{id:"kitchen_sink_footprint",ownerId:"kitchenSink",type:"furniture",x:700,y:448,w:230,h:38,blocksMovement:true}
+],objects:[
+{id:"kitchenStove",type:"furniture",x:233,y:415,touchRect:{x:130,y:300,w:206,h:205},r:48,label:"Fogão a lenha",hitRadius:76,hintX:233,hintY:505,approach:{mode:"floor_front",radius:80}},
+{id:"kitchenTable",type:"furniture",x:494,y:428,touchRect:{x:372,y:330,w:245,h:180},r:48,label:"Mesa da cozinha",hitRadius:76,hintX:494,hintY:512,approach:{mode:"nearest_walkable",radius:95}},
+{id:"kitchenSink",type:"furniture",x:810,y:400,touchRect:{x:700,y:300,w:220,h:205},r:48,label:"Pia da cozinha",hitRadius:76,hintX:810,hintY:505,approach:{mode:"floor_front",radius:80}},
+{id:"kitchenShelf",type:"wall_object",x:768,y:160,touchRect:{x:629,y:70,w:278,h:180},touchPriority:2,r:42,label:"Prateleira de louças",hitRadius:70,hintX:768,hintY:505,approach:{mode:"floor_front",radius:85}}
+]},
 bedroom:{name:"A CASA · QUARTO DO CASAL",walk:{x:0,y:472,w:960,h:68},walkablePolygon:[{x:0,y:472},{x:960,y:472},{x:960,y:540},{x:0,y:540}],colliders:[
 {id:"dresser_collision",ownerId:"dresser",type:"furniture",x:125,y:450,w:200,h:62,blocksMovement:true},
 {id:"bed_collision",ownerId:"bed",type:"furniture",x:368,y:455,w:255,h:44,blocksMovement:true},
@@ -165,6 +176,7 @@ bedroom:{name:"A CASA · QUARTO DO CASAL",walk:{x:0,y:472,w:960,h:68},walkablePo
 {id:"bedroomPainting",type:"wall_object",x:222,y:230,touchRect:{x:148,y:162,w:148,h:116},r:38,label:"Quadro da costa",hitRadius:66,touchRadius:30,hintX:222,hintY:475,approach:{mode:"floor_front",radius:90}},
 {id:"dresser",type:"furniture",x:225,y:405,touchRect:{x:110,y:380,w:230,h:150},r:48,label:"Escrivaninha",hitRadius:76,hintX:225,hintY:475,approach:{mode:"floor_front",radius:70}},
 {id:"bedsideTable",type:"furniture",x:750,y:405,touchRect:{x:685,y:442,w:135,h:88},touchPriority:2,r:34,label:"Criado-mudo e livros",hitRadius:70,hintX:750,hintY:475,approach:{mode:"floor_front",radius:65}},
+{id:"wetTrail",type:"floor_clue",x:690,y:505,touchX:690,touchY:505,touchRect:{x:575,y:472,w:275,h:63},touchPriority:-1,r:42,label:"Rastro molhado no assoalho",hitRadius:80,touchRadius:52,hintX:690,hintY:510,approach:{mode:"nearest_walkable",radius:70}},
 {id:"uvBedroom",type:"clue",x:640,y:500,touchX:640,touchY:500,touchRect:{x:605,y:465,w:70,h:70},r:26,label:"Luz negra no quarto",hitRadius:60,touchRadius:40,hintX:640,hintY:500,approach:{mode:"nearest_walkable",radius:55}},
 {id:"wardrobe",type:"furniture",x:892,y:400,r:42,label:"Guarda-roupa",hitRadius:72,touchX:892,touchY:490,touchRadius:55,touchRect:{x:838,y:300,w:112,h:212},hintX:892,hintY:490,approach:{mode:"floor_front",radius:70}},
 {id:"bedroomHall",type:"door",x:35,y:350,touchX:35,touchY:485,touchRect:{x:-24,y:287,w:118,h:195},r:42,label:"Porta para o corredor",hitRadius:78,hintX:75,hintY:485,approach:{mode:"nearest_walkable",radius:35}}
@@ -229,8 +241,10 @@ const ROOM_PORTALS={
  living:[{id:"living_to_hall",x:730,y:287,w:118,h:195,to:"hall",doorX:789,doorY:520}],
  hall:[
   {id:"hall_to_living",x:68,y:270,w:128,h:220,to:"living",doorX:132,doorY:520},
+  {id:"hall_to_kitchen",x:418,y:270,w:124,h:220,to:"kitchen",doorX:480,doorY:520},
   {id:"hall_to_bedroom",x:764,y:270,w:128,h:220,to:"bedroom",doorX:828,doorY:520}
  ],
+ kitchen:[{id:"kitchen_to_hall",x:-101,y:173,w:179,h:313,to:"hall",doorX:35,doorY:505}],
  bedroom:[{id:"bedroom_to_hall",x:-24,y:287,w:118,h:195,to:"hall",doorX:35,doorY:520}],
  street1:[
   {id:"street1_home",x:0,y:300,w:56,h:190,to:"living",doorX:28,doorY:478,edge:"left"},
@@ -243,7 +257,7 @@ const ROOM_PORTALS={
  chemist:[{id:"chemist_to_street2",x:-95,y:85,w:140,h:395,to:"street2",doorX:25,doorY:505}]
 };
 function portalAt(x,y){
- return (ROOM_PORTALS[state.room]||[]).find(p=>{
+ return (ROOM_PORTALS[state.room]||[]).filter(p=>!(p.id==="hall_to_kitchen"&&hasSlept()&&!state.story.soundChecked)).find(p=>{
   // Saída pela borda: faixa estreita colada na borda da tela, em
   // qualquer largura — nunca sobre a vitrine do prédio da esquina.
   const x0=p.edge==="left"?-VIEW_OFF:(p.edge==="right"?W+VIEW_OFF-p.w:p.x);
@@ -484,7 +498,7 @@ function lateFirstLine(kind){
 function objectInScene(o){
  if(o.id==="noise")return hasSlept()&&!state.story.soundChecked;
  if(o.id==="wife")return !hasSlept()&&!state.story.disappearanceSeen&&!state.story.dinnerDone;
- if(o.id==="trace"||o.id==="symbol")return state.story.disappearanceSeen;
+ if(o.id==="trace"||o.id==="symbol"||o.id==="wetTrail")return state.story.disappearanceSeen;
  if(o.id==="drawing")return !state.story.drawingCollected;
  if(o.id==="baton")return !state.story.blackLight;
  if(o.id==="attendant")return !state.story.afterFaint;
@@ -644,6 +658,8 @@ function changeRoom(to){
   "hall:living":{x:900,y:520},
   "hall:bedroom":{x:105,y:520},
   "bedroom:hall":{x:850,y:520},
+  "hall:kitchen":{x:110,y:520},
+  "kitchen:hall":{x:480,y:520},
   "living:street1":{x:120,y:478},
   "street1:living":{x:110,y:520},
   "street1:street2":{x:95,y:508},
@@ -706,7 +722,7 @@ const OBJECT_EVENT_HANDLERS={
  talkAttendant:()=>talkAttendant(),overhearOfficers:()=>overhearOfficers(),talkHusband:()=>talkHusband(),talkOwner:()=>talkOwner(),inspectRegister:()=>inspectRegister(),inspectTea:()=>inspectTea(),talkBarOwner:()=>talkBarOwner(),talkGirl1:()=>talkGirl1(),talkGirl2:()=>talkGirl2(),talkPharmacist:()=>talkPharmacist(),inspectCarboys:()=>inspectCarboys(),
  takeBaton:()=>takeBaton(),
  inspectNotices:()=>inspectNotices(),
- inspectBench:()=>inspectBench()
+ inspectBench:()=>inspectBench(),inspectWetTrail:()=>inspectWetTrail(),inspectKitchenStove:()=>inspectKitchenStove(),inspectKitchenTable:()=>inspectKitchenTable(),inspectKitchenSink:()=>inspectKitchenSink(),inspectKitchenShelf:()=>inspectKitchenShelf()
 };
 const OBJECT_EVENT_BY_ID={
  wife:"talkToWife",fire:"inspectFire",bookcase:"inspectBookcase",photoSummer:"inspectPhotoSummer",
@@ -714,7 +730,7 @@ const OBJECT_EVENT_BY_ID={
  dinner:"startDinner",bed:"startNight",noise:"investigateNoise",window:"inspectWindow",
  trace:"inspectTrace",symbol:"inspectSymbol",bedroomPainting:"inspectBedroomPainting",
  dresser:"inspectDresser",bedsideTable:"inspectBedsideTable",wardrobe:"inspectWardrobe",frontDoor:"inspectFrontDoor",
- policeDoor:"inspectPoliceDoor",lodgingsDoor:"inspectLodgingsDoor",barDoor:"inspectBarDoor",chemistDoor:"inspectChemistDoor",ironGate:"inspectIronGate",uvStreet1:"inspectUvStreet1",uvStreet2:"inspectUvStreet2",uvBar:"inspectUvBar",uvBedroom:"inspectUvBedroom",attendant:"talkAttendant",officers:"overhearOfficers",baton:"takeBaton",notices:"inspectNotices",bench:"inspectBench",husband:"talkHusband",owner:"talkOwner",register:"inspectRegister",tea:"inspectTea",barOwner:"talkBarOwner",girl1:"talkGirl1",girl2:"talkGirl2",pharmacist:"talkPharmacist",carboys:"inspectCarboys"
+ policeDoor:"inspectPoliceDoor",lodgingsDoor:"inspectLodgingsDoor",barDoor:"inspectBarDoor",chemistDoor:"inspectChemistDoor",ironGate:"inspectIronGate",uvStreet1:"inspectUvStreet1",uvStreet2:"inspectUvStreet2",uvBar:"inspectUvBar",uvBedroom:"inspectUvBedroom",attendant:"talkAttendant",officers:"overhearOfficers",baton:"takeBaton",notices:"inspectNotices",bench:"inspectBench",husband:"talkHusband",owner:"talkOwner",register:"inspectRegister",tea:"inspectTea",barOwner:"talkBarOwner",girl1:"talkGirl1",girl2:"talkGirl2",pharmacist:"talkPharmacist",carboys:"inspectCarboys",wetTrail:"inspectWetTrail",kitchenStove:"inspectKitchenStove",kitchenTable:"inspectKitchenTable",kitchenSink:"inspectKitchenSink",kitchenShelf:"inspectKitchenShelf"
 };
 // Ponto já visitado: a luz de interação some depois da primeira vez.
 function everInteracted(o){
@@ -730,10 +746,11 @@ function interact(o){
 }
 
 function talkToWife(){
+ setWifeExpression("warm",16);
  if(!state.story.wifeMet){
   state.story.wifeMet=true;
   sequence([
-   ["ESPOSA","Aí está você. Já estava começando a achar que a noite tinha levado meu detetive favorito."],
+   ["ESPOSA","Luke, aí está você. Já estava começando a achar que a noite tinha levado meu detetive favorito."],
    ["DETETIVE","A noite tentou. Mas descobriu que eu sou mais teimoso do que pareço."],
    ["ESPOSA","Isso eu posso confirmar. Pendure o casaco perto da lareira, você está tremendo de frio."],
    ["DETETIVE","Boa noite para você também."],
@@ -748,7 +765,7 @@ function talkToWife(){
    ["DETETIVE","Foi você que manteve esta casa de pé. Eu só aprendi a procurar gatos."],
    ["ESPOSA","Então somos uma boa dupla. E você? Quer saber como foi a escola?"]
   ],()=>{
-   state.player.entity.flags.arrivedHome=true;setEntityFlag("wife","introduced",true);addJournal("A chegada","Ele voltou para casa depois de um dia de trabalho. A esposa estava esperando por ele, como de costume.");
+   state.player.entity.flags.arrivedHome=true;setEntityFlag("wife","introduced",true);addJournal("A chegada","Luke White voltou para casa depois de um dia de trabalho. Helena, sua esposa, estava esperando por ele, como de costume.");
    save();showToast("VOCÊ PODE EXPLORAR A CASA");
   });
  }else if(state.story.stage==="arrival"&&!state.story.drawingSeen){
@@ -899,8 +916,8 @@ function inspectClock(){
 function inspectLetter(){
  if(!state.story.letter){
   state.story.letter=true;
-  const note="“Não se esqueça do livro de leitura para minha aula de amanhã. E, por favor, não trabalhe até tarde. O jantar é melhor quando você está aqui. — Com carinho.”";
-  const done=()=>{addJournal("Bilhete sobre a aula","O bilhete dela dizia: "+note);addItem("Bilhete da esposa","Lembrete sobre o livro de leitura e o pedido para voltar cedo: "+note);};
+  const note="“Luke, não se esqueça do livro de leitura para minha aula de amanhã. E, por favor, não trabalhe até tarde. O jantar é melhor quando você está aqui. — Helena”";
+  const done=()=>{addJournal("Bilhete sobre a aula","O bilhete dela dizia: "+note);addItem("Bilhete de Helena","Lembrete sobre o livro de leitura e o pedido para voltar cedo: "+note);};
   if(wifeInLivingRoom()){
    sequence([
     ["DETETIVE","Um bilhete seu, sobre o aparador."],
@@ -959,7 +976,7 @@ function inspectFrontDoor(){
  }
  runCutscene([
   stepDialogue([
-   ["DETETIVE",clueReport().length?"Ela está lá fora, em algum lugar. E o que ficou no quarto não devia estar lá: "+clueReport().join("; ")+".":"Ela está lá fora, em algum lugar. E eu não tenho quase nada além do grito dela e de um quarto vazio."],
+   ["DETETIVE",clueReport().length?"Helena está lá fora, em algum lugar. E o que ficou no quarto não devia estar lá: "+clueReport().join("; ")+".":"Helena está lá fora, em algum lugar. E eu não tenho quase nada além do grito dela e de um quarto vazio."],
    ["NARRAÇÃO","Ele abre a porta para a noite seca e fria de Blackmoor."]
   ]),
   stepFade(1),
@@ -989,7 +1006,7 @@ function talkAttendant(){
  }
  state.story.policeTalked=true;
  const lines=[
-  ["DETETIVE","Boa noite. Preciso registrar um desaparecimento. Minha esposa foi levada de casa esta noite."],
+  ["DETETIVE","Boa noite. Meu nome é Luke White. Preciso registrar um desaparecimento: minha esposa, Helena White, foi levada de casa esta noite."],
   ["ATENDENTE DA DELEGACIA","A esta hora? Esses bêbados da noite não dão paz."],
   ["DETETIVE","Não estou bêbado. "+clueSentence()+" Ela gritou. Eu ouvi."],
   ["ATENDENTE DA DELEGACIA",clueEcho()+" O senhor andou bebendo, não andou?"],
@@ -1077,7 +1094,7 @@ function talkHusband(){
   ["MARIDO","Trancada por dentro. A janela, aberta. E havia água no chão. Água salgada, eu juro. Nesta cidade, longe do mar."],
   equal,
   ["MARIDO","Fui à delegacia. A moça do balcão olhou para mim como se eu estivesse bêbado. Disse para voltar de manhã."],
-  ["DETETIVE","Eu sei. Ela me tratou do mesmo jeito. Minha esposa também foi levada esta noite."],
+  ["DETETIVE","Eu sei. Ela me tratou do mesmo jeito. Luke White. Minha esposa, Helena, também foi levada esta noite."],
   ["MARIDO","O senhor também? Então não é só comigo... Graças a Deus, não é só comigo. Quer dizer — desculpe. Não é isso que eu quis dizer."],
   ["DETETIVE","Eu entendi. O senhor mora aqui em Blackmoor?"],
   ["MARIDO","Não. Estamos só de passagem. Não conheço ninguém nesta cidade. Não sei nem por onde começar a procurar."],
@@ -1117,7 +1134,7 @@ function talkOwner(){
   ["DONA DA PENSÃO","Boa noite, senhor. Ou o que restou dela. O senhor viu o pobre homem lá fora?"],
   st.husbandTalked?["DETETIVE","Vi. Falei com ele. A esposa dele sumiu do quarto esta noite."]:["DETETIVE","Eu o vi andando de um lado para o outro na calçada."],
   ["DONA DA PENSÃO","Ele acordou e ela não estava lá. Não ouvi nada, senhor. Nada. E eu tenho o sono leve — qualquer degrau que range me acorda."],
-  ["DETETIVE","A minha esposa também foi levada esta noite, da nossa casa. "+clueSentence()],
+  ["DETETIVE","Luke White, senhora. A minha esposa, Helena, também foi levada esta noite, da nossa casa. "+clueSentence()],
   ["DONA DA PENSÃO","Meu Deus. Outra?... Sente-se um pouco, senhor. Tem chá quente na mesinha. O senhor está com a cara de quem não senta desde ontem."],
   ["DETETIVE","Obrigado, mas não posso parar. Preciso procurar enquanto a noite não acaba."],
   ["DONA DA PENSÃO","Então escute bem: se eu ouvir qualquer coisa — um barulho, um nome dito na rua, qualquer coisa estranha — eu mando avisar o senhor."],
@@ -1312,6 +1329,7 @@ function inspectCarboys(){sequence([
  ()=>addJournal("Os garrafões","Os garrafões coloridos da farmácia brilham a noite inteira na vitrine, mudando de cor devagar."));}
 function inspectIronGate(){
  const st=state.story;
+ setExpression("determined",30);
  if(st.gateOpened){say("DETETIVE","O portão está aberto. A casa espera no escuro, e o amanhecer ainda está longe.");return}
  if(st.hasKey){
   sequence([
@@ -1411,11 +1429,11 @@ function bedroomBlackLightCutscene(){
    ["DETETIVE","Quanto tempo eu fiquei apagado? ...Quatro da manhã. Perdi uma hora."],
    ["DETETIVE","E os desenhos... continuam aqui. Fracos, nas paredes. Então não foi imaginação."],
    ["DETETIVE","A esta hora a delegacia troca de turno. Se há policiais de verdade e respostas nesta cidade, é lá. Agora."]]),
-  stepDo(()=>showToast("BLACKMOOR · 4H DA MANHÃ"))
+  stepDo(()=>{setExpression("exhausted",40);showToast("BLACKMOOR · 4H DA MANHÃ")})
  ]);
 }
 function barConfrontation(){
- const st=state.story;
+ const st=state.story;setExpression("determined",45);
  const visitedBefore=st.barOwnerTalked||st.girl1Talked||st.girl2Talked||st.tracesBar;
  const lines=[
   ["NARRAÇÃO",visitedBefore?"Ele entra no bar diferente das outras visitas: pálido, olhos fundos, sem a educação de antes.":"Ele entra no bar pela primeira vez esta noite — pálido, olhos fundos, sem nenhuma educação para gastar."],
@@ -1496,9 +1514,10 @@ function startDinner(){
  }
  // Sem encenação por enquanto: a conversa, um fade com a lembrança
  // do jantar, e a sala já sem ela — foi para o quarto.
+ setWifeExpression("warm",20);
  runCutscene([
   stepDialogue([
-   ["ESPOSA","O jantar está pronto. Eu estava esperando você terminar sua investigação da sala."],
+   ["ESPOSA","Luke, o jantar está pronto. Eu estava esperando você terminar sua investigação da sala."],
    ["DETETIVE","Não sabia que havia um prazo."],
    ["ESPOSA","Há. A comida não fica quente para sempre."],
    ["DETETIVE","Então não devemos deixar que se perca."],
@@ -1521,7 +1540,7 @@ function startDinner(){
   stepFade(1),
   stepDo(()=>{state.wifeAnim.mode="hidden";
    state.story.dinnerDone=true;setStage("afterDinner");setClock("BLACKMOOR · 1926 · 10 DA NOITE");setEntityFlag("dinner","mealCompleted",true);
-   addJournal("O jantar","Durante o jantar, o casal conversou sobre a escola, a vizinhança e os pequenos planos para o dia seguinte. A esposa pediu que ele buscasse um livro para a aula.");
+   addJournal("O jantar","Durante o jantar, Luke e Helena conversaram sobre a escola, a vizinhança e os pequenos planos para o dia seguinte. A esposa pediu que ele buscasse um livro para a aula.");
    save()}),
   stepDialogue([["NARRAÇÃO","O jantar estava uma delícia. Foram momentos bons."]]),
   stepFade(0),
@@ -1541,12 +1560,12 @@ function startNight(){
    ["DETETIVE","Foi. Mas agora estou em casa."],
    ["ESPOSA","Amanhã podemos caminhar até o parque, se o tempo continuar firme assim."],
    ["DETETIVE","E depois buscar o livro para sua aula."],
-   ["ESPOSA","Não se esqueça. Boa noite."],
-   ["DETETIVE","Boa noite."]
+   ["ESPOSA","Não se esqueça. Boa noite, Luke."],
+   ["DETETIVE","Boa noite, Helena."]
   ]),
   stepFade(1),
   stepDialogue([["NARRAÇÃO","A casa adormece aos poucos. Lá fora, a noite está seca e silenciosa."]]),
-  stepDo(()=>{state.casual=true;state.startled=true;state.wifeAnim.mode="idle";state.wifeAnim.x=662;state.wifeAnim.y=512;
+  stepDo(()=>{state.casual=true;state.startled=true;setWifeExpression("startled",25);state.wifeAnim.mode="idle";state.wifeAnim.x=662;state.wifeAnim.y=512;
    state.player.x=495;state.player.y=522;state.player.dir="south";state.player.path=[];state.player.moving=false;
    state.story.slept=true;setStage("noise");setClock("BLACKMOOR · 1926 · 2H DA MANHÃ");
    state.player.entity.flags.slept=true;state.player.entity.flags.heardNoise=true;
@@ -1565,29 +1584,30 @@ function startNight(){
 function investigateNoise(){
  if(state.story.stage!=="noise"){say("DETETIVE","O corredor está quieto.");return}
  sequence([
-  ["DETETIVE","Veio da porta ao fundo do corredor — a porta do quintal. A porta da rua fica na sala, do outro lado da casa."],
-  ["DETETIVE","A tranca está no lugar, por dentro. Não parece que alguém entrou por aqui."],
+  ["DETETIVE","Veio da porta da cozinha, no meio do corredor. Atrás dela fica a porta do quintal. A porta da rua fica na sala, do outro lado da casa."],
+  ["DETETIVE","A porta da cozinha está fechada, e a do quintal, trancada por dentro. Não parece que alguém entrou por aqui."],
   ["DETETIVE","Talvez tenha sido o vento. Esta casa estala quando a temperatura cai."],
   ["NARRAÇÃO","Então, atrás dele, um som abafado vem do quarto — madeira batendo, tecido arrastando, algo caindo no assoalho."],
   ["NARRAÇÃO","E um grito. O grito dela, cortado no meio."],
-  ["DETETIVE","Querida?!"]
+  ["DETETIVE","Helena?!"]
  ],()=>{
-  state.story.soundChecked=true;setStage("return");state.player.entity.flags.wifeGone=true;
+  state.story.soundChecked=true;setExpression("fear",25);setStage("return");state.player.entity.flags.wifeGone=true;
   addJournal("A porta do fundo","A porta do fundo do corredor, a do quintal, está trancada por dentro. Não há sinal evidente de arrombamento. Foi então que um segundo ruído veio do quarto — e o grito dela.");
   save();showToast("CORRA PARA O QUARTO · SAÍDA À DIREITA");
  });
 }
 function revealDisappearance(){
  if(state.story.disappearanceSeen)return;
+ setExpression("grief",30);
  state.story.disappearanceSeen=true;setEntityFlag("wife","disappearanceObserved",true);setStage("missing");
  sequence([
   ["NARRAÇÃO","Ele volta pelo corredor o mais rápido que consegue. O silêncio que se segue é pior que o ruído."],
-  ["DETETIVE","Querida?!"],
+  ["DETETIVE","Helena?!"],
   ["DETETIVE","...Não."],
   ["DETETIVE","Ela gritou. Eu ouvi ela gritar."],
   ["DETETIVE","O lado dela está vazio."],
   ["DETETIVE","O lençol está amarrotado. Ela estava aqui há pouco..."],
-  ["DETETIVE","Querida?"],
+  ["DETETIVE","Helena?"],
   ["DETETIVE","A janela. Eu me lembro de ter fechado a janela."],
   ["DETETIVE","Não há ninguém no corredor. A porta do fundo continua trancada por dentro — e a da rua também."],
   ["NARRAÇÃO","Uma corrente de ar frio entra pela janela aberta um palmo. As cortinas, amarradas, não se mexem. O parapeito está úmido, e o quadro na parede, um pouco torto."],
@@ -1597,6 +1617,68 @@ function revealDisappearance(){
   addJournal("O desaparecimento","Depois de investigar o ruído junto à porta do fundo do corredor, ele voltou ao quarto. A cama estava vazia, a janela aberta um palmo e a esposa havia desaparecido. A porta do fundo e a porta da rua permaneciam trancadas por dentro.",null,"o-desaparecimento");
   save();showToast("EXAMINE OS VESTÍGIOS NO QUARTO");
  });
+}
+
+function inspectWetTrail(){
+ if(!state.story.disappearanceSeen){say("DETETIVE","O assoalho está seco.");return}
+ const st=state.story;
+ if(st.wetTrailChecked){say("DETETIVE","O rastro continua ali: da janela até a cama, e da cama de volta à janela. Entrou e saiu pelo mesmo lugar.");return}
+ st.wetTrailChecked=true;
+ const lines=[
+  ["DETETIVE","Espera. No assoalho, um rastro molhado. Marcas arrastadas, uma atrás da outra."],
+  ["DETETIVE","Vem da janela até a cama dela... e volta da cama até a janela. O mesmo caminho, nos dois sentidos."],
+  ["DETETIVE","O que quer que tenha entrado, entrou pela janela, foi até ela e saiu pela janela. Sem usar a porta. Sem deixar pegada de gente."]];
+ if(st.traceChecked)lines.push(["DETETIVE","É a mesma água salgada. Sal, em Blackmoor, longe do mar."]);
+ if(st.symbolChecked)lines.push(["DETETIVE","E deixou o símbolo na parede, como uma assinatura."]);
+ sequence(lines,()=>{addJournal("O rastro molhado","Um rastro de marcas molhadas e arrastadas vai da janela até a cama de Helena e volta da cama à janela: o que entrou, saiu pelo mesmo lugar, sem usar a porta e sem deixar pegadas humanas.",null,"rastro-molhado");save()});
+}
+// Cozinha: só vida comum, nada sobrenatural — o peso dela é ser normal.
+function kitchenWife(){return wifeInLivingRoom()}
+function inspectKitchenStove(){
+ if(kitchenWife()){sequence([
+  ["DETETIVE","O fogão ainda está morno. O ensopado é daqui, então."],
+  ["ESPOSA","Luke? Se for mexer no fogão, cuidado com a chaleira. Ela já me queimou duas vezes esta semana."],
+  ["DETETIVE","Anotado. A chaleira é a única coisa perigosa desta casa."],
+  ["ESPOSA","Por enquanto."]],
+  ()=>addJournal("A cozinha","O fogão a lenha ainda estava morno do jantar. Helena avisou, da sala, para ele ter cuidado com a chaleira."));return}
+ if(state.story.disappearanceSeen){sequence([
+  ["DETETIVE","O fogão esfriou. A chaleira continua no lugar, esperando um chá que ninguém vai fazer."],
+  ["DETETIVE","Ela me avisou da chaleira hoje à noite. Hoje."]],
+  ()=>addJournal("A cozinha, depois","O fogão esfriou e a chaleira ficou no lugar. A cozinha continua exatamente como Helena a deixou."));return}
+ say("DETETIVE","O fogão a lenha, ainda morno. A casa inteira cheira ao jantar dela.");
+}
+function inspectKitchenTable(){
+ if(kitchenWife()){sequence([
+  ["DETETIVE","A mesa da cozinha, com o avental dela dobrado na cadeira."],
+  ["ESPOSA","Não senta aí com o casaco de rua, Luke. Você sempre esquece."],
+  ["DETETIVE","Eu não ia sentar. Estava só... investigando."],
+  ["ESPOSA","Investigando a minha cozinha. O jantar é na sala, detetive."]],
+  ()=>addJournal("A mesa da cozinha","O avental de Helena dobrado na cadeira, a mesa posta para o dia seguinte. A vida comum dos dois, em cada objeto."));return}
+ if(state.story.disappearanceSeen){sequence([
+  ["DETETIVE","O avental dela, dobrado na cadeira. A mesa pronta para um amanhã que não veio."],
+  ["DETETIVE","Vou trazer ela de volta para esta mesa."]],
+  ()=>addJournal("A mesa da cozinha","O avental de Helena continua dobrado na cadeira da cozinha, esperando o dia seguinte."));return}
+ say("DETETIVE","A mesa da cozinha. O avental dela dobrado na cadeira, como sempre.");
+}
+function inspectKitchenSink(){
+ if(kitchenWife()){sequence([
+  ["DETETIVE","Louça lavada e empilhada. Você fez tudo sozinha de novo."],
+  ["ESPOSA","Da sala eu ouço você se oferecendo para ajudar, Luke. É um som raro."],
+  ["DETETIVE","Amanhã eu lavo. Prometo tentar."],
+  ["ESPOSA","Amanhã, então. Vou cobrar."]],
+  ()=>addJournal("A pia","A louça do jantar já estava lavada e empilhada. Helena fazia a casa funcionar sem fazer barulho."));return}
+ if(state.story.disappearanceSeen){say("DETETIVE","A louça continua empilhada, seca. Ninguém tocou em nada aqui. Quem levou Helena não passou pela cozinha.");return}
+ say("DETETIVE","A pia e a louça empilhada. Tudo no lugar, como ela gosta.");
+}
+function inspectKitchenShelf(){
+ if(kitchenWife()){sequence([
+  ["DETETIVE","Pratos, xícaras, os potes de tempero com a letra dela nos rótulos."],
+  ["ESPOSA","Não mexe nos potes, Luke. Da última vez você trocou o sal pelo açúcar."],
+  ["DETETIVE","Foi uma vez. Um chá só."],
+  ["ESPOSA","Um chá inesquecível."]],
+  ()=>addJournal("A prateleira","Potes de tempero com rótulos escritos à mão por Helena. A cozinha inteira tem a letra dela."));return}
+ if(state.story.disappearanceSeen){say("DETETIVE","Os potes com a letra dela nos rótulos. Sal, açúcar, chá. A mão dela em cada um.");return}
+ say("DETETIVE","Pratos e potes de tempero, cada rótulo com a letra dela.");
 }
 function inspectWindow(){
  if(!state.story.disappearanceSeen){say("DETETIVE","A janela está fechada. A noite lá fora está seca e quieta.");return}
@@ -1654,10 +1736,10 @@ function checkPrologueEnd(){
  }
 }
 
-const sceneFiles={living:"living-room-1926.jpg",hall:"hallway-1926.jpg",bedroomBefore:"bedroom-before-disappearance.jpg",bedroomAfter:"bedroom-after-disappearance.jpg",street1:"street-1-1926.jpg",street2:"street-2-1926.jpg",police:"police-1926.jpg",lodgings:"lodgings-1926.jpg",bar:"bar-1926.jpg",chemist:"chemist-1926.jpg"};
+const sceneFiles={living:"living-room-1926.jpg",hall:"hallway-1926.jpg",bedroomBefore:"bedroom-before-disappearance.jpg",bedroomAfter:"bedroom-after-disappearance.jpg",street1:"street-1-1926.jpg",street2:"street-2-1926.jpg",police:"police-1926.jpg",lodgings:"lodgings-1926.jpg",bar:"bar-1926.jpg",chemist:"chemist-1926.jpg",kitchen:"kitchen-1926.jpg"};
 const sceneBackgrounds={};
 Object.entries(sceneFiles).forEach(([key,file])=>{
- sceneBackgrounds[key]=lazyImage("assets/scenes/"+file+"?v="+(key==="chemist"?"20261221p12":(key==="bar"?"20261221p7":(key==="lodgings"?"20261221p5":(key==="police"?"20261221p2":"20261220p1")))),[key]);
+ sceneBackgrounds[key]=lazyImage("assets/scenes/"+file+"?v="+(key==="kitchen"?"20261221p19":(key==="chemist"?"20261221p12":(key==="bar"?"20261221p7":(key==="lodgings"?"20261221p5":(key==="police"?"20261221p2":"20261220p1"))))),[key]);
 });
 // Máscara do "C" do The Anchor, extraída dos pixels acesos da própria letra
 // no fundo: o escurecimento cai só sobre o glifo, sem bola nem quadrado.
@@ -1752,6 +1834,17 @@ const WIFE_IDLE=[],WIFE_PAJAMA=[],CASUAL_IMAGES={};
 ["idle","startled","walk-1","walk-2","walk-3","walk-4"].forEach(k=>{CASUAL_IMAGES[k]=lazyImage("assets/source/character-frames/detective/casual-"+k+".png?v=20261216p1",["casual"])});
 for(let i=1;i<=6;i++)WIFE_IDLE.push(lazyImage("assets/source/character-frames/wife/idle-0"+i+".png?v=20261216p1",["wifeIdle"]));
 for(let i=1;i<=4;i++)WIFE_PAJAMA.push(lazyImage("assets/source/character-frames/wife/pajama-"+i+".png?v=20261216p2",["wifePajama"]));
+
+// Expressões: conjunto pequeno, só em cenas-chave, sem trocar o sprite base
+// andando. Luke de casaco (rua/bar/depois de vestido) e Helena na sala/quarto.
+const LUKE_EXPR={},HELENA_EXPR={};
+["fear","grief","determined","exhausted"].forEach(k=>{LUKE_EXPR[k]=lazyImage("assets/source/character-frames/detective/expr-"+k+".png?v=20261221p19",["expressions"])});
+["warm","startled"].forEach(k=>{HELENA_EXPR[k]=lazyImage("assets/source/character-frames/wife/expr-"+k+".png?v=20261221p19",["wifeIdle","wifePajama"])});
+state.expression=null;state.wifeExpression=null;
+function setExpression(name,seconds=14){state.expression={name,until:performance.now()+seconds*1000}}
+function setWifeExpression(name,seconds=12){state.wifeExpression={name,until:performance.now()+seconds*1000}}
+function activeExpression(){return state.expression&&performance.now()<state.expression.until?LUKE_EXPR[state.expression.name]:null}
+function activeWifeExpression(){return state.wifeExpression&&performance.now()<state.wifeExpression.until?HELENA_EXPR[state.wifeExpression.name]:null}
 const FURNITURE_IMAGES={};
 const FURNITURE_GROUPS={
  poltrona:["livingFurniture"],lareira:["livingFurniture"],mesa_jantar:["livingFurniture"],
@@ -1850,7 +1943,7 @@ function updatePlayer(dt){
 // Escala do detetive por cenário, medida contra as portas desenhadas:
 // casa porta ~195px e ele 174; rua trecho 1 portas ~111px, trecho 2 ~165px
 // (a câmera do trecho 2 é mais perto). Sem isso ele era maior que as portas.
-function detectiveScale(){return state.room==="street1"?.60:(state.room==="street2"?.85:(state.room==="police"?1.35:(state.room==="lodgings"||state.room==="bar"||state.room==="chemist"?1.28:1)))}
+function detectiveScale(){return state.room==="street1"?.60:(state.room==="street2"?.85:(state.room==="police"?1.35:(state.room==="lodgings"||state.room==="bar"||state.room==="chemist"||state.room==="kitchen"?1.28:1)))}
 function drawCharacterEntity(kind,dir,frame,x,y,depth){
  if(kind==="detective")depth*=detectiveScale();
  const h=(kind==="detective"?174:166)*depth;
@@ -2047,7 +2140,7 @@ function drawSceneEntities(t){
   }
   entities.push({sortY:w.y,draw:()=>{
     const pajama=state.room==="bedroom"&&state.story.dinnerDone;
-    const img=pajama?WIFE_PAJAMA[wifePajamaFrame(w.t)]:WIFE_IDLE[wifeIdleFrame(w.t)];
+    const exprImg=activeWifeExpression();const img=exprImg&&exprImg.complete&&exprImg.naturalWidth?exprImg:(pajama?WIFE_PAJAMA[wifePajamaFrame(w.t)]:WIFE_IDLE[wifeIdleFrame(w.t)]);
     if(img&&img.complete&&img.naturalWidth){const breathe=1+Math.sin(w.t*1.5)*0.004;const h=166*breathe,wd=h*(img.naturalWidth/img.naturalHeight);
      ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(w.x,w.y,15,5,0,0,Math.PI*2);ctx.fill();ctx.restore();
      ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,w.x-wd/2,w.y-h,wd,h);ctx.restore();}
@@ -2067,7 +2160,7 @@ function drawSceneEntities(t){
   }});
  }
  else if(!p.moving){
-  const img=idleImage(),h=174*depth*detectiveScale();
+  const exprImg=activeExpression();const img=exprImg&&exprImg.complete&&exprImg.naturalWidth?exprImg:idleImage(),h=174*depth*detectiveScale();
   entities.push({sortY:p.y,draw:()=>{
    if(img&&img.complete&&img.naturalWidth&&img.naturalHeight){
     const w=h*(img.naturalWidth/img.naturalHeight);
@@ -2081,6 +2174,22 @@ function drawSceneEntities(t){
 // Sinalizador suave, por cima de tudo: uma luzinha pulsando sobre o ponto quando ele se
 // aproxima, só na primeira vez — depois de interagir, a luz não volta. A luz fica sobre o
 // objeto em si (janela, foto, relógio), não no chão em frente a ele.
+
+// Rastro molhado do quarto: marcas arrastadas da janela até a cama e de
+// volta, sutis, no assoalho — só depois do desaparecimento.
+function drawWetTrail(t){
+ if(state.room!=="bedroom"||!state.story.disappearanceSeen)return;
+ const pts=[[792,492],[748,500],[705,508],[660,514],[618,516],[585,512],[610,504],[660,498],[715,494],[765,490],[800,488]];
+ ctx.save();
+ pts.forEach(([x,y],i)=>{
+  const a=.20+.05*Math.sin((t||0)/600+i);
+  ctx.fillStyle="rgba(70,95,120,"+a+")";
+  ctx.beginPath();ctx.ellipse(x,y,17,4.6,i%2?.35:-.35,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="rgba(190,215,235,"+(a*.55)+")";
+  ctx.beginPath();ctx.ellipse(x-4,y-1.4,7,1.8,-.3,0,Math.PI*2);ctx.fill();
+ });
+ ctx.restore();
+}
 function drawGlows(t){
  rooms[state.room].objects.forEach(o=>{
   if(!o.interactive||o.type==="door"||o.id.startsWith("uv")||!objectInScene(o)||everInteracted(o))return;
@@ -2128,6 +2237,13 @@ function drawSignAnimations(t){
   const hue=(s*14)%360;
   signGlow(606,266,240,46,"hsla("+hue+",80%,65%,A)",.10+.04*Math.sin(s*2));
   signGlow(620,344,128,48,"hsla("+((hue+140)%360)+",85%,60%,A)",.12+.05*Math.sin(s*2+1.5));
+  // Placa pendurada do pilão balançando de leve no vento frio: um arco fino
+  // de brilho que oscila sobre a placa, sem mancha nem quadrado.
+  const sway=Math.sin(s*1.4)*5;
+  ctx.save();ctx.globalCompositeOperation="lighter";
+  ctx.strokeStyle="rgba(255,205,130,"+(.20+.08*Math.sin(s*2.2))+")";ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(818+sway,218,30,Math.PI*1.15,Math.PI*1.85);ctx.stroke();
+  ctx.restore();
  }
 }
 
@@ -2187,6 +2303,7 @@ function drawTraces(t){
 }
 function hallucinationScene(){
  const st=state.story;if(st.hallucinationSeen)return;
+ setExpression("fear",30);
  state.hallucinationEye=true;
  const lines=[
   ["NARRAÇÃO","No escuro entre dois postes, algo se abre. Um olho. Grande demais, calmo demais, olhando direto para ele."],
@@ -2235,7 +2352,7 @@ function drawPostFaintDarkness(){
 }
 function render(t){
  const dt=Math.min(.04,(t-state.lastTime)/1000||0);updateCutscene(dt);updateHusband(dt);updatePlayer(dt);drawRoom(t);
- ctx.save();ctx.translate(VIEW_OFF,0);drawSignAnimations(t);drawSceneEntities(t);drawTraces(t);drawUvPoints(t);drawGlows(t);ctx.restore();
+ ctx.save();ctx.translate(VIEW_OFF,0);drawSignAnimations(t);drawWetTrail(t);drawSceneEntities(t);drawTraces(t);drawUvPoints(t);drawGlows(t);ctx.restore();
  drawPostFaintDarkness();drawHallucinationEye(t);
  if(state.pendingBedroomCutscene&&!state.cutscene&&!state.dialogue&&!state.panel&&state.room==="bedroom")bedroomBlackLightCutscene();
  if(state.pendingHooded&&!state.cutscene&&!state.dialogue&&!state.panel){state.pendingHooded=false;hoodedScene()}
@@ -2275,7 +2392,7 @@ function sanitizeJournal(raw){
   // antigos: os de porta saem; a abertura vira só o que ele viu.
   if(["A delegacia","Last Light Lodgings","The Anchor","A farmácia"].includes(e.title)&&/primeiro lugar a procurar|ouvem coisas|depois da meia-noite|conhece a rua de madrugada/.test(e.text))continue;
   let text=e.text;
-  if(e.title==="Blackmoor, 1926")text="Ele voltou para casa depois de mais um dia de trabalho. A luz da sala estava acesa.";
+  if(e.title==="Blackmoor, 1926")text="Luke White voltou para casa depois de mais um dia de trabalho. A luz da sala estava acesa; Helena ainda estava acordada.";
   if(e.title==="O livro de registro")text=text.replace("A letra dela, caprichada","A caligrafia, caprichada e sem pressa");
   if(e.title==="O atendente da farmácia")text=text.replace(" — coisa de marinheiro ou de circo","");
   if(e.title==="Só mulheres grávidas")text="Ouvindo dois policiais no canto da delegacia: nos registros das noites anteriores a esta, cinco maridos relataram mulheres sumidas da cama — e as cinco estavam grávidas. O caso dele, dispensado pela atendente, nem entrou nesses registros. A esposa dele, que ele saiba, não estava grávida — e é isso que não fecha.";
@@ -2392,7 +2509,7 @@ function applyPreview(kind){
 function resetPrologue(){
  const wasPreview=state.preview,previewKind=state.previewKind;
  state.dialogueOnClose=null;state.dialogue=null;state.dialogueQueue=[];state.pendingSequences=[];state.pendingToast=null;
- state.cutscene=null;state.hooded=null;state.pendingHooded=false;state.pendingHallucination=false;state.hallucinationEye=false;state.traceReveal=null;state.symbolsRevealed=false;state.symbolsAlpha=0;state.batonLit=false;state.pendingBedroomCutscene=false;state.casual=false;state.startled=false;state.fade=0;state.fadeTarget=0;
+ state.cutscene=null;state.hooded=null;state.pendingHooded=false;state.pendingHallucination=false;state.hallucinationEye=false;state.traceReveal=null;state.symbolsRevealed=false;state.symbolsAlpha=0;state.batonLit=false;state.pendingBedroomCutscene=false;state.casual=false;state.startled=false;state.expression=null;state.wifeExpression=null;state.fade=0;state.fadeTarget=0;
  state.preview=false;state.previewKind=null;
  state.wifeAnim={x:480,y:512,dir:"south",mode:"idle",t:0,tx:480,ty:512,frame:0,frameT:0};
  $("dialogue").classList.add("hidden");$("dialogue-image").classList.add("hidden");closePanel();
@@ -2420,7 +2537,7 @@ function startPrologue(){
   ["NARRAÇÃO","Blackmoor, interior da Inglaterra. 1926. Uma noite seca e fria."],
   ["DETETIVE","Finalmente em casa."],
   ["DETETIVE","A luz está acesa. Ela ainda deve estar acordada."]
- ],()=>{state.started=true;showToast("EXPLORE A SALA E CONVERSE COM SUA ESPOSA");addJournal("Blackmoor, 1926","Ele voltou para casa depois de mais um dia de trabalho. A luz da sala estava acesa.",null,"blackmoor-1926")});
+ ],()=>{state.started=true;showToast("EXPLORE A SALA E CONVERSE COM HELENA");addJournal("Blackmoor, 1926","Luke White voltou para casa depois de mais um dia de trabalho. A luz da sala estava acesa; Helena ainda estava acordada.",null,"blackmoor-1926")});
 }
 fitScreen();
 // Em prévia o save real nem é carregado: a sessão é só em memória e
