@@ -693,10 +693,10 @@ function changeRoom(to){
  };
  const spawn=spawns[from+":"+to]||{x:480,y:515};
  if(to==="street2"&&state.story.hasKey&&!state.story.hoodedSeen)state.pendingHooded=true;
- // Rua/bar: alucinação grande é evento único e garantido às 5h (rua logo
- // depois do encapuzado; bar ao entrar já às 5h) — nunca antes, nunca de
- // novo. Delegacia/cozinha seguem sorteio pós-desmaio; pensão/farmácia, nunca.
- if(fiveAmSetPieceDue(to))state.pendingSetPiece=to;
+ // Rua/bar: evento único garantido (rua principal na primeira aparição
+ // pós-encapuzado das 5h; bar na primeira entrada pós-desmaio) — nunca
+ // de novo. Delegacia/cozinha sorteio; pensão/farmácia, nunca.
+ if(setPieceDue(to))state.pendingSetPiece=to;
  else if(state.story.afterFaint&&!state.story.hallucinationSeen&&(to==="street1"||to==="street2"))state.pendingHallucination=true;
  else if(rollHallucination(to))state.pendingSetPiece=to;
  const safe=clampToWalkable(spawn.x,spawn.y);p.x=safe.x;p.y=safe.y;
@@ -1498,9 +1498,9 @@ function hoodedScene(){
    ["DETETIVE","Ele entrou pelo portão da casa abandonada. Como quem volta para casa."],
    ["DETETIVE","E a inscrição no ferro... é o mesmo polvo da chave."]]),
   stepDo(()=>{st.hoodedSeen=true;state.hooded=null;save();showToast("O PORTÃO, NO FIM DA RUA");
-   // O ritual começou: a exposição da cidade subiu. A visão da rua tomada
-   // é o evento único das 5h, logo depois do encapuzado sumir.
-   if(fiveAmSetPieceDue(state.room))state.pendingSetPiece=state.room;})
+   // O ritual começou. A visão da rua tomada espera a primeira aparição
+   // dele na rua principal (trecho 1) — aqui no trecho 2 ela não dispara.
+   if(setPieceDue(state.room))state.pendingSetPiece=state.room;})
  ]);
 }
 function stepHoodedWalk(tx){return dt=>{const hd=state.hooded;if(!hd)return true;
@@ -2322,27 +2322,45 @@ PARA["drag-trail"]=lazyImage("assets/paranormal/drag-trail.png?v=20261222p22",["
 ["tentacle-rise","tentacle-descend","tentacle-cluster","sky-mass","body-fallen-1","body-fallen-2","helena-absence","eyes-cluster"].forEach(k=>{
  PARA[k]=lazyImage("assets/paranormal/"+k+".png?v=20261222p24",["hallucinations"]);
 });
-// Quadros animados das visões das 5h (Rafael, 2026-12-22): os tentáculos
-// não podem só piscar e sumir — eles se mexem. Seis quadros por sprite,
-// gerados por deformação progressiva dos sprites aprovados (a ponta curva,
-// agarra e se contorce; as ventosas acompanham), cruzados em fade no
-// desenho para o ciclo ficar suave. Mesmo grupo lazy pós-desmaio.
-const PARA_ANIM={};
-["tentacle-rise","tentacle-descend","tentacle-cluster","sky-mass"].forEach(k=>{
- PARA_ANIM[k]=[];
- for(let i=1;i<=6;i++)PARA_ANIM[k].push(lazyImage("assets/paranormal/"+k+"-anim-"+i+".png?v=20261222p26",["hallucinations"]));
-});
-// Luke de joelhos, mãos na cabeça: o desespero da visão da rua tomada,
-// gerado a partir dos sprites dele no jogo (identidade/paleta conferidas).
-const LUKE_KNEEL=lazyImage("assets/source/character-frames/detective/kneel-despair.png?v=20261222p26",["hallucinations"]);
-function drawPara(key,x,y,h,alpha,flip,rot){drawParaImg(PARA[key],x,y,h,alpha,flip,rot)}
-// Tentáculo animado: quadro atual + próximo em fade cruzado, com fase
-// própria por instância para não se mexerem todos juntos.
+// Movimento de minhoca (Rafael, 2026-12-22): os tentáculos não podem só
+// piscar, sumir ou balançar — eles ondulam como um verme, com a onda
+// viajando pelo corpo e a ponta alternando de direção. Deformação
+// procedural em fatias horizontais sobre os sprites aprovados: cada
+// fatia desloca em seno com fase própria ao longo do comprimento, e a
+// amplitude cresce da base para a ponta (base presa, ponta livre
+// chicoteando). Ventosas e qualidade pixel acompanham sem redesenho.
+function tentacleWaveEnv(key,v){
+ // v: 0 no topo do sprite, 1 na base. Amplitude máxima na ponta livre.
+ if(key==="tentacle-rise"||key==="tentacle-cluster")return Math.pow(1-v,1.25); // ponta em cima
+ if(key==="tentacle-descend"||key==="sky-mass")return Math.pow(v,1.25);        // ponta embaixo
+ return Math.pow(Math.sin(Math.PI*v),.7);                                      // curl/pair: meio livre
+}
+function drawTentacleWave(img,key,x,y,h,alpha,flip,rot,phase){
+ if(!img||!img.complete||!img.naturalWidth||alpha<=0.003)return;
+ const w=h*(img.naturalWidth/img.naturalHeight);
+ const ampScale=key==="sky-mass"?.45:key==="tentacle-cluster"?.8:1;
+ const amp=Math.min(26,h*.055)*ampScale;
+ const t=performance.now()/1000,ph=(phase||0)*Math.PI*2;
+ const SLICES=30,sh=img.naturalHeight;
+ ctx.save();ctx.globalAlpha=Math.min(1,alpha);ctx.imageSmoothingEnabled=true;
+ ctx.translate(x,y);if(rot)ctx.rotate(rot);if(flip)ctx.scale(-1,1);
+ for(let i=0;i<SLICES;i++){
+  const v=(i+.5)/SLICES;
+  // onda viajante: 1,45 ciclos ao longo do corpo, descendo da base à
+  // ponta; a ponta cruza o centro e alterna de direção a cada meio ciclo
+  const off=amp*tentacleWaveEnv(key,v)*Math.sin(Math.PI*2*(v*1.45-t*.5)+ph);
+  ctx.drawImage(img,0,i*sh/SLICES,img.naturalWidth,sh/SLICES+1,
+   -w/2+off,-h/2+i*h/SLICES,w,h/SLICES+1.2);
+ }
+ ctx.restore();
+}
+function drawPara(key,x,y,h,alpha,flip,rot){
+ // Tentáculos ambientes e dos sorteios também ondulam como minhoca.
+ if(key.startsWith("tentacle-")){drawTentacleWave(PARA[key],key,x,y,h,alpha,flip,rot,(x%97)/97);return}
+ drawParaImg(PARA[key],x,y,h,alpha,flip,rot);
+}
 function drawParaAnim(key,x,y,h,alpha,flip,rot,phase){
- const frames=PARA_ANIM[key];if(!frames||alpha<=0.003)return;
- const pos=((performance.now()/240+(phase||0)*6)%6+6)%6,i=Math.floor(pos),f=pos-i;
- drawParaImg(frames[i],x,y,h,alpha*(1-f*.55),flip,rot);
- drawParaImg(frames[(i+1)%6],x,y,h,alpha*f*.55,flip,rot);
+ drawTentacleWave(PARA[key],key,x,y,h,alpha,flip,rot,phase);
 }
 function drawParaImg(img,x,y,h,alpha,flip,rot){
  if(!img||!img.complete||!img.naturalWidth||alpha<=0.003)return;
@@ -2428,23 +2446,27 @@ function hallucinationScene(){
 // proteções do farmacêutico valem mesmo para quem não pegou o símbolo —
 // pista subjetiva).
 // Rua e bar (Rafael, 2026-12-22): NÃO são sorteio recorrente. São evento
-// único, 100% garantido, só às 5h, já no fim do processo — o ritual
-// começou, o encapuzado foi ao portão e a exposição paranormal da cidade
-// inteira subiu. A rua tomada vem logo depois do encapuzado sumir; o bar,
-// ao entrar nele já às 5h. Nunca antes das 5h, nunca uma segunda vez.
+// único, 100% garantido, uma vez só. A rua tomada é o clímax das 5h —
+// depois de todos os traumas, na PRIMEIRA vez que ele aparece na rua
+// principal (trecho 1, a da delegacia; no trecho 2 nunca acontece — se
+// ele estiver lá quando o encapuzado some, o evento espera ele voltar
+// ao trecho 1). O bar pode acontecer já na primeira entrada pós-desmaio,
+// antes mesmo de confrontar o dono. Nunca uma segunda vez.
 // Delegacia (60%) e cozinha (80%) seguem sorteio por entrada pós-desmaio,
 // com respiro entre tentativas; com o símbolo protetor no caderno, vêm
 // menos e mais fracas — o caderno segura a cabeça dele. As ilusões
 // ambientes pequenas pós-desmaio continuam como estavam.
 const HAL_CHANCE={police:.60,kitchen:.80};
 function isFiveAm(){const st=state.story;return (st.clockRank||0)>=6||st.hasKey||st.gateOpened}
-function fiveAmSetPieceDue(room){
+function setPieceDue(room){
  const st=state.story;
- if(!isFiveAm())return false;
- if(room==="bar")return !st.halBar5hSeen;
- if(room==="street1"||room==="street2")return st.hoodedSeen&&!st.halStreet5hSeen;
+ // Bar: primeira entrada depois do desmaio, mesmo antes do confronto.
+ if(room==="bar")return st.afterFaint&&!st.halBar5hSeen;
+ // Rua: só a principal (trecho 1), depois do encapuzado/ritual das 5h.
+ if(room==="street1")return isFiveAm()&&st.hoodedSeen&&!st.halStreet5hSeen;
  return false;
 }
+const fiveAmSetPieceDue=setPieceDue; // nome antigo, mantido p/ harness
 state.setPiece=null;state.pendingSetPiece=null;state.halNextRollAt={};
 function hallucinationChance(room){
  if(!state.story.afterFaint)return 0;
@@ -2466,7 +2488,7 @@ const HAL_LINES={
   first:[["NARRAÇÃO","A rua muda sem mudar de lugar. Tentáculos sobem entre as pedras da calçada, saem das janelas escuras, e sobre os telhados uma massa de carne e olhos respira devagar."],
    ["DETETIVE","(Cinco da manhã. O ritual começou — e é assim que Blackmoor fica se eles terminarem.)"],
    ["NARRAÇÃO","Ele aperta o caderno contra o peito. A rua volta a ser só uma rua. Por enquanto, ela ainda é uma rua."]]},
- bar:{flag:"halBar5hSeen",once5h:true,
+ bar:{flag:"halBar5hSeen",onceAfterFaint:true,
   first:[["NARRAÇÃO","O bar está cheio de gente caída. Corpos entre as mesas, imóveis, enquanto tentáculos descem do teto e se enrolam nas garrafas."],
    ["DETETIVE","(Ninguém se mexe. Ninguém respira. Meu Deus...)"],
    ["NARRAÇÃO","Uma risada de verdade, de alguém vivo, corta a cena. Os corpos somem. Fica só o cheiro de cerveja e o medo."]]},
@@ -2484,15 +2506,44 @@ const HAL_LINES={
   again:[["DETETIVE","(Não se vira. Por favor, não se vira.)"],
    ["NARRAÇÃO","A figura junto à pia some sem sair do lugar. A cozinha volta a cheirar só a lenha fria."]]}
 };
+// Layout da rua tomada ao redor do Luke (Rafael): os tentáculos aparecem
+// EM VOLTA dele, fugindo da posição real dele no disparo — nenhum pode
+// tampar o personagem, que cai de joelhos visível o tempo todo. Slots
+// candidatos são escolhidos pela distância dele, com zona livre de
+// ~150px para cada lado (largura do sprite + amplitude da onda).
+function streetVisionLayout(lukeX){
+ const far=(cands,n,minDist)=>{
+  // slots fora da zona livre dele, espalhados pela rua para cercá-lo:
+  // mantém os extremos e poda o interior mais apertado
+  const picked=cands.filter(c=>Math.abs(c-lukeX)>=minDist).sort((a,b)=>a-b);
+  while(picked.length>n){
+   let worst=1,worstGap=Infinity;
+   for(let i=1;i<picked.length-1;i++){
+    const gap=Math.min(picked[i]-picked[i-1],picked[i+1]-picked[i]);
+    if(gap<worstGap){worstGap=gap;worst=i}
+   }
+   picked.splice(worst,1);
+  }
+  return picked;
+ };
+ return{
+  grips:far([150,320,500,690,870],3,150),   // descendo das fachadas
+  rises:far([85,300,660,895],2,150),        // subindo da rua
+  cluster:Math.abs(720-lukeX)>=Math.abs(250-lukeX)?720:250
+ };
+}
 function startSetPiece(room){
- const kind=(room==="street1"||room==="street2")?"street":room;
+ const kind=room==="street1"?"street":room;
  const def=HAL_LINES[kind];if(!def||state.setPiece)return;
  const seen=state.story[def.flag];
- if(def.once5h&&(seen||!isFiveAm()))return; // rua/bar: uma vez só, só às 5h
+ if(kind==="street"&&room!=="street1")return; // rua tomada: só a principal
+ if(def.once5h&&(seen||!isFiveAm()||!state.story.hoodedSeen))return;
+ if(def.onceAfterFaint&&(seen||!state.story.afterFaint))return;
  state.story[def.flag]=true;save(); // flag no início: fechar a aba não repete a estreia
  setExpression("fear",30);
- state.setPiece={kind,room,start:performance.now(),ending:0,kneel:false,grow:0};
- if(def.once5h){halCutscene(kind,def);return}
+ state.setPiece={kind,room,start:performance.now(),ending:0,kneel:false,grow:0,
+  lukeX:state.player.x,layout:kind==="street"?streetVisionLayout(state.player.x):null};
+ if(def.once5h||def.onceAfterFaint){halCutscene(kind,def);return}
  sequence(seen&&def.again?def.again:def.first,()=>{if(state.setPiece)state.setPiece.ending=performance.now()},{defer:true});
 }
 // Rua e bar às 5h são CUTSCENE (Rafael, 2026-12-22): sem jogabilidade
@@ -2534,7 +2585,6 @@ function halCutscene(kind,def){
 // Composições por cômodo: [sprite,x,y,altura,alpha,flip,rotação]
 const HAL_SCENES={
  street1:[["sky-mass",480,92,290,.85],["tentacle-cluster",148,352,320,.9],["tentacle-rise",828,332,360,.92,1],["tentacle-descend",648,118,270,.8]],
- street2:[["sky-mass",500,88,290,.85],["tentacle-rise",150,340,350,.9],["tentacle-cluster",845,360,310,.92,1],["tentacle-descend",330,112,260,.8,1]],
  bar:[["eyes-cluster",468,168,175,.5],["tentacle-cluster",150,362,300,.88],["tentacle-descend",838,132,300,.88],["body-fallen-1",360,496,58,.85],["body-fallen-2",640,502,54,.8]],
  police:[["eyes-cluster",498,212,175,.6],["tentacle-descend",700,122,300,.88],["tentacle-rise",882,352,320,.9,1]],
  kitchen:[["helena-absence",802,404,222,.92],["tentacle-descend",205,122,285,.85],["eyes-cluster",492,148,150,.45]]
@@ -2563,26 +2613,31 @@ function drawSetPiece(t){
 // sobem da rua se contorcendo. Tudo animado, roxo da identidade do jogo.
 function drawStreetVision(sp,base,now){
  const g=sp.grow,ease=g*g*(3-2*g);
- const roofY=sp.room==="street1"?104:64;
+ const roofY=104,gy=486; // rua principal (trecho 1) — único palco do evento
+ const layout=sp.layout||streetVisionLayout(sp.lukeX??480);
  // véu da visão: a noite ganha um fundo roxo doente
  ctx.save();ctx.fillStyle="rgba(26,10,44,"+(.34*base*ease)+")";ctx.fillRect(-VIEW_OFF,0,VIEW_W,H);ctx.restore();
- // atrás dos prédios: só o que passa da linha do telhado aparece
+ // atrás dos prédios: só o que passa da linha do telhado aparece (bem
+ // acima da cabeça dele — nunca tampa o Luke)
  ctx.save();ctx.beginPath();ctx.rect(-VIEW_OFF,0,VIEW_W,roofY+26);ctx.clip();
  drawParaAnim("sky-mass",480,86-(1-ease)*70,330,base*.95*ease,false,0,.13);
  drawParaAnim("tentacle-rise",150,300-(1-ease)*160,470,base*.9*ease,false,0,.31);
  drawParaAnim("tentacle-rise",822,300-(1-ease)*160,470,base*.9*ease,true,0,.57);
  drawParaAnim("tentacle-cluster",480,330-(1-ease)*150,430,base*.75*ease,false,0,.83);
  ctx.restore();
- // agarrando as fachadas: descem do telhado e enrolam na frente
- const grip=(x,h,flip,phase)=>drawParaAnim("tentacle-descend",x,(h/2-30)-(1-ease)*(h*.72),h,base*.94*ease,flip,0,phase);
- if(sp.room==="street1"){grip(196,400,false,.21);grip(618,430,true,.47);grip(872,380,false,.71)}
- else{grip(168,430,false,.21);grip(520,400,true,.47);grip(806,440,false,.71)}
- // subindo da rua, se contorcendo entre as pedras
- const rise=(x,baseY,h,flip,phase)=>drawParaAnim("tentacle-rise",x,baseY-(h*ease)/2,h*Math.max(.05,ease),base*.92,flip,0,phase);
- const gy=sp.room==="street1"?486:512;
- rise(96,gy,270,false,.37);rise(884,gy,300,true,.63);
- drawParaAnim("tentacle-cluster",716,gy-(230*ease)/2,230*Math.max(.05,ease),base*.85,true,0,.91);
- // olhos na massa e nas janelas escuras
+ // agarrando as fachadas: descem do telhado e enrolam na frente, nos
+ // slots longe dele — em volta do Luke, nunca sobre ele
+ layout.grips.forEach((x,i)=>{
+  const h=[400,430,380][i%3];
+  drawParaAnim("tentacle-descend",x,(h/2-30)-(1-ease)*(h*.72),h,base*.94*ease,i%2===1,0,.21+i*.26);
+ });
+ // subindo da rua, ondulando entre as pedras, fugindo da posição dele
+ layout.rises.forEach((x,i)=>{
+  const h=i===0?270:300;
+  drawParaAnim("tentacle-rise",x,gy-(h*ease)/2,h*Math.max(.05,ease),base*.92,i%2===1,0,.37+i*.26);
+ });
+ drawParaAnim("tentacle-cluster",layout.cluster,gy-(230*ease)/2,230*Math.max(.05,ease),base*.85,layout.cluster>480,0,.91);
+ // olhos na massa sobre os telhados
  drawPara("eyes-cluster",480,64-(1-ease)*50,150,base*.55*ease);
 }
 // O bar tomado: tentáculos saem de trás do balcão (a base some atrás do
@@ -2849,21 +2904,20 @@ function applyPreview(kind){
  if(kind==="officers"){
   st.policeTalked=true;state.room="police";state.player.x=560;state.player.y=505;
  }else if(kind==="hallucination"){
-  // Prévia das alucinações no estado das 5h: ele acaba de sair do bar com
-  // a chave — o encapuzado sai da farmácia ao portão e a rua tomada vem
-  // logo depois (evento único). Entrar no bar dispara a visão dele, uma
-  // vez; delegacia/cozinha forçadas; pensão/farmácia seguem limpas.
-  st.hallucinationSeen=true;st.officersHeard=true;st.barConfronted=true;st.hasKey=true;
-  setStage("key");
+  // Prévia das alucinações a partir das 4h, na porta do bar: entrar no
+  // bar dispara a visão dele antes do confronto (uma vez); confrontar o
+  // dono rende a chave (5h), sair mostra o encapuzado, e voltar à rua
+  // principal dispara a rua tomada. Delegacia/cozinha forçadas;
+  // pensão/farmácia seguem limpas.
+  st.hallucinationSeen=true;st.officersHeard=true;
   state.room="street2";state.player.x=128;state.player.y=508;
-  state.pendingHooded=true;
  }else{
   st.pharmacistTalkedBeforeFaint=true;st.pharmacistTalked230=true;
   state.room="chemist";state.player.x=480;state.player.y=505;
  }
  setRoomLabel(state.room);
- setClock(kind==="hallucination"?"BLACKMOOR · 1926 · 5H DA MANHÃ":"BLACKMOOR · 1926 · 4H DA MANHÃ",true);
- setTimeout(()=>showToast(kind==="officers"?"PRÉVIA · DELEGACIA ÀS 4H · NÃO SALVA":kind==="hallucination"?"PRÉVIA · ALUCINAÇÕES · NÃO SALVA":"PRÉVIA · FARMÁCIA ÀS 4H · NÃO SALVA"),600);
+ setClock("BLACKMOOR · 1926 · 4H DA MANHÃ",true);
+ setTimeout(()=>showToast(kind==="officers"?"PRÉVIA · DELEGACIA ÀS 4H · NÃO SALVA":kind==="hallucination"?"PRÉVIA · ENTRE NO BAR · NÃO SALVA":"PRÉVIA · FARMÁCIA ÀS 4H · NÃO SALVA"),600);
 }
 // Recomeça a noite sem recarregar a página: zera história, flags, caderno,
 // inventário e estados transitórios (startled, pendências, diálogo).
@@ -2911,7 +2965,7 @@ else load();
 if(state.story.afterFaint&&!state.story.hallucinationSeen&&(state.room==="street1"||state.room==="street2"))state.pendingHallucination=true;
 if(state.room==="bedroom"&&state.story.blackLight&&state.story.disappearanceSeen&&!state.story.afterFaint&&!state.preview)state.pendingBedroomCutscene=true;
 if(state.story.hasKey&&!state.story.hoodedSeen&&state.room==="street2")state.pendingHooded=true;
-if(!state.pendingHooded&&fiveAmSetPieceDue(state.room))state.pendingSetPiece=state.room;
+if(!state.pendingHooded&&setPieceDue(state.room))state.pendingSetPiece=state.room;
 if(!state.journal.length&&!state.preview)startPrologue();
 // Abertura atrás de fade: a cena só aparece com os assets do cômodo
 // inicial prontos (save pode começar em qualquer cômodo/fase).
@@ -2945,6 +2999,6 @@ window.addEventListener("pagehide",save);
 window.addEventListener("keydown",e=>{if(e.key==="Escape"){closePanel();if(state.dialogue)closeDialogue()}});
 // Gancho de teste (?test=1): expõe o sistema de alucinações para o
 // harness headless conferir chances, santuários e caderno intacto.
-if(new URLSearchParams(location.search).get("test")==="1")window.__osussurroTest={state,rollHallucination,hallucinationChance,startSetPiece,changeRoom,ILLUSION_SPOTS,HAL_CHANCE,fiveAmSetPieceDue,isFiveAm,hoodedScene,updateCutscene,closeDialogue,resetPrologue};
+if(new URLSearchParams(location.search).get("test")==="1")window.__osussurroTest={state,rollHallucination,hallucinationChance,startSetPiece,changeRoom,ILLUSION_SPOTS,HAL_CHANCE,fiveAmSetPieceDue,setPieceDue,isFiveAm,streetVisionLayout,hoodedScene,updateCutscene,closeDialogue,resetPrologue};
 requestAnimationFrame(render);
 })();
