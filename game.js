@@ -2471,10 +2471,10 @@ for(let i=1;i<=4;i++)HOODED_WALK.push(lazyImage("assets/source/character-frames/
 // monstro polvo bípede de guarda junto ao portal em 4 quadros (olhando
 // para os lados, tentáculos ondulando). Grupo próprio: só baixa no
 // subsolo. Proporções humanas como as do Luke; o monstro, 1,5x ele.
-const CAPTIVE=[],CULTIST=[],CULTIST_BACK=[],CULTIST_SIDE=[],MONSTER=[];
+const CAPTIVE=[],CULTIST_TURNED=[],CULTIST_BACK=[],CULTIST_SIDE=[],MONSTER=[];
 for(let i=1;i<=5;i++)CAPTIVE.push(lazyImage("assets/source/character-frames/captive/idle-0"+i+".png?v=20261222p32",["ritual"]));
 for(let i=1;i<=4;i++){
- CULTIST.push(lazyImage("assets/source/character-frames/cultist/idle-0"+i+".png?v=20261222p32",["ritual"]));
+ CULTIST_TURNED.push(lazyImage("assets/source/character-frames/cultist-turned/idle-0"+i+".png?v=20261222p35",["ritual"]));
  CULTIST_SIDE.push(lazyImage("assets/source/character-frames/cultist-side/idle-0"+i+".png?v=20261222p33",["ritual"]));
  MONSTER.push(lazyImage("assets/source/character-frames/monster/idle-0"+i+".png?v=20261222p32",["ritual"]));
 }
@@ -2556,12 +2556,13 @@ function drawBasementTableau(t){
   ctx.drawImage(img,x-wd/2,baseY-h,wd,h);
   ctx.restore();
  }});
- // Três cultistas espaçados em volta do círculo, orientações variadas
- // para as mulheres aparecerem atrás: um de frente à esquerda, um de
- // costas em primeiro plano no centro, um de perfil à direita virado
- // para o ritual. Sinais desencontrados.
+ // Três cultistas espaçados em volta do círculo, todos olhando para o
+ // centro do ritual (Rafael: nenhum olhando para a tela): um de perfil
+ // à esquerda virado para o círculo, um de costas em primeiro plano no
+ // centro, um de perfil à direita virado para o ritual. Sinais
+ // desencontrados, mulheres visíveis atrás.
  const cultistDefs=[
-  {frames:CULTIST,x:365,baseY:520,h:235,off:0,flip:false,seq:null},
+  {frames:CULTIST_TURNED,x:365,baseY:520,h:235,off:0,flip:false,seq:null},
   {frames:CULTIST_BACK,x:560,baseY:532,h:252,off:3.8,flip:false,seq:[0,1,2,1,0,1]},
   {frames:CULTIST_SIDE,x:720,baseY:520,h:235,off:7.6,flip:true,seq:null}
  ];
