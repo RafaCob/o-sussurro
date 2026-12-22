@@ -138,7 +138,7 @@ const state={
 // Estado transitório do ato final (não vai para o save durante a fumaça):
 // fase da cena, mulheres libertadas e suas posições, inimigos, portal,
 // fumaça/luz/rachaduras/amanhecer para o desenho.
-function freshFinal(){return{phase:"hidden",freed:[false,false,false,false,false],positions:[null,null,null,null,null],gone:[false,false,false,false,false],freeing:null,smokeEndsAt:0,smokeDuration:34000,enemies:"ritual",portal:"open",light:0,cracks:0,dawn:0,shake:0,tremor:0,dust:0,enemyFallStart:0,flash:0,fleeArmedUntil:0,endingCStarted:false,ending:null,cityTaken:false,locked:false,collapse:0,meeting:false,meetingTargets:null,helenaFollow:false,helenaMoving:false,fuseLit:false,fuseLitAt:0}}
+function freshFinal(){return{phase:"hidden",freed:[false,false,false,false,false],positions:[null,null,null,null,null],gone:[false,false,false,false,false],freeing:null,smokeEndsAt:0,smokeDuration:34000,enemies:"ritual",portal:"open",light:0,cracks:0,dawn:0,shake:0,tremor:0,dust:0,enemyFallStart:0,flash:0,fleeArmedUntil:0,endingCStarted:false,ending:null,cityTaken:false,cityVision:0,locked:false,collapse:0,meeting:false,meetingTargets:null,helenaFollow:false,helenaMoving:false,fuseLit:false,fuseLitAt:0}}
 state.final=freshFinal();
 state.player.entity={id:"detective",kind:"character",properties:{role:"protagonist",age:32,occupation:"detetive particular",movement:"tap-to-walk",collisionAnchor:"feet"},flags:{controlled:true,arrivedHome:false,slept:false,wifeGone:false,heardNoise:false,enteredBedroom:false}};
 
@@ -612,7 +612,7 @@ const NPC_FOOTPRINTS={
 function blocked(x,y){
  // A esposa ocupa o próprio espaço na sala: dá para circundá-la, mas não atravessá-la.
  if(state.room==="living"&&!state.story.dinnerDone&&!hasSlept()&&Math.abs(x-480)<16&&y>494&&y<520)return true;
- if(state.room==="street1"&&Math.abs(x-state.husband.x)<16&&y>462&&y<486)return true;
+ if(state.room==="street1"&&!state.final.cityTaken&&!state.story.endingDone&&Math.abs(x-state.husband.x)<16&&y>462&&y<486)return true; // epílogo D: rua vazia, ele corre até o fim sem travar no marido invisível
  const feet=(NPC_FOOTPRINTS[state.room]?.()||[]);
  if(feet.some(([nx,base,front=6])=>Math.abs(x-nx)<20&&y>base-16&&y<base+front))return true;
  return rooms[state.room].colliders.some(o=>o.blocksMovement&&
@@ -1819,7 +1819,16 @@ function recordEnding(letter,data){
 function finishEpilogue(letter){
  state.final.phase="epilogue";state.final.locked=true;state.final.ending=letter;state.final.dawn=1;
  save();
- setTimeout(()=>{if(!state.dialogue&&!state.cutscene)openPanel("menu")},700);
+ // O fade-out do epílogo volta revelando a cena final (rua tomada no D,
+ // encontro no amanhecer em A/B/C) e só então o menu pós-final abre —
+ // openPanel é bloqueado com fade alto, então sem isto o jogo terminava
+ // numa tela preta sem menu.
+ state.fadeTarget=0;
+ const tryOpen=()=>{
+  if(state.dialogue||state.cutscene||state.fade>0.05){setTimeout(tryOpen,250);return}
+  openPanel("menu");
+ };
+ setTimeout(tryOpen,900);
 }
 function explosionFx(){const f=state.final;f.shake=1.25;f.tremor=1;f.dust=1;f.flash=1;f.cracks=0}
 // Pavio aceso (Rafael): faísca visível na dinamite plantada, sinal claro
@@ -2016,6 +2025,25 @@ function endingC(){
    finishEpilogue("C")})
  ]);
 }
+// Crescimento da cidade tomada: mesmo ritmo da alucinação da rua
+// principal (2,8s), mas o estado fica em 1 para sempre — é real.
+function stepCityVisionGrow(sec){let t=0;return dt=>{t+=dt;state.final.cityVision=Math.min(1,t/sec);return t>=sec}}
+// Fuga pela rua principal até o fim: corrida de verdade (ciclo direcional,
+// sem idle/livro), tentáculos vívidos ao redor, e o fade-out começa com
+// ele ainda correndo, engolindo a saída da cidade.
+function stepLukeRunCityStreet(){
+ return dt=>{
+  const p=state.player,endX=945+VIEW_OFF;
+  p.dir="east";p.idleTime=0;p.cutsceneMoving=p.x<endX;
+  if(p.cutsceneMoving){
+   p.x+=Math.min(192*dt,endX-p.x);
+   p.animElapsed+=dt;if(p.animElapsed>.09){p.animElapsed=0;p.animFrame=(p.animFrame+1)%6}
+  }
+  if(p.x>700+VIEW_OFF*.5){state.fadeTarget=1;state.fade=Math.min(1,state.fade+dt*.7)}
+  if(p.x>=endX&&state.fade>=.98){p.cutsceneMoving=false;return true}
+  return false;
+ };
+}
 function endingD(){
  const f=state.final;if(f.phase!=="smoke")return;
  f.phase="paralyzed";f.locked=true;stopPlayer();setExpression("fear",60);
@@ -2032,17 +2060,28 @@ function endingD(){
   // rua) abria num vazio marrom com os tentáculos flutuando — bug do
   // Rafael, 2026-12-22. A rua principal nunca tinha carregado.
   stepAwait(ensureAssetGroups(["street1","expressions","hallucinations","paranormal","detective"])),
-  stepDo(()=>{f.enemies="ritual";f.portal="complete";f.cityTaken=true;f.cracks=0;f.meeting=false;
-   changeRoom("street1");state.player.x=180;state.player.y=478;state.player.dir="east";state.player.idleTime=0;
+  stepDo(()=>{f.enemies="ritual";f.portal="complete";f.cityTaken=true;f.cityVision=0;f.cracks=0;f.meeting=false;
+   changeRoom("street1");state.player.x=150;state.player.y=478;state.player.dir="east";state.player.idleTime=0;
    f.positions=[null,null,null,null,null];f.gone=[true,true,true,true,true];f.helenaFollow=false;
    f.dawn=.85;setClock("BLACKMOOR · 1926 · 7H DA MANHÃ");
    $("location-label").textContent="BLACKMOOR · A RUA TOMADA"}),
   stepFade(0,1.4),
+  // A alucinação das 5h, agora real (Rafael): a mesma animação da rua
+  // tomada — massa atrás dos telhados, tentáculos agarrando as fachadas
+  // e subindo da rua — só que mais vívida, densa e presente, porque
+  // desta vez ela não desfaz. Sem joelhos, sem snap-back: ele corre.
+  stepCityVisionGrow(2.8),
   stepDialogue([
    ["NARRAÇÃO","Ele corre. Não acende o pavio, não volta, não olha. Atrás dele, a casa continua de pé — e o portal termina de abrir."],
+   ["NARRAÇÃO","Na rua principal, a visão das cinco da manhã está esperando por ele. Só que desta vez apertar o caderno não desfaz nada: a massa sobre os telhados respira, os tentáculos agarram as fachadas e sobem entre as pedras. Era uma alucinação. Agora é a rua."],
    ["NARRAÇÃO","As cinco morrem drenadas, Helena entre elas, começando pelo que carregavam. E o que sai do portal encontra uma cidade inteira dormindo."],
-   ["DETETIVE","Eu fugi. Eu deixei ela lá e fugi."],
-   ["NARRAÇÃO","Sete da manhã sobre uma Blackmoor tomada: olhos nas janelas, tentáculos nas ruas, a última luz apagada. Luke White sai da cidade a pé, traumatizado, sem saber para onde vai — só sabendo que nunca mais vai dormir sem ver o subsolo."]]),
+   ["DETETIVE","Eu fugi. Eu deixei ela lá e fugi."]]),
+  // Cutscene: ele atravessa a rua principal correndo até o fim, entre
+  // os tentáculos, e o fade-out o engole saindo da cidade tomada.
+  stepLukeRunCityStreet(),
+  stepDialogue([
+   ["NARRAÇÃO","Sete da manhã sobre uma Blackmoor tomada: olhos nas janelas, tentáculos nas ruas, a última luz apagada. Luke White sai da cidade a pé, traumatizado, sem saber para onde vai — só sabendo que nunca mais vai dormir sem ver o subsolo."],
+   ["NARRAÇÃO","CONTINUA..."]]),
   stepDo(()=>{recordEnding("D",{helenaAlive:false,childAlive:false,othersAlive:0,cultAlive:true,monsterAlive:true,cityTaken:true,sanity:"traumatizado",
    journalTitle:"Amanhecer — a cidade tomada",journalText:"A fumaça acabou com "+freed+" de cinco libertadas; a criatura paralisou todas e o medo avassalador fez Luke fugir sem acionar a dinamite. O ritual se completou, as cinco morreram e as criaturas tomaram Blackmoor."});
    finishEpilogue("D")})
@@ -3723,34 +3762,49 @@ function drawSetPiece(t){
 // TRÁS dos prédios (recortados na linha dos telhados), as pontas descem
 // NA FRENTE das fachadas agarrando janelas e esquinas, e tentáculos
 // sobem da rua se contorcendo. Tudo animado, roxo da identidade do jogo.
-function drawStreetVision(sp,base,now){
+function drawStreetVision(sp,base,now,vivid=false){
+ // vivid=true é o Final D: a mesma animação da alucinação, mas real —
+ // mais densa (todos os slots), maior e opaca, sob amanhecer cinzento.
+ const boost=vivid?1.10:1;
  const g=sp.grow,ease=g*g*(3-2*g);
  const roofY=104,gy=486; // rua principal (trecho 1) — único palco do evento
  const layout=sp.layout||streetVisionLayout(sp.lukeX??480);
  // véu da visão: a noite ganha um fundo roxo doente
- ctx.save();ctx.fillStyle="rgba(26,10,44,"+(.34*base*ease)+")";ctx.fillRect(-VIEW_OFF,0,VIEW_W,H);ctx.restore();
+ ctx.save();ctx.fillStyle=(vivid?"rgba(40,14,64,":"rgba(26,10,44,")+((vivid?.42:.34)*base*ease)+")";ctx.fillRect(-VIEW_OFF,0,VIEW_W,H);ctx.restore();
  // atrás dos prédios: só o que passa da linha do telhado aparece (bem
  // acima da cabeça dele — nunca tampa o Luke)
  ctx.save();ctx.beginPath();ctx.rect(-VIEW_OFF,0,VIEW_W,roofY+26);ctx.clip();
- drawParaAnim("sky-mass",480,86-(1-ease)*70,330,base*.95*ease,false,0,.13);
- drawParaAnim("tentacle-rise",150,300-(1-ease)*160,470,base*.9*ease,false,0,.31);
- drawParaAnim("tentacle-rise",822,300-(1-ease)*160,470,base*.9*ease,true,0,.57);
- drawParaAnim("tentacle-cluster",480,330-(1-ease)*150,430,base*.75*ease,false,0,.83);
+ drawParaAnim("sky-mass",480,(vivid?74:86)-(1-ease)*70,330*boost,Math.min(1,base*(vivid?1.05:.95))*ease,false,0,.13);
+ drawParaAnim("tentacle-rise",150,300-(1-ease)*160,470*boost,Math.min(1,base*(vivid?1:.9))*ease,false,0,.31);
+ drawParaAnim("tentacle-rise",822,300-(1-ease)*160,470*boost,Math.min(1,base*(vivid?1:.9))*ease,true,0,.57);
+ drawParaAnim("tentacle-cluster",480,330-(1-ease)*150,430*boost,Math.min(1,base*(vivid?.92:.75))*ease,false,0,.83);
  ctx.restore();
  // agarrando as fachadas: descem do telhado e enrolam na frente, nos
  // slots longe dele — em volta do Luke, nunca sobre ele
  layout.grips.forEach((x,i)=>{
-  const h=[400,430,380][i%3];
-  drawParaAnim("tentacle-descend",x,(h/2-30)-(1-ease)*(h*.72),h,base*.94*ease,i%2===1,0,.21+i*.26);
+  const h=[400,430,380][i%3]*boost;
+  drawParaAnim("tentacle-descend",x,(h/2-30)-(1-ease)*(h*.72),h,Math.min(1,base*(vivid?1:.94))*ease,i%2===1,0,.21+i*.26);
  });
  // subindo da rua, ondulando entre as pedras, fugindo da posição dele
  layout.rises.forEach((x,i)=>{
-  const h=i===0?270:300;
-  drawParaAnim("tentacle-rise",x,gy-(h*ease)/2,h*Math.max(.05,ease),base*.92,i%2===1,0,.37+i*.26);
+  const h=(i===0?270:300)*boost;
+  // base plantada no pavimento, saindo de fenda roxa acesa (Final D)
+  if(vivid)drawPara("ground-rift",x,gy+2,46,Math.min(1,base)*ease,i%2===1,0);
+  drawParaAnim("tentacle-rise",x,gy-(h*ease)/2,h*Math.max(.05,ease),Math.min(1,base*(vivid?1:.92)),i%2===1,0,.37+i*.26);
  });
- drawParaAnim("tentacle-cluster",layout.cluster,gy-(230*ease)/2,230*Math.max(.05,ease),base*.85,layout.cluster>480,0,.91);
+ (layout.clusters||[layout.cluster]).forEach((x,i)=>{
+  const h=230*boost;
+  if(vivid)drawPara("ground-rift",x,gy+2,42,Math.min(1,base)*.9*ease,x>480,0);
+  drawParaAnim("tentacle-cluster",x,gy-(h*ease)/2,h*Math.max(.05,ease),Math.min(1,base*(vivid?.95:.85)),x>480,0,.91-i*.34);
+ });
  // olhos na massa sobre os telhados
- drawPara("eyes-cluster",480,64-(1-ease)*50,150,base*.55*ease);
+ drawPara("eyes-cluster",480,64-(1-ease)*50,150*boost,Math.min(1,base*(vivid?.85:.55))*ease);
+ if(vivid){
+  // olhos nas janelas do andar de cima: a cidade inteira acordou errada
+  drawPara("eye-pair",312,168,56,base*.9*ease,false,0);
+  drawPara("eye-single",694,168,50,base*.85*ease,false,0);
+  drawPara("eye-pair",862,168,52,base*.8*ease,false,0);
+ }
 }
 // O bar tomado: tentáculos saem de trás do balcão (a base some atrás do
 // tampo), enrolam o dono e as garotas, um alcança o bêbado na mesa, e há
@@ -3901,6 +3955,22 @@ function drawIllusions(t){
  const sway=Math.sin((t||0)/900+seed)*3;
  drawPara(spot[0],spot[1]+sway,spot[2],spot[3],env*blink*strength,spot[4]);
 }
+// Layout fixo e denso da cidade tomada: a rua inteira ocupada (na
+// alucinação os slots fugiam do Luke; aqui ele corre ENTRE eles).
+const CITY_TAKEN_LAYOUT={grips:[150,320,500,690,870],rises:[85,300,660,895],clusters:[250,720]};
+// Cidade tomada (Final D, Rafael): a MESMA animação da alucinação da rua
+// principal — massa atrás dos telhados agarrando as fachadas, tentáculos
+// de minhoca subindo da rua — só que mais vívida: todos os slots
+// ocupados, maior e opaca (base ~1 contra ~.84 da visão, e sem o
+// enfraquecimento do símbolo), porque ela se tornou realidade. Não
+// desfaz, não ajoelha, não volta: ele corre através dela. Desenhada
+// ATRÁS do Luke (renderFrame, antes das entidades): ele foge na frente,
+// sempre visível, com a cidade tomada respirando atrás dele.
+function drawCityTaken(t){
+ if(!state.final.cityTaken||state.room!=="street1")return;
+ const breathe=.97+.03*Math.sin(t/700);
+ drawStreetVision({grow:state.final.cityVision??1,layout:CITY_TAKEN_LAYOUT},breathe,t,true);
+}
 function drawFinalEffects(t){
  const f=state.final,s=t/1000;
  ctx.save();ctx.translate(VIEW_OFF,0);
@@ -3921,25 +3991,6 @@ function drawFinalEffects(t){
     ctx.beginPath();ctx.moveTo(x,y-9-seed*14);ctx.lineTo(x+Math.sin(s+i)*2,y);ctx.stroke();}
   }
   ctx.restore();
- }
- if(f.cityTaken&&state.room==="street1"){
-  // Cidade tomada (Final D): massa de olhos POR TRÁS dos telhados
-  // (recortada na linha deles), tentáculos subindo da rua com a base
-  // plantada no pavimento (y=492) e olhos nas janelas desenhadas.
-  // drawPara usa o CENTRO do sprite: base no chão = centro em
-  // 492-altura/2. Antes o centro ficava em 492 e a base caía fora da
-  // tela, com a massa gigante flutuando sobre o vazio.
-  ctx.save();ctx.beginPath();ctx.rect(-VIEW_OFF,0,VIEW_W,122);ctx.clip();
-  drawParaAnim("sky-mass",480,58,250,.55,false,0,.13);
-  ctx.restore();
-  drawPara("ground-rift",252,490,36,.8,false,0);
-  drawParaAnim("tentacle-rise",252,492-105,210,.85,false,0,s);
-  drawPara("ground-rift",788,490,40,.85,true,0);
-  drawParaAnim("tentacle-rise",788,492-122,245,.88,true,0,s+2);
-  // Olhos nas janelas do andar de cima (delegacia, pensão, casa à direita).
-  drawPara("eye-pair",312,168,52,.8,false,0);
-  drawPara("eye-single",694,168,46,.75,false,0);
-  drawPara("eye-pair",862,168,48,.7,false,0);
  }
  ctx.restore();
  if(f.dawn>0){
@@ -3983,7 +4034,7 @@ function renderFrame(t){
  const tremor=Math.max(state.final.tremor||0,(state.final.shake||0)*.8);
  if(tremor>0.01)ctx.translate(Math.sin(t*.055)*7*tremor+Math.sin(t*.131)*3*tremor,Math.cos(t*.047)*5*tremor+Math.sin(t*.097)*2*tremor);
  drawRoom(t);
- ctx.save();ctx.translate(VIEW_OFF,0);drawSignAnimations(t);drawWetTrail(t);drawSceneEntities(t);drawTraces(t);drawUvPoints(t);drawGlows(t);drawEdgeHints(t);ctx.restore();
+ ctx.save();ctx.translate(VIEW_OFF,0);drawSignAnimations(t);drawWetTrail(t);drawCityTaken(t);drawSceneEntities(t);drawTraces(t);drawUvPoints(t);drawGlows(t);drawEdgeHints(t);ctx.restore();
  ctx.restore();
  drawPostFaintDarkness();ctx.save();ctx.translate(VIEW_OFF,0);drawIllusions(t);drawSetPiece(t);ctx.restore();drawHallucinationEye(t);drawFinalEffects(t);
  // Pendências só disparam com a cena aberta (fade<0.05): nada acontece
@@ -4132,7 +4183,7 @@ function load(){
   if(state.story.endingDone){
    const rec=endingRecord();
    state.final.phase="epilogue";state.final.locked=true;state.final.dawn=1;state.final.ending=rec?.ending||null;
-   state.final.cityTaken=!!rec?.cityTaken;
+   state.final.cityTaken=!!rec?.cityTaken;state.final.cityVision=state.final.cityTaken?1:0;
    if(rec?.ending==="A"||rec?.ending==="B"||rec?.ending==="C"){
     state.final.freed=[true,true,true,true,true];
     state.final.meeting=true;state.final.cracks=0;
@@ -4288,6 +4339,6 @@ window.addEventListener("pagehide",save);
 window.addEventListener("keydown",e=>{if(e.key==="Escape"){if(state.panel)closePanel();else if(state.dialogue)closeDialogue()}});
 // Gancho de teste (?test=1): expõe o sistema de alucinações para o
 // harness headless conferir chances, santuários e caderno intacto.
-if(new URLSearchParams(location.search).get("test")==="1")window.__osussurroTest={state,rollHallucination,hallucinationChance,startSetPiece,changeRoom,ILLUSION_SPOTS,HAL_CHANCE,fiveAmSetPieceDue,setPieceDue,isFiveAm,streetVisionLayout,hoodedScene,updateCutscene,closeDialogue,resetPrologue,startDinner,startNight,investigateNoise,bedroomBlackLightCutscene,talkBarOwner,transitionRoom,renderFrame,sequence,save,load,interact,rooms,walkable,findPath,drawBasementTableau,cultistFrame,monsterFrame,plantDynamite,useNotebookSymbol,throwSmokeBomb,freeWoman,completeFreeWoman,updateFinal,updatePlayer,endingB,endingC,endingD,endingAExit,returnToGate,setupPharmacyMeeting,pharmacyMeetingLines,gateCollapseSteps,stepGroupToGate,stepGroupArrival,stepCollapse,drawFallSequence,COLLAPSE_BG,CULTIST_FALL,MONSTER_FALL,drawBasementHairlineCracks,freedCount,inspectBasementStairs,inspectRitualChains,openPanel,startEndingCSequence,drawFinalEffects,lightFuse};
+if(new URLSearchParams(location.search).get("test")==="1")window.__osussurroTest={state,rollHallucination,hallucinationChance,startSetPiece,changeRoom,ILLUSION_SPOTS,HAL_CHANCE,fiveAmSetPieceDue,setPieceDue,isFiveAm,streetVisionLayout,hoodedScene,updateCutscene,closeDialogue,resetPrologue,startDinner,startNight,investigateNoise,bedroomBlackLightCutscene,talkBarOwner,transitionRoom,renderFrame,sequence,save,load,interact,rooms,walkable,findPath,drawBasementTableau,cultistFrame,monsterFrame,plantDynamite,useNotebookSymbol,throwSmokeBomb,freeWoman,completeFreeWoman,updateFinal,updatePlayer,endingB,endingC,endingD,endingAExit,returnToGate,setupPharmacyMeeting,pharmacyMeetingLines,gateCollapseSteps,stepGroupToGate,stepGroupArrival,stepCollapse,drawFallSequence,COLLAPSE_BG,CULTIST_FALL,MONSTER_FALL,drawBasementHairlineCracks,freedCount,inspectBasementStairs,inspectRitualChains,openPanel,startEndingCSequence,drawFinalEffects,lightFuse,drawStreetVision,drawCityTaken,CITY_TAKEN_LAYOUT,stepCityVisionGrow,stepLukeRunCityStreet};
 requestAnimationFrame(render);
 })();
