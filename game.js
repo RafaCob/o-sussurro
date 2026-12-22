@@ -2201,20 +2201,15 @@ function drawSceneEntities(t){
 // aproxima, só na primeira vez — depois de interagir, a luz não volta. A luz fica sobre o
 // objeto em si (janela, foto, relógio), não no chão em frente a ele.
 
-// Rastro molhado do quarto: marcas arrastadas da janela até a cama e de
-// volta, sutis, no assoalho — só depois do desaparecimento.
+// Rastro molhado do quarto: mancha contínua de arrasto da janela até a
+// cama e de volta, sutil, no assoalho — só depois do desaparecimento.
+// Sprite de arrasto, sem pegadas e sem símbolo no chão (Rafael).
 function drawWetTrail(t){
  if(state.room!=="bedroom"||!state.story.disappearanceSeen)return;
- const pts=[[792,492],[748,500],[705,508],[660,514],[618,516],[585,512],[610,504],[660,498],[715,494],[765,490],[800,488]];
- ctx.save();
- pts.forEach(([x,y],i)=>{
-  const a=.20+.05*Math.sin((t||0)/600+i);
-  ctx.fillStyle="rgba(70,95,120,"+a+")";
-  ctx.beginPath();ctx.ellipse(x,y,17,4.6,i%2?.35:-.35,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="rgba(190,215,235,"+(a*.55)+")";
-  ctx.beginPath();ctx.ellipse(x-4,y-1.4,7,1.8,-.3,0,Math.PI*2);ctx.fill();
- });
- ctx.restore();
+ const a=.42+.05*Math.sin((t||0)/700);
+ drawPara("drag-trail",725,499,25,a,false,.045);
+ drawPara("drag-trail",618,513,23,a*.9,true,-.03);
+ drawPara("drag-trail",700,489,19,a*.55,true,-.02);
 }
 function drawGlows(t){
  rooms[state.room].objects.forEach(o=>{
@@ -2286,6 +2281,11 @@ const PARA={};
 ["sign-eye","sign-spiral","sign-runes","sign-star","sign-coil","sign-branch","eye-single","eye-pair","eye-large","tentacle-curl","tentacle-pair","wisp"].forEach(k=>{
  PARA[k]=lazyImage("assets/paranormal/"+k+".png?v=20261221p21",["paranormal"]);
 });
+// Rastro arrastado do chão (Rafael: nada de pegadas nem símbolos no chão —
+// só a mancha contínua de algo pesado e molhado sendo arrastado). Também
+// carrega com o quarto pós-desaparecimento, pois o rastro molhado da
+// janela à cama aparece antes de ele ter o bastão.
+PARA["drag-trail"]=lazyImage("assets/paranormal/drag-trail.png?v=20261222p22",["paranormal","bedroomAfter"]);
 function drawPara(key,x,y,h,alpha,flip,rot){
  const img=PARA[key];if(!img||!img.complete||!img.naturalWidth||alpha<=0.003)return;
  const w=h*(img.naturalWidth/img.naturalHeight);
@@ -2293,26 +2293,16 @@ function drawPara(key,x,y,h,alpha,flip,rot){
  ctx.translate(x,y);if(rot)ctx.rotate(rot);if(flip)ctx.scale(-1,1);
  ctx.drawImage(img,-w/2,-h/2,w,h);ctx.restore();
 }
-// Ponto de luz negra: só alguns símbolos espaçados, bem esfumados, quase
-// sumindo na calçada — sem anel, sem círculo, sem borda dura (Rafael:
-// o anel roxo estava agressivo demais na tela). O pulso é lento e fraco,
-// só o bastante para o olho encontrar; depois de revelado, quase some.
+// Ponto de luz negra: nenhum símbolo no chão (Rafael) — só um borrão
+// tênue de arrasto, a mancha úmida que a luz negra acorda, respirando
+// devagar até o olho encontrar. Depois de revelado, quase some.
 function drawUvPoints(t){
  if(!state.story.blackLight)return;
  rooms[state.room].objects.filter(o=>o.id.startsWith("uv")&&o.id!=="uvBedroom").forEach((o,oi)=>{
   const used=state.story.interacted?.[o.id];
   const breathe=.5+.5*Math.sin((t||0)/900+oi*1.7);
-  const base=used?.035:.075+.05*breathe;
-  // três símbolos espaçados ao longo do rastro, tamanhos diferentes
-  [["sign-eye",-36,0,30],["sign-spiral",0,-4,36],["sign-coil",38,0,28]].forEach(([key,dx,dy,h],i)=>{
-   drawPara(key,o.x+dx,o.y+dy,h,base*2.1*(1-i*.18),i===2);
-  });
-  // mancha esfumada sob eles, como umidade que a luz negra acorda
-  ctx.save();ctx.globalCompositeOperation="lighter";
-  const g=ctx.createRadialGradient(o.x,o.y,2,o.x,o.y,52);
-  g.addColorStop(0,"rgba(150,115,235,"+(base*.55)+")");g.addColorStop(1,"rgba(150,115,235,0)");
-  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(o.x,o.y,52,13,0,0,Math.PI*2);ctx.fill();
-  ctx.restore();
+  const a=used?.08:.16+.10*breathe;
+  drawPara("drag-trail",o.x,o.y+4,26,a,oi%2===1,oi%2?.02:-.02);
  });
 }
 function drawEyeSymbol(x,y,r,alpha){
@@ -2348,14 +2338,11 @@ function drawTraces(t){
  if(!tr||tr.room!==state.room||now>tr.until)return;
  const fade=Math.min(1,(tr.until-now)/1500),pulse=(.34+.12*Math.sin((t||0)/520))*fade;
  const paths={street1:[[560,478],[620,474],[680,472],[745,470],[815,468]],street2:[[300,512],[370,508],[430,505],[540,506],[660,507],[790,508],[900,508]],bar:[[300,512],[400,508],[500,504],[600,502],[700,500],[800,502]]};
+ // Só o rastro: segmentos sobrepostos da mancha arrastada, contínuos,
+ // com brilho de água salgada sob a luz negra. Nenhum símbolo no chão.
  (paths[state.room]||[]).forEach(([x,y],i)=>{
-  // mancha úmida esfumada, sem borda: gradiente radial achatado
-  ctx.save();ctx.globalCompositeOperation="lighter";
-  const g=ctx.createRadialGradient(x,y,1,x,y,26);
-  g.addColorStop(0,"rgba(170,135,250,"+(pulse*.6)+")");g.addColorStop(1,"rgba(170,135,250,0)");
-  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,26,8,-.3,0,Math.PI*2);ctx.fill();ctx.restore();
-  // só alguns símbolos, espaçados, bem fracos
-  if(i%2===1)drawPara(i%4===1?"sign-eye":"sign-spiral",x+16,y-14,30,pulse*1.5,i%4===3);
+  drawPara("drag-trail",x,y+3,32,Math.min(.8,pulse*2.1),i%2===1,(i%3-1)*.025);
+  if(state.room==="bar")drawPara("drag-trail",x+34,y-9,24,Math.min(.55,pulse*1.5),i%2===0,-.03);
  });
 }
 function hallucinationScene(){
