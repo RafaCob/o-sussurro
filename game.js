@@ -129,7 +129,7 @@ function setStage(stage){
 }
 const state={
  room:"living",
- player:{x:420,y:515,speed:112,dir:"south",moving:false,path:[],animFrame:0,animElapsed:0,idleTime:0},
+ player:{x:420,y:515,speed:112,dir:"south",moving:false,cutsceneMoving:false,path:[],animFrame:0,animElapsed:0,idleTime:0},
  panel:null,dialogue:null,dialogueQueue:[],dialogueOnClose:null,pendingSequences:[],pendingToast:null,
  journal:[],inventory:[],story:freshStory(),toastTimer:0,lastTime:0,
  pendingObject:null,pendingRoom:null,pendingRoomTarget:null,objectFlags:{},started:false,preview:false,previewKind:null,startled:false
@@ -435,7 +435,7 @@ function showToast(message){
  clearTimeout(state.toastTimer);
  state.toastTimer=setTimeout(()=>el.classList.remove("visible"),2200);
 }
-function stopPlayer(){const p=state.player;p.path=[];p.moving=false;state.pendingObject=null;state.pendingRoom=null;state.pendingRoomTarget=null}
+function stopPlayer(){const p=state.player;p.path=[];p.moving=false;p.cutsceneMoving=false;p.idleTime=0;state.pendingObject=null;state.pendingRoom=null;state.pendingRoomTarget=null}
 function say(speaker,text){
  // say() solto durante um diálogo entra na fila, nunca sobrescreve a
  // sequência atual (queue/onClose dela sobrevivem).
@@ -1785,9 +1785,10 @@ function finishEpilogue(letter){
 function explosionFx(){const f=state.final;f.shake=1.25;f.tremor=1;f.dust=1;f.flash=1;f.cracks=0}
 function startTremor(intensity=1){const f=state.final;f.tremor=Math.max(f.tremor,intensity);f.dust=Math.max(f.dust,intensity);f.shake=Math.max(f.shake,.75*intensity)}
 function stepTremor(sec,intensity=1){let t=0,started=false;return dt=>{if(!started){started=true;startTremor(intensity)}t+=dt;if(t<sec)startTremor(intensity*(1-t/sec*.45));return t>=sec}}
-// Saída pelo portão + casa ruindo + encontro na farmácia (Rafael): eles
-// atravessam o portão, a casa desaba atrás, fade, e perto da farmácia a
-// dona da pensão e o farmacêutico esperam. Conversa rápida, fade, CONTINUA.
+// Saída pelo portão + casa ruindo + encontro perto do bar (Rafael): eles
+// atravessam o portão, a casa desaba atrás, fade, e saem do portão
+// correndo em direção ao bar, onde a dona da pensão e o farmacêutico
+// esperam. Conversa rápida, fade, CONTINUA.
 function stepGroupToGate(tx){
  // O grupo inteiro corre até o portão (mulheres com ciclo de fuga,
  // Helena seguindo o Luke) e a cena só avança quando TODOS chegam —
@@ -1796,7 +1797,8 @@ function stepGroupToGate(tx){
  return dt=>{
   const p=state.player,f=state.final;let arrived=Math.abs(tx-p.x)<=4;
   const dx=tx-p.x,step=150*dt;
-  if(!arrived){p.x+=Math.sign(dx)*Math.min(step,Math.abs(dx));p.dir=dx<0?"west":"east";
+  p.cutsceneMoving=!arrived;
+  if(!arrived){p.x+=Math.sign(dx)*Math.min(step,Math.abs(dx));p.dir=dx<0?"west":"east";p.idleTime=0;
    p.animElapsed+=dt;if(p.animElapsed>.11){p.animElapsed=0;p.animFrame=(p.animFrame+1)%6}}
   f.positions.forEach((pos,i)=>{
    if(!pos||i===0||f.gone[i]||!f.freed[i])return;
@@ -1808,13 +1810,14 @@ function stepGroupToGate(tx){
   });
   // Helena vem pelo tracking: a cena espera ela alcançar o Luke no portão.
   if(f.freed[0]&&!f.gone[0]&&f.positions[0]&&Math.abs(f.positions[0].x-(tx+62))>26)arrived=false;
-  if(arrived)f.positions.forEach(pos=>{if(pos)pos.moving=false});
+  if(arrived){p.cutsceneMoving=false;f.positions.forEach(pos=>{if(pos)pos.moving=false})}
   return arrived;
  };
 }
 function stepGroupArrival(){
- // Chegada correndo na rua da farmácia: entram pela esquerda com ciclo
- // de fuga e só param (idle) nas posições da conversa.
+ // Chegada correndo do portão (direita) em direção ao bar (esquerda),
+ // onde a dona da pensão e o farmacêutico esperam: ciclo de fuga até
+ // pararem (idle) nas posições da conversa, virados para eles.
  return dt=>{
   const p=state.player,f=state.final,tg=f.meetingTargets;if(!tg)return true;
   let arrived=true;
@@ -1823,10 +1826,10 @@ function stepGroupArrival(){
    if(Math.abs(dx)>4||Math.abs(dy)>2){arrived=false;
     obj.x+=Math.sign(dx)*Math.min(speed*dt,Math.abs(dx));
     obj.y+=Math.sign(dy)*Math.min(70*dt,Math.abs(dy));
-    if(isPlayer){p.dir=dx<0?"west":"east";p.animElapsed+=dt;
+    if(isPlayer){p.cutsceneMoving=true;p.idleTime=0;p.dir=dx<0?"west":"east";p.animElapsed+=dt;
      if(p.animElapsed>.11){p.animElapsed=0;p.animFrame=(p.animFrame+1)%6}}
     else{obj.moving=true;obj.dir=dx<0?"west":"east"}
-   }else{obj.x=target.x;obj.y=target.y;if(!isPlayer)obj.moving=false}
+   }else{obj.x=target.x;obj.y=target.y;if(isPlayer)p.cutsceneMoving=false;else obj.moving=false}
   };
   move(p,tg.player,155,true);
   f.positions.forEach((pos,i)=>{if(pos&&tg.women[i])move(pos,tg.women[i],[190,180,155,135,118][i],false)});
@@ -1845,16 +1848,19 @@ function setupPharmacyMeeting(letter){
  // Amanhecer: relógio e heading certos, fundo da rua já carregado
  // (gateCollapseSteps aguarda os assets atrás do fade).
  setClock("BLACKMOOR · 1926 · 7H DA MANHÃ");
- $("location-label").textContent="BLACKMOOR · A RUA DA FARMÁCIA";
- state.player.x=150;state.player.y=508;state.player.dir="east";
- const starts=letter==="A"?[{x:315,y:512},{x:35,y:512},{x:95,y:515},{x:150,y:512},{x:205,y:515}]
-  :letter==="B"?[{x:315,y:512},null,null,null,null]
-  :[null,{x:60,y:512},{x:120,y:515},{x:175,y:512},{x:230,y:515}];
- const targets=letter==="A"?[{x:522,y:512},{x:185,y:512},{x:262,y:515},{x:338,y:512},{x:412,y:515}]
-  :letter==="B"?[{x:520,y:512},null,null,null,null]
-  :[null,{x:205,y:512},{x:285,y:515},{x:365,y:512},{x:445,y:515}];
- f.positions=starts.map(p=>p?{...p,moving:true,dir:"east"}:null);
- f.meetingTargets={player:{x:letter==="C"?545:452,y:508},women:targets};
+ $("location-label").textContent="BLACKMOOR · PERTO DO BAR";
+ // Portão à direita (x955), bar à esquerda (porta x128): o grupo sai do
+ // portão correndo para a esquerda, em direção à dona e ao farmacêutico
+ // esperando perto do bar — nunca o contrário.
+ state.player.x=918;state.player.y=508;state.player.dir="west";state.player.idleTime=0;
+ const starts=letter==="A"?[{x:952,y:512},{x:828,y:512},{x:862,y:515},{x:896,y:512},{x:928,y:515}]
+  :letter==="B"?[{x:952,y:512},null,null,null,null]
+  :[null,{x:828,y:512},{x:862,y:515},{x:896,y:512},{x:928,y:515}];
+ const targets=letter==="A"?[{x:718,y:512},{x:362,y:512},{x:436,y:515},{x:508,y:512},{x:578,y:515}]
+  :letter==="B"?[{x:592,y:512},null,null,null,null]
+  :[null,{x:362,y:512},{x:436,y:515},{x:508,y:512},{x:578,y:515}];
+ f.positions=starts.map(p=>p?{...p,moving:true,dir:"west"}:null);
+ f.meetingTargets={player:{x:letter==="B"?520:650,y:508},women:targets};
  f.gone=letter==="B"?[false,true,true,true,true]:letter==="C"?[true,false,false,false,false]:[false,false,false,false,false];
 }
 function pharmacyMeetingLines(letter){
@@ -1892,9 +1898,10 @@ function endingAExit(){
   stepDialogue([
    ["NARRAÇÃO","Com as cinco de pé, a casa começa a responder: um tremor forte sobe pelas pedras e a poeira cai do teto em cortinas finas."],
    ["DETETIVE","Vamos sair daqui, a casa vai desabar. Todo mundo para cima. Agora. Sem olhar para trás."]]),
-  stepFade(1,2.2),stepDo(()=>{changeRoom("finalHall");state.player.x=760;state.player.y=530;startTremor(.85)}),
-  stepFade(0,2.2),stepTremor(1.4,.8),
-  stepFade(1,2.2),stepDo(()=>{changeRoom("garden");state.player.x=250;state.player.y=510;f.dawn=1;startTremor(.65);f.positions=[{x:360,y:512},{x:455,y:515},{x:545,y:512},{x:635,y:515},{x:720,y:512}];f.gone=[false,false,false,false,false]}),
+  // Sem passagem pelo hall (Rafael): do subsolo, fade direto para fora,
+  // já no jardim correndo para o portão.
+  stepFade(1,2.2),stepDo(()=>{changeRoom("garden");state.player.x=250;state.player.y=510;state.player.dir="west";state.player.idleTime=0;f.dawn=1;startTremor(.65);f.positions=[{x:360,y:512},{x:455,y:515},{x:545,y:512},{x:635,y:515},{x:720,y:512}];f.gone=[false,false,false,false,false]}),
+  stepAwait(ensureAssetGroups(["garden","epilogue","ritual","detective"])),
   stepFade(0,1.6),
   stepDialogue([
    ["NARRAÇÃO","O céu clareia sobre Blackmoor. Cinco mulheres vivas no jardim, respirando o ar frio. Atrás delas, a casa treme e solta poeira de todas as juntas."],
@@ -1917,6 +1924,7 @@ function endingB(){
    ["DETETIVE","A fumaça está acabando. Se eu ficar, ele pega nós dois. Corre, Helena. Corre!"]]),
   stepDo(()=>{explosionFx()}),stepTremor(1.5,1),stepDialogue([["DETETIVE","Vamos sair daqui, a casa vai desabar!"]]),
   stepFade(1,3.2),stepDo(()=>{changeRoom("garden");state.player.x=430;state.player.y=510;f.dawn=1;f.positions[0]={x:505,y:512};f.gone=[false,true,true,true,true]}),
+  stepAwait(ensureAssetGroups(["garden","epilogue","ritual","detective"])),
   stepFade(0,1.4),
   stepDialogue([
    ["NARRAÇÃO","O pavio encontra a dinamite e a pilastra cede. A casa começa a ruir sobre o círculo, sobre as correntes, sobre quatro mulheres que nunca acordaram."],
@@ -1944,6 +1952,7 @@ function endingC(){
   stepFade(1,3.2),stepDo(()=>{changeRoom("garden");state.player.x=430;state.player.y=510;f.dawn=1;
    f.positions[1]={x:560,y:515};f.positions[2]={x:625,y:518};f.positions[3]={x:690,y:515};f.positions[4]={x:755,y:518};
    f.gone=[true,false,false,false,false]}),
+  stepAwait(ensureAssetGroups(["garden","epilogue","ritual","detective"])),
   stepFade(0,1.4),
   stepDialogue([
    ["NARRAÇÃO","A casa começa a desabar sobre o círculo. O ritual para no meio da frase. Cultistas e criatura morrem sob a pedra — e Helena morre com eles, paralisada, olhando para a escada por onde ele saiu."],
@@ -2627,7 +2636,7 @@ function updatePlayer(dt){
   if(p.moving){const frameInterval=(p.dir==="east"||p.dir==="west")?0.12:0.09;p.animElapsed+=dt;while(p.animElapsed>=frameInterval){p.animElapsed-=frameInterval;p.animFrame=(p.animFrame+1)%CHARACTER_FRAME_COUNTS.detective[p.dir];}}
  }
  // O tempo parado conta sempre que ele não está andando (antes, só contava dentro do passo).
- if(p.moving){p.idleTime=0}else{p.animFrame=0;p.animElapsed=0;p.idleTime+=dt;}
+ if(p.moving||p.cutsceneMoving){p.idleTime=0}else{p.animFrame=0;p.animElapsed=0;p.idleTime+=dt;}
  if(!walkable(p.x,p.y)){
   // Bloqueio dinâmico (marido andando, poste) empurrou ele para fora da
   // faixa: reposiciona sem cancelar a travessia de cômodo pendente —
@@ -2857,7 +2866,7 @@ function drawSceneEntities(t){
  if((state.casual||hasSlept())&&!state.story.dressed){
   entities.push({sortY:p.y,draw:()=>{
    let img=CASUAL_IMAGES[state.startled&&!p.moving?"startled":"idle"],flip=false;
-   if(p.moving){state.startled=false;if(p.dir==="east"||p.dir==="west"){img=CASUAL_IMAGES["walk-"+(p.animFrame%4+1)];flip=p.dir==="west"}}
+   if(p.moving||p.cutsceneMoving){state.startled=false;if(p.dir==="east"||p.dir==="west"){img=CASUAL_IMAGES["walk-"+(p.animFrame%4+1)];flip=p.dir==="west"}}
    if(!img||!img.complete||!img.naturalWidth)return;
    const h=174*depth*detectiveScale(),wd=h*(img.naturalWidth/img.naturalHeight);
    ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(p.x,p.y,15*depth,5*depth,0,0,Math.PI*2);ctx.fill();ctx.restore();
@@ -2879,7 +2888,7 @@ function drawSceneEntities(t){
    ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,p.x-w/2+tremble,p.y-h,w,h);ctx.restore();
   }});
  }
- else if(!p.moving){
+ else if(!p.moving&&!p.cutsceneMoving){
   const exprImg=activeExpression();const img=exprImg&&exprImg.complete&&exprImg.naturalWidth?exprImg:idleImage(),h=174*depth*detectiveScale();
   entities.push({sortY:p.y,draw:()=>{
    if(img&&img.complete&&img.naturalWidth&&img.naturalHeight){
@@ -2901,7 +2910,7 @@ function drawSceneEntities(t){
     const esc=moving?ESCAPE_WOMEN[i][Math.floor(t/1000*(i<2?8:5.5)+i*1.7)%4]:null;
     const img=(esc&&esc.complete&&esc.naturalWidth)?esc:FREED_WOMEN[i];
     if(!img||!img.complete||!img.naturalWidth)return;
-    const h=state.room==="garden"?190:152,wd=h*(img.naturalWidth/img.naturalHeight);
+    const h=(state.room==="garden"?174:140)+(i===0?2:0),wd=h*(img.naturalWidth/img.naturalHeight);
     ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(pos.x,pos.y,17,5,0,0,Math.PI*2);ctx.fill();
     ctx.imageSmoothingEnabled=false;
     if(moving&&pos.dir==="east"){ctx.translate(pos.x,pos.y);ctx.scale(-1,1);ctx.drawImage(img,-wd/2,-h,wd,h)}
@@ -2917,8 +2926,8 @@ function drawSceneEntities(t){
     ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(x,512,15,5,0,0,Math.PI*2);ctx.fill();
     ctx.imageSmoothingEnabled=false;ctx.drawImage(img,x-wd/2,512-h,wd,h);ctx.restore();
    }});
-   drawWait(OWNER_IDLE,692,150,0);
-   drawWait(PHARMACIST_IDLE,778,154,5);
+   drawWait(OWNER_IDLE,168,140,0);
+   drawWait(PHARMACIST_IDLE,244,146,5);
   }
  }
  if(state.room==="basement")entities.push(...drawBasementTableau(t));
@@ -3029,8 +3038,8 @@ const SMOKE_CLOUD=lazyImage("assets/paranormal/smoke-cloud.png?v=20261222p37",["
 // cobrindo os olhos, cambaleio, joelhos cedendo, tombo — por orientação
 // de cultista e para o monstro, qualidade de cutscene.
 const CULTIST_FALL=[[],[],[]],MONSTER_FALL=[];
-for(let r=1;r<=3;r++)for(let j=1;j<=4;j++)CULTIST_FALL[r-1].push(lazyImage("assets/source/character-frames/fallen/cultist"+r+"-fall-"+j+".png?v=20261222p40",["ritual"]));
-for(let j=1;j<=4;j++)MONSTER_FALL.push(lazyImage("assets/source/character-frames/fallen/monster-fall-"+j+".png?v=20261222p40",["ritual"]));
+for(let r=1;r<=3;r++)for(let j=1;j<=4;j++)CULTIST_FALL[r-1].push(lazyImage("assets/source/character-frames/fallen/cultist"+r+"-fall-"+j+".png?v=20261222p41",["ritual"]));
+for(let j=1;j<=4;j++)MONSTER_FALL.push(lazyImage("assets/source/character-frames/fallen/monster-fall-"+j+".png?v=20261222p41",["ritual"]));
 // Casa ruindo em estágios (fundo de cutscene, grupo em primeiro plano).
 const COLLAPSE_BG=[];
 for(let i=1;i<=4;i++)COLLAPSE_BG.push(lazyImage("assets/scenes/collapse-"+i+".jpg?v=20261222p40",["ritual","epilogue"]));
@@ -3071,7 +3080,7 @@ function drawFallSequence(frames,progress,x,baseY,boxes,offsets,alpha=1){
   const img=frames[j];if(!img||!img.complete||!img.naturalWidth||a<=0.01)return;
   const [bw,bh]=boxes[j],sc=Math.min(bw/img.naturalWidth,bh/img.naturalHeight);
   const w=img.naturalWidth*sc,h=img.naturalHeight*sc;
-  ctx.save();ctx.globalAlpha=alpha*a;ctx.imageSmoothingEnabled=false;
+  ctx.save();ctx.globalAlpha=alpha*a;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
   ctx.drawImage(img,x+offsets[j]-w/2,baseY-h,w,h);ctx.restore();
  };
  if(idx<3){
@@ -3212,7 +3221,7 @@ function drawBasementTableau(t){
    ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,x-wd/2,baseY-h,wd,h);ctx.restore();
   }else{
    drawFallSequence(MONSTER_FALL,fall,x,baseY,
-    [[300,360],[335,352],[435,278],[395,208]],[0,16,30,24],
+    [[276,331],[308,324],[400,256],[363,191]],[0,16,30,24],
     state.final.enemies==="dead"?.88:1);
   }
  }});
@@ -3243,7 +3252,7 @@ function drawBasementTableau(t){
    }else{
     const k=d.h/235;
     drawFallSequence(CULTIST_FALL[i],fall,d.x,d.baseY,
-     [[155*k,235*k],[220*k,232*k],[240*k,172*k],[290*k,84*k]],
+     [[143*k,216*k],[202*k,213*k],[221*k,158*k],[267*k,77*k]],
      [0,dirs[i]*10,dirs[i]*22,dirs[i]*32],
      state.final.enemies==="dead"?.85:1);
    }
@@ -4015,10 +4024,10 @@ function load(){
    if(rec?.ending==="A"||rec?.ending==="B"||rec?.ending==="C"){
     state.final.freed=[true,true,true,true,true];
     state.final.meeting=true;state.final.cracks=0;
-    if(rec.ending==="B"){state.final.positions=[{x:520,y:512},null,null,null,null];state.final.gone=[false,true,true,true,true]}
-    else if(rec.ending==="C"){state.final.positions=[null,{x:205,y:512},{x:285,y:515},{x:365,y:512},{x:445,y:515}];state.final.gone=[true,false,false,false,false]}
-    else{state.final.positions=[{x:522,y:512},{x:185,y:512},{x:262,y:515},{x:338,y:512},{x:412,y:515}];state.final.gone=[false,false,false,false,false]}
-    if(state.room==="street2")$("location-label").textContent="BLACKMOOR · A RUA DA FARMÁCIA";
+    if(rec.ending==="B"){state.final.positions=[{x:592,y:512},null,null,null,null];state.final.gone=[false,true,true,true,true]}
+    else if(rec.ending==="C"){state.final.positions=[null,{x:362,y:512},{x:436,y:515},{x:508,y:512},{x:578,y:515}];state.final.gone=[true,false,false,false,false]}
+    else{state.final.positions=[{x:718,y:512},{x:362,y:512},{x:436,y:515},{x:508,y:512},{x:578,y:515}];state.final.gone=[false,false,false,false,false]}
+    if(state.room==="street2")$("location-label").textContent="BLACKMOOR · PERTO DO BAR";
    }
   }
   save(); // persiste a migração (versão/flags novas) já validada
@@ -4097,7 +4106,7 @@ function resetPrologue(){
  state.wifeAnim={x:480,y:512,dir:"south",mode:"idle",t:0,tx:480,ty:512,frame:0,frameT:0};
  $("dialogue").classList.add("hidden");$("dialogue-image").classList.add("hidden");closePanel();
  state.room="living";state.husband={x:532,y:478,dir:1,frame:0,frameT:0,pause:0,idleT:0};
- const p=state.player;p.x=420;p.y=515;p.dir="south";p.moving=false;p.path=[];p.animFrame=0;p.animElapsed=0;p.idleTime=0;
+ const p=state.player;p.x=420;p.y=515;p.dir="south";p.moving=false;p.cutsceneMoving=false;p.path=[];p.animFrame=0;p.animElapsed=0;p.idleTime=0;
  p.entity.flags={controlled:true,arrivedHome:false,slept:false,wifeGone:false,heardNoise:false,enteredBedroom:false};
  state.journal=[];state.inventory=[];state.story=freshStory();state.objectFlags={};state.started=false;state.pendingObject=null;state.pendingRoom=null;state.pendingRoomTarget=null;
  Object.values(rooms).forEach(room=>room.objects.forEach(o=>{o.flags={...(OBJECT_DEFINITIONS[o.id]?.flags||{})}}));
