@@ -138,7 +138,7 @@ const state={
 // Estado transitório do ato final (não vai para o save durante a fumaça):
 // fase da cena, mulheres libertadas e suas posições, inimigos, portal,
 // fumaça/luz/rachaduras/amanhecer para o desenho.
-function freshFinal(){return{phase:"hidden",freed:[false,false,false,false,false],positions:[null,null,null,null,null],gone:[false,false,false,false,false],freeing:null,smokeEndsAt:0,smokeDuration:34000,enemies:"ritual",portal:"open",light:0,cracks:0,dawn:0,shake:0,tremor:0,dust:0,enemyFallStart:0,flash:0,fleeArmedUntil:0,endingCStarted:false,ending:null,cityTaken:false,locked:false,collapse:0,meeting:false,meetingTargets:null,helenaFollow:false,helenaMoving:false}}
+function freshFinal(){return{phase:"hidden",freed:[false,false,false,false,false],positions:[null,null,null,null,null],gone:[false,false,false,false,false],freeing:null,smokeEndsAt:0,smokeDuration:34000,enemies:"ritual",portal:"open",light:0,cracks:0,dawn:0,shake:0,tremor:0,dust:0,enemyFallStart:0,flash:0,fleeArmedUntil:0,endingCStarted:false,ending:null,cityTaken:false,locked:false,collapse:0,meeting:false,meetingTargets:null,helenaFollow:false,helenaMoving:false,fuseLit:false,fuseLitAt:0}}
 state.final=freshFinal();
 state.player.entity={id:"detective",kind:"character",properties:{role:"protagonist",age:32,occupation:"detetive particular",movement:"tap-to-walk",collisionAnchor:"feet"},flags:{controlled:true,arrivedHome:false,slept:false,wifeGone:false,heardNoise:false,enteredBedroom:false}};
 
@@ -1822,6 +1822,10 @@ function finishEpilogue(letter){
  setTimeout(()=>{if(!state.dialogue&&!state.cutscene)openPanel("menu")},700);
 }
 function explosionFx(){const f=state.final;f.shake=1.25;f.tremor=1;f.dust=1;f.flash=1;f.cracks=0}
+// Pavio aceso (Rafael): faísca visível na dinamite plantada, sinal claro
+// de que ela VAI explodir — e de que ele precisa estar fora quando isso
+// acontecer. A explosão em si só vem com ele já do lado de fora.
+function lightFuse(){const f=state.final;f.fuseLit=true;f.fuseLitAt=performance.now()}
 function startTremor(intensity=1){const f=state.final;f.tremor=Math.max(f.tremor,intensity);f.dust=Math.max(f.dust,intensity);f.shake=Math.max(f.shake,.75*intensity)}
 function stepTremor(sec,intensity=1){let t=0,started=false;return dt=>{if(!started){started=true;startTremor(intensity)}t+=dt;if(t<sec)startTremor(intensity*(1-t/sec*.45));return t>=sec}}
 // Saída pelo portão + casa ruindo + encontro perto do bar (Rafael): eles
@@ -1961,10 +1965,15 @@ function endingB(){
    ["DETETIVE","Só ela. Meu Deus... só ela."],
    ["ESPOSA","Luke, as outras — a gente não pode—"],
    ["DETETIVE","A fumaça está acabando. Se eu ficar, ele pega nós dois. Corre, Helena. Corre!"]]),
-  stepDo(()=>{explosionFx()}),stepTremor(1.5,1),stepDialogue([["DETETIVE","Vamos sair daqui, a casa vai desabar!"]]),
-  stepFade(1,3.2),stepDo(()=>{changeRoom("garden");state.player.x=430;state.player.y=510;f.dawn=1;f.positions[0]={x:505,y:512};f.gone=[false,true,true,true,true]}),
+  stepWalkDetective(240,512),
+  stepDo(()=>lightFuse()),
+  stepDialogue([["NARRAÇÃO","Ele encosta a chama no pavio. A faísca pega e começa a comer o cordão, chiando — a dinamite vai explodir. Agora é correr: se ele estiver aqui dentro quando ela estourar, morre junto."],
+   ["DETETIVE","Pavio aceso! Helena, corre — para a escada, sem parar!"]]),
+  stepWalkDetective(60,505),
+  stepFade(1,3.2),stepDo(()=>{changeRoom("garden");state.player.x=430;state.player.y=510;f.dawn=1;f.positions[0]={x:505,y:512};f.gone=[false,true,true,true,true];f.fuseLit=false}),
   stepAwait(ensureAssetGroups(["garden","epilogue","ritual","detective"])),
   stepFade(0,1.4),
+  stepDo(()=>explosionFx()),stepTremor(1.5,1),
   stepDialogue([
    ["NARRAÇÃO","O pavio encontra a dinamite e a pilastra cede. A casa começa a ruir sobre o círculo, sobre as correntes, sobre quatro mulheres que nunca acordaram."],
    ["NARRAÇÃO","No meio da poeira, figuras encapuzadas escapam pelos fundos — e algo grande demais se arrasta para a escuridão dos campos. O culto continua vivo. O ritual foi só interrompido."],
@@ -1984,17 +1993,21 @@ function endingC(){
    ["NARRAÇÃO","A última delas some escada acima. A nuvem afina até sumir — e, a dois passos da escada, Helena para no meio do passo, como uma estátua. Os olhos dela se movem. O corpo, não."],
    ["ESPOSA","Luke. Não consigo... ele está me segurando sem tocar. Sai daqui. Tira elas daqui."],
    ["DETETIVE","Não. Não, eu não atravessei a noite inteira para—"],
-   ["ESPOSA","Você atravessou para salvar quem desse. Salva elas. E conta para a criança que a mãe dela— conta que eu esperei você chegar. Você chegou, Luke."]]),
-  stepWalkDetective(228,512),
+   ["ESPOSA","Sai daqui, Luke. Salva elas. Vai embora — você tem que sobreviver. Não morre aqui comigo. Vive."]]),
+  stepWalkDetective(240,512),
   stepDialogue([["DETETIVE","(O pavio. A pilastra. Se a casa cai, o ritual cai, ele cai. E ela... ela fica.)"]]),
-  stepDo(()=>{explosionFx();f.enemies="dead";f.portal="collapsed"}),stepTremor(1.5,1),stepDialogue([["DETETIVE","Vamos sair daqui, a casa vai desabar!"]]),
-  stepFade(1,3.2),stepDo(()=>{changeRoom("garden");state.player.x=430;state.player.y=510;f.dawn=1;
+  stepDo(()=>lightFuse()),
+  stepDialogue([["NARRAÇÃO","Ele encosta a chama no pavio. A faísca pega e começa a comer o cordão, chiando — a dinamite vai explodir. Se ele estiver aqui dentro quando ela estourar, morre junto."],
+   ["ESPOSA","Isso. Agora corre, Luke. Corre e não olha para trás."]]),
+  stepWalkDetective(60,505),
+  stepFade(1,3.2),stepDo(()=>{changeRoom("garden");state.player.x=430;state.player.y=510;f.dawn=1;f.enemies="dead";f.portal="collapsed";f.fuseLit=false;
    f.positions[1]={x:560,y:515};f.positions[2]={x:625,y:518};f.positions[3]={x:690,y:515};f.positions[4]={x:755,y:518};
    f.gone=[true,false,false,false,false]}),
   stepAwait(ensureAssetGroups(["garden","epilogue","ritual","detective"])),
   stepFade(0,1.4),
+  stepDo(()=>explosionFx()),stepTremor(1.5,1),
   stepDialogue([
-   ["NARRAÇÃO","A casa começa a desabar sobre o círculo. O ritual para no meio da frase. Cultistas e criatura morrem sob a pedra — e Helena morre com eles, paralisada, olhando para a escada por onde ele saiu."],
+   ["NARRAÇÃO","Só com ele já do lado de fora é que a dinamite estoura. A casa começa a desabar sobre o círculo. O ritual para no meio da frase. Cultistas e criatura morrem sob a pedra — e Helena morre com eles, paralisada, olhando para a escada por onde ele saiu."],
    ["DETETIVE","Para o portão. Todas. Ela mandou tirar vocês daqui — então vocês saem."],
    ["NARRAÇÃO","Blackmoor acorda sem saber do que escapou. Luke White acorda todos os dias sabendo exatamente o que perdeu — e vendo olhos piscarem nos cantos escuros, para sempre."]]),
   ...gateCollapseSteps("C"),
@@ -3241,11 +3254,22 @@ function drawBasementTableau(t){
     const fimg=(esc&&esc.complete&&esc.naturalWidth)?esc:FREED_WOMEN[i];
     if(!fimg||!fimg.complete||!fimg.naturalWidth)return;
     const h=235,wd=h*(fimg.naturalWidth/fimg.naturalHeight);
-    ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(pos.x,pos.y,18,5,0,0,Math.PI*2);ctx.fill();
-    if(fin.phase==="paralyzed"){ctx.shadowColor="rgba(170,90,255,.95)";ctx.shadowBlur=18}
+    // Helena paralisada (Final C): a criatura a segura sem tocar — ela
+    // flutua de leve, pés fora do chão, dentro de uma aura roxa.
+    const lev=(fin.phase==="paralyzed"&&i===0)?15+Math.sin(s*1.6)*3.5:0;
+    ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(pos.x,pos.y,lev?11:18,lev?3.5:5,0,0,Math.PI*2);ctx.fill();ctx.restore();
+    ctx.save();
+    if(lev){
+     const ag=ctx.createRadialGradient(pos.x,pos.y-lev-h*.52,6,pos.x,pos.y-lev-h*.52,86);
+     ag.addColorStop(0,"rgba(170,90,255,.34)");ag.addColorStop(.65,"rgba(145,70,255,.16)");ag.addColorStop(1,"rgba(145,70,255,0)");
+     ctx.globalCompositeOperation="lighter";ctx.fillStyle=ag;
+     ctx.beginPath();ctx.ellipse(pos.x,pos.y-lev-h*.52,58,112,0,0,Math.PI*2);ctx.fill();
+     ctx.globalCompositeOperation="source-over";
+     ctx.shadowColor="rgba(170,90,255,.95)";ctx.shadowBlur=20;
+    }else if(fin.phase==="paralyzed"){ctx.shadowColor="rgba(170,90,255,.95)";ctx.shadowBlur=18}
     ctx.imageSmoothingEnabled=false;
-    if(moving&&pos.dir==="east"){ctx.translate(pos.x,pos.y);ctx.scale(-1,1);ctx.drawImage(fimg,-wd/2,-h,wd,h)}
-    else ctx.drawImage(fimg,pos.x-wd/2,pos.y-h,wd,h);
+    if(moving&&pos.dir==="east"){ctx.translate(pos.x,pos.y-lev);ctx.scale(-1,1);ctx.drawImage(fimg,-wd/2,-h,wd,h)}
+    else ctx.drawImage(fimg,pos.x-wd/2,pos.y-lev-h,wd,h);
     ctx.restore();
     return;
    }
@@ -3317,6 +3341,25 @@ function drawBasementTableau(t){
   if(!PLANTED_DYNAMITE.complete||!PLANTED_DYNAMITE.naturalWidth)return;
   const h=52,wd=h*(PLANTED_DYNAMITE.naturalWidth/PLANTED_DYNAMITE.naturalHeight);
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(PLANTED_DYNAMITE,228-wd/2,512-h,wd,h);ctx.restore();
+  if(state.final.fuseLit){
+   // Faísca comendo o pavio: brilho pulsante, fagulhas voando e fio de
+   // fumaça subindo — indício claro de que a dinamite vai explodir.
+   const fx=240,fy=458,flick=.75+.25*Math.sin(s*31)+.12*Math.sin(s*57);
+   ctx.save();ctx.globalCompositeOperation="lighter";
+   const fg=ctx.createRadialGradient(fx,fy,1,fx,fy,30*flick);
+   fg.addColorStop(0,"rgba(255,240,190,"+(.95*flick)+")");fg.addColorStop(.35,"rgba(255,170,60,"+(.55*flick)+")");fg.addColorStop(1,"rgba(255,120,30,0)");
+   ctx.fillStyle=fg;ctx.beginPath();ctx.arc(fx,fy,30*flick,0,Math.PI*2);ctx.fill();
+   for(let i=0;i<16;i++){
+    const seed=Math.abs(Math.sin(i*97.3)*24634.6)%1,ph=(s*(1.6+seed)+seed*7)%1;
+    const ang=seed*Math.PI*2,dist=4+ph*26;
+    ctx.fillStyle="rgba(255,"+(190+Math.floor(seed*50))+","+(70+Math.floor(seed*80))+","+(1-ph)+")";
+    ctx.beginPath();ctx.arc(fx+Math.cos(ang)*dist,fy+Math.sin(ang)*dist*.7-ph*14,1.4*(1-ph)+.5,0,Math.PI*2);ctx.fill();
+   }
+   ctx.restore();
+   ctx.save();ctx.strokeStyle="rgba(200,200,210,.35)";ctx.lineWidth=2;ctx.lineCap="round";
+   ctx.beginPath();ctx.moveTo(fx,fy-4);
+   ctx.quadraticCurveTo(fx+Math.sin(s*2.2)*7,fy-26,fx+Math.sin(s*1.7+1)*11,fy-48);ctx.stroke();ctx.restore();
+  }
  }});
  else if(state.story.hasDynamite)entities.push({sortY:521,draw:()=>{
   const pulse=.30+.18*Math.sin(s*3.1);
@@ -4245,6 +4288,6 @@ window.addEventListener("pagehide",save);
 window.addEventListener("keydown",e=>{if(e.key==="Escape"){if(state.panel)closePanel();else if(state.dialogue)closeDialogue()}});
 // Gancho de teste (?test=1): expõe o sistema de alucinações para o
 // harness headless conferir chances, santuários e caderno intacto.
-if(new URLSearchParams(location.search).get("test")==="1")window.__osussurroTest={state,rollHallucination,hallucinationChance,startSetPiece,changeRoom,ILLUSION_SPOTS,HAL_CHANCE,fiveAmSetPieceDue,setPieceDue,isFiveAm,streetVisionLayout,hoodedScene,updateCutscene,closeDialogue,resetPrologue,startDinner,startNight,investigateNoise,bedroomBlackLightCutscene,talkBarOwner,transitionRoom,renderFrame,sequence,save,load,interact,rooms,walkable,findPath,drawBasementTableau,cultistFrame,monsterFrame,plantDynamite,useNotebookSymbol,throwSmokeBomb,freeWoman,completeFreeWoman,updateFinal,updatePlayer,endingB,endingC,endingD,endingAExit,returnToGate,setupPharmacyMeeting,pharmacyMeetingLines,gateCollapseSteps,stepGroupToGate,stepGroupArrival,stepCollapse,drawFallSequence,COLLAPSE_BG,CULTIST_FALL,MONSTER_FALL,drawBasementHairlineCracks,freedCount,inspectBasementStairs,inspectRitualChains,openPanel,startEndingCSequence,drawFinalEffects};
+if(new URLSearchParams(location.search).get("test")==="1")window.__osussurroTest={state,rollHallucination,hallucinationChance,startSetPiece,changeRoom,ILLUSION_SPOTS,HAL_CHANCE,fiveAmSetPieceDue,setPieceDue,isFiveAm,streetVisionLayout,hoodedScene,updateCutscene,closeDialogue,resetPrologue,startDinner,startNight,investigateNoise,bedroomBlackLightCutscene,talkBarOwner,transitionRoom,renderFrame,sequence,save,load,interact,rooms,walkable,findPath,drawBasementTableau,cultistFrame,monsterFrame,plantDynamite,useNotebookSymbol,throwSmokeBomb,freeWoman,completeFreeWoman,updateFinal,updatePlayer,endingB,endingC,endingD,endingAExit,returnToGate,setupPharmacyMeeting,pharmacyMeetingLines,gateCollapseSteps,stepGroupToGate,stepGroupArrival,stepCollapse,drawFallSequence,COLLAPSE_BG,CULTIST_FALL,MONSTER_FALL,drawBasementHairlineCracks,freedCount,inspectBasementStairs,inspectRitualChains,openPanel,startEndingCSequence,drawFinalEffects,lightFuse};
 requestAnimationFrame(render);
 })();
