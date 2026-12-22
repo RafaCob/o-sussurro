@@ -138,7 +138,7 @@ const state={
 // Estado transitório do ato final (não vai para o save durante a fumaça):
 // fase da cena, mulheres libertadas e suas posições, inimigos, portal,
 // fumaça/luz/rachaduras/amanhecer para o desenho.
-function freshFinal(){return{phase:"hidden",freed:[false,false,false,false,false],positions:[null,null,null,null,null],gone:[false,false,false,false,false],freeing:null,smokeEndsAt:0,smokeDuration:34000,enemies:"ritual",portal:"open",light:0,cracks:0,dawn:0,shake:0,tremor:0,dust:0,enemyFallStart:0,flash:0,fleeArmedUntil:0,pendingEndingCAt:0,ending:null,cityTaken:false,locked:false,collapse:0,meeting:false,meetingTargets:null,helenaFollow:false,helenaMoving:false}}
+function freshFinal(){return{phase:"hidden",freed:[false,false,false,false,false],positions:[null,null,null,null,null],gone:[false,false,false,false,false],freeing:null,smokeEndsAt:0,smokeDuration:34000,enemies:"ritual",portal:"open",light:0,cracks:0,dawn:0,shake:0,tremor:0,dust:0,enemyFallStart:0,flash:0,fleeArmedUntil:0,endingCStarted:false,ending:null,cityTaken:false,locked:false,collapse:0,meeting:false,meetingTargets:null,helenaFollow:false,helenaMoving:false}}
 state.final=freshFinal();
 state.player.entity={id:"detective",kind:"character",properties:{role:"protagonist",age:32,occupation:"detetive particular",movement:"tap-to-walk",collisionAnchor:"feet"},flags:{controlled:true,arrivedHome:false,slept:false,wifeGone:false,heardNoise:false,enteredBedroom:false}};
 
@@ -1552,7 +1552,7 @@ function inspectBasementStairs(){
   say("DETETIVE","Não saio daqui com mulher ainda nas correntes. Todas as cinco. Depois, a escada.");return;
  }
  if(f.phase==="smoke"){
-  if(freedCount()===5){if(!f.pendingEndingCAt)f.pendingEndingCAt=performance.now()+300;return}
+  if(freedCount()===5){startEndingCSequence();return}
   if(f.freed[0]&&freedCount()===1){
    if(performance.now()<f.fleeArmedUntil){f.fleeArmedUntil=0;endingB();return}
    f.fleeArmedUntil=performance.now()+9000;
@@ -1722,8 +1722,47 @@ function completeFreeWoman(i){
   save();
   if(freedCount()===5)showToast("TODAS SOLTAS · SAIA PELA ESCADA");
  }
- if(f.phase==="smoke"&&freedCount()===5&&!f.pendingEndingCAt)
-  f.pendingEndingCAt=performance.now()+1400;
+ if(f.phase==="smoke"&&freedCount()===5)startEndingCSequence();
+}
+// Final C encenado (Rafael, 2026-12-22): nada de paralisar a Helena no
+// instante em que a última corrente cai. A última mulher sai correndo da
+// sala, a fumaça acaba, e só quando o Luke está saindo com a Helena —
+// a caminho da escada — é que ela é paralisada. Aí segue a cutscene.
+function startEndingCSequence(){
+ const f=state.final;
+ if(f.phase!=="smoke"||freedCount()!==5||f.endingCStarted)return;
+ f.endingCStarted=true;f.locked=true;stopPlayer();
+ // A nuvem afina no ritmo da fuga: ela dura o bastante para a última
+ // sair da sala e acaba logo depois — nunca um relógio parado no ar
+ // enquanto todo mundo já saiu (nem encurta a fuga de quem ainda corre).
+ const escapeSpeed=[0,195,168,142,118];
+ let escapeMs=0;
+ f.positions.forEach((pos,i)=>{
+  if(i>0&&pos&&!f.gone[i])escapeMs=Math.max(escapeMs,(pos.x-72)/escapeSpeed[i]*1000);
+ });
+ f.smokeEndsAt=Math.min(f.smokeEndsAt,performance.now()+escapeMs+1800);
+ const stepWaitUntil=fn=>()=>fn();
+ const stepLukeRunToStairs=tx=>dt=>{
+  const p=state.player,dx=tx-p.x;
+  p.cutsceneMoving=Math.abs(dx)>4;p.idleTime=0;
+  if(p.cutsceneMoving){p.x+=Math.sign(dx)*Math.min(152*dt,Math.abs(dx));p.dir=dx<0?"west":"east";
+   p.animElapsed+=dt;if(p.animElapsed>.11){p.animElapsed=0;p.animFrame=(p.animFrame+1)%6}}
+  // Helena vem pelo tracking: a paralisia só pega quando ela está
+  // saindo junto dele, perto da escada — nunca largada no meio da sala.
+  const hp=f.positions[0];
+  return Math.abs(dx)<=4&&(!hp||Math.abs(hp.x-(tx+62))<=34);
+ };
+ runCutscene([
+  // 1) A última mulher sai correndo da sala (gone = sumiu escada acima).
+  stepWaitUntil(()=>[1,2,3,4].every(i=>f.gone[i])),
+  // 2) A fumaça acaba de afinar até sumir.
+  stepWaitUntil(()=>performance.now()>=f.smokeEndsAt),
+  stepWait(.7),
+  // 3) Luke sai com a Helena, correndo para a escada...
+  stepLukeRunToStairs(196),
+  // 4) ...e a dois passos dela, a paralisia pega. Segue a cutscene do C.
+  stepDo(()=>endingC())
+ ]);
 }
 function updateFinal(dt){
  const f=state.final,now=performance.now();
@@ -1754,9 +1793,9 @@ function updateFinal(dt){
   // (corrida ao portão e chegada na rua): não zerar aqui, senão elas
   // deslizam em idle em vez de correr.
  });
- if(f.phase==="smoke"&&f.pendingEndingCAt&&now>=f.pendingEndingCAt&&!state.cutscene&&!state.dialogue){
-  f.pendingEndingCAt=0;endingC();return;
- }
+ // Com as cinco soltas quem manda é startEndingCSequence (a última sai,
+ // a fumaça acaba, Luke sai com a Helena e aí ela paralisa) — o relógio
+ // da fumaça nunca dispara o D nem o C por conta própria nesse estado.
  if(f.phase==="smoke"&&now>=f.smokeEndsAt&&freedCount()<5&&!state.cutscene&&!state.dialogue){
   // A fumaça acabou: paralisia e medo (Final D), mesmo com Helena solta
   // se ele não fugiu a tempo.
@@ -1942,7 +1981,7 @@ function endingC(){
  f.phase="paralyzed";f.locked=true;stopPlayer();setExpression("fear",40);
  runCutscene([
   stepDialogue([
-   ["NARRAÇÃO","A última corrente cai. Cinco mulheres de pé, a nuvem afinando — e então Helena para no meio do passo, como uma estátua. Os olhos dela se movem. O corpo, não."],
+   ["NARRAÇÃO","A última delas some escada acima. A nuvem afina até sumir — e, a dois passos da escada, Helena para no meio do passo, como uma estátua. Os olhos dela se movem. O corpo, não."],
    ["ESPOSA","Luke. Não consigo... ele está me segurando sem tocar. Sai daqui. Tira elas daqui."],
    ["DETETIVE","Não. Não, eu não atravessei a noite inteira para—"],
    ["ESPOSA","Você atravessou para salvar quem desse. Salva elas. E conta para a criança que a mãe dela— conta que eu esperei você chegar. Você chegou, Luke."]]),
@@ -1974,8 +2013,17 @@ function endingD(){
    ["DETETIVE","Helena? Helena, mexe a mão. Por favor, mexe a mão."],
    ["NARRAÇÃO","Então o medo chega. Não o medo dele — um medo despejado dentro dele, antigo e oceânico, que apaga qualquer outro pensamento. As pernas dele decidem antes dele."]]),
   stepWalkDetective(60,505),
-  stepFade(1,3.2),stepDo(()=>{f.enemies="ritual";f.portal="complete";f.cityTaken=true;f.cracks=0;
-   changeRoom("street1");state.player.x=180;state.player.y=478;f.dawn=.55}),
+  stepFade(1,3.2),
+  // Fundo da rua e sprites da cidade tomada aguardados atrás do fade,
+  // como nos outros finais: sem isto a prévia (que nunca passou pela
+  // rua) abria num vazio marrom com os tentáculos flutuando — bug do
+  // Rafael, 2026-12-22. A rua principal nunca tinha carregado.
+  stepAwait(ensureAssetGroups(["street1","expressions","hallucinations","paranormal","detective"])),
+  stepDo(()=>{f.enemies="ritual";f.portal="complete";f.cityTaken=true;f.cracks=0;f.meeting=false;
+   changeRoom("street1");state.player.x=180;state.player.y=478;state.player.dir="east";state.player.idleTime=0;
+   f.positions=[null,null,null,null,null];f.gone=[true,true,true,true,true];f.helenaFollow=false;
+   f.dawn=.85;setClock("BLACKMOOR · 1926 · 7H DA MANHÃ");
+   $("location-label").textContent="BLACKMOOR · A RUA TOMADA"}),
   stepFade(0,1.4),
   stepDialogue([
    ["NARRAÇÃO","Ele corre. Não acende o pavio, não volta, não olha. Atrás dele, a casa continua de pé — e o portal termina de abrir."],
@@ -2754,7 +2802,9 @@ function drawSceneEntities(t){
    }
   }});
  }
- if(state.room==="street1"){
+ // Marido da pensão só durante a noite: no epílogo da cidade tomada
+ // (Final D) a rua está vazia de gente — só ele, fugindo.
+ if(state.room==="street1"&&!state.final.cityTaken&&!state.story.endingDone){
   const hb=state.husband;
   entities.push({sortY:hb.y,draw:()=>{
    // nas pontas ele repousa: respira de cabeça baixa, mão na testa, olha em volta
@@ -2771,8 +2821,9 @@ function drawSceneEntities(t){
    ctx.restore();
   }});
  }
- if(state.room==="street2"){
-  // O fumante encostado na parede ao lado do bar: só ambiente, sem interação.
+ if(state.room==="street2"&&!state.final.meeting){
+  // O fumante encostado na parede ao lado do bar: só ambiente, sem
+  // interação — e some no encontro do amanhecer (finais A/B/C).
   entities.push({sortY:508,draw:()=>{
    const img=SMOKER_IDLE[smokerFrame(t/1000)];if(!img||!img.complete||!img.naturalWidth)return;
    const breathe=1+Math.sin(t/1000*1.15)*0.003,h=150*breathe,wd=h*(img.naturalWidth/img.naturalHeight);
@@ -2948,6 +2999,7 @@ function drawWetTrail(t){
  drawPara("drag-trail",700,489,19,a*.55,true,-.02);
 }
 function drawGlows(t){
+ if(state.final.locked)return; // cutscene/epílogo: nada pulsa para tocar
  rooms[state.room].objects.forEach(o=>{
   if(!o.interactive||o.type==="door"||o.id.startsWith("uv")||!objectInScene(o)||everInteracted(o))return;
   const hx=o.hintX??o.x,hy=o.hintY??o.y;
@@ -2975,7 +3027,8 @@ function drawSignAnimations(t){
  const s=(t||0)/1000;
  if(state.room==="street1"){
   signGlow(282,94,156,34,"rgba(90,160,255,A)",.16+.02*Math.sin(s*1.3)); // POLICE, firme
-  signGlow(482,262,248,40,"rgba(255,180,90,A)",.13+.02*Math.sin(s*1.1+2)); // Última Luz, quente e estável
+  // Cidade tomada: a última luz apagada — sem brilho quente na pensão.
+  if(!state.final.cityTaken)signGlow(482,262,248,40,"rgba(255,180,90,A)",.13+.02*Math.sin(s*1.1+2));
  }else if(state.room==="street2"){
   // Bar: pisca de forma irregular; a letra do meio fica quase sempre apagada.
   const bucket=Math.floor(s*11),rand=Math.abs(Math.sin(bucket*127.1)*43758.5453)%1;
@@ -3709,6 +3762,7 @@ function drawBarVision(sp,base,now){
 // o jogador saber que a rua continua — e que casa é para lá.
 function drawEdgeHints(t){
  if(state.room!=="street1"&&state.room!=="street2")return;
+ if(state.final.locked||state.final.cityTaken||state.final.meeting)return; // epílogo: sem setinha de saída
  const breathe=.5+.5*Math.sin((t||0)/1100);
  const hint=(x,y,dir,strong)=>{
   const a=(strong?.30:.16)+.10*breathe;
@@ -3826,18 +3880,33 @@ function drawFinalEffects(t){
   ctx.restore();
  }
  if(f.cityTaken&&state.room==="street1"){
-  // Cidade tomada (Final D): tentáculos do chão e olhos nas janelas.
-  drawParaAnim("tentacle-rise",250,492,190,.8,false,0,s);
-  drawParaAnim("tentacle-rise",705,492,225,.85,true,0,s+2);
-  drawPara("eye-pair",430,250,74,.8,false,0);drawPara("eye-single",640,205,58,.75,false,0);
-  drawPara("sky-mass",480,118,430,.55,false,0);
+  // Cidade tomada (Final D): massa de olhos POR TRÁS dos telhados
+  // (recortada na linha deles), tentáculos subindo da rua com a base
+  // plantada no pavimento (y=492) e olhos nas janelas desenhadas.
+  // drawPara usa o CENTRO do sprite: base no chão = centro em
+  // 492-altura/2. Antes o centro ficava em 492 e a base caía fora da
+  // tela, com a massa gigante flutuando sobre o vazio.
+  ctx.save();ctx.beginPath();ctx.rect(-VIEW_OFF,0,VIEW_W,122);ctx.clip();
+  drawParaAnim("sky-mass",480,58,250,.55,false,0,.13);
+  ctx.restore();
+  drawPara("ground-rift",252,490,36,.8,false,0);
+  drawParaAnim("tentacle-rise",252,492-105,210,.85,false,0,s);
+  drawPara("ground-rift",788,490,40,.85,true,0);
+  drawParaAnim("tentacle-rise",788,492-122,245,.88,true,0,s+2);
+  // Olhos nas janelas do andar de cima (delegacia, pensão, casa à direita).
+  drawPara("eye-pair",312,168,52,.8,false,0);
+  drawPara("eye-single",694,168,46,.75,false,0);
+  drawPara("eye-pair",862,168,48,.7,false,0);
  }
  ctx.restore();
  if(f.dawn>0){
+  // Amanhecer do Final D é cinzento e doente, nunca dourado: a cidade
+  // foi tomada, a última luz apagou.
+  const grey=f.cityTaken;
   const g=ctx.createLinearGradient(0,0,0,H);
-  g.addColorStop(0,"rgba(255,190,120,"+(.34*f.dawn)+")");
-  g.addColorStop(.55,"rgba(255,214,160,"+(.16*f.dawn)+")");
-  g.addColorStop(1,"rgba(255,230,190,"+(.05*f.dawn)+")");
+  g.addColorStop(0,grey?"rgba(148,158,175,"+(.30*f.dawn)+")":"rgba(255,190,120,"+(.34*f.dawn)+")");
+  g.addColorStop(.55,grey?"rgba(140,150,168,"+(.15*f.dawn)+")":"rgba(255,214,160,"+(.16*f.dawn)+")");
+  g.addColorStop(1,grey?"rgba(120,128,148,"+(.06*f.dawn)+")":"rgba(255,230,190,"+(.05*f.dawn)+")");
   ctx.save();ctx.globalCompositeOperation="lighter";ctx.fillStyle=g;ctx.fillRect(0,0,VIEW_W,H);ctx.restore();
  }
  if(f.flash>0){ctx.save();ctx.fillStyle="rgba(255,238,200,"+(.75*f.flash)+")";ctx.fillRect(0,0,VIEW_W,H);ctx.restore()}
@@ -4176,6 +4245,6 @@ window.addEventListener("pagehide",save);
 window.addEventListener("keydown",e=>{if(e.key==="Escape"){if(state.panel)closePanel();else if(state.dialogue)closeDialogue()}});
 // Gancho de teste (?test=1): expõe o sistema de alucinações para o
 // harness headless conferir chances, santuários e caderno intacto.
-if(new URLSearchParams(location.search).get("test")==="1")window.__osussurroTest={state,rollHallucination,hallucinationChance,startSetPiece,changeRoom,ILLUSION_SPOTS,HAL_CHANCE,fiveAmSetPieceDue,setPieceDue,isFiveAm,streetVisionLayout,hoodedScene,updateCutscene,closeDialogue,resetPrologue,startDinner,startNight,investigateNoise,bedroomBlackLightCutscene,talkBarOwner,transitionRoom,renderFrame,sequence,save,load,interact,rooms,walkable,findPath,drawBasementTableau,cultistFrame,monsterFrame,plantDynamite,useNotebookSymbol,throwSmokeBomb,freeWoman,completeFreeWoman,updateFinal,updatePlayer,endingB,endingC,endingD,endingAExit,returnToGate,setupPharmacyMeeting,pharmacyMeetingLines,gateCollapseSteps,stepGroupToGate,stepGroupArrival,stepCollapse,drawFallSequence,COLLAPSE_BG,CULTIST_FALL,MONSTER_FALL,drawBasementHairlineCracks,freedCount,inspectBasementStairs,inspectRitualChains,openPanel};
+if(new URLSearchParams(location.search).get("test")==="1")window.__osussurroTest={state,rollHallucination,hallucinationChance,startSetPiece,changeRoom,ILLUSION_SPOTS,HAL_CHANCE,fiveAmSetPieceDue,setPieceDue,isFiveAm,streetVisionLayout,hoodedScene,updateCutscene,closeDialogue,resetPrologue,startDinner,startNight,investigateNoise,bedroomBlackLightCutscene,talkBarOwner,transitionRoom,renderFrame,sequence,save,load,interact,rooms,walkable,findPath,drawBasementTableau,cultistFrame,monsterFrame,plantDynamite,useNotebookSymbol,throwSmokeBomb,freeWoman,completeFreeWoman,updateFinal,updatePlayer,endingB,endingC,endingD,endingAExit,returnToGate,setupPharmacyMeeting,pharmacyMeetingLines,gateCollapseSteps,stepGroupToGate,stepGroupArrival,stepCollapse,drawFallSequence,COLLAPSE_BG,CULTIST_FALL,MONSTER_FALL,drawBasementHairlineCracks,freedCount,inspectBasementStairs,inspectRitualChains,openPanel,startEndingCSequence,drawFinalEffects};
 requestAnimationFrame(render);
 })();
