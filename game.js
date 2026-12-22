@@ -58,6 +58,9 @@ function ensureAssetGroups(groups){
 function roomAssetGroups(room){
  const st=state.story,g=["detective"];
  if(st.blackLight||st.afterFaint)g.push("paranormal"); // símbolos/ilusões só depois do bastão
+ // Alucinações grandes só pós-desmaio — e nunca na pensão (última luz)
+ // nem na farmácia (proteções do farmacêutico): santuários da noite.
+ if(st.afterFaint&&room!=="lodgings"&&room!=="chemist")g.push("hallucinations");
  if(room==="living"){g.push("living","livingFurniture");if(!st.dinnerDone)g.push("wifeIdle");if(st.slept&&!st.dressed)g.push("casual")}
  else if(room==="hall"){g.push("hall");if(st.slept&&!st.dressed)g.push("casual")}
  else if(room==="kitchen"){g.push("kitchen");if(!st.dinnerDone)g.push("wifeIdle");if(st.slept&&!st.dressed)g.push("casual")}
@@ -106,7 +109,7 @@ function preloadAdjacent(room){
 const freshStory=()=>({
  stage:"arrival",clockRank:0,leftHome:false,wifeMet:false,dinnerDone:false,slept:false,soundChecked:false,
  disappearanceSeen:false,windowChecked:false,traceChecked:false,symbolChecked:false,
- drawingSeen:false,drawingCollected:false,dressed:false,wetTrailChecked:false,policeTalked:false,blackLight:false,afterFaint:false,officersHeard:false,husbandTalked:false,ownerTalked:false,barOwnerTalked:false,girl1Talked:false,girl2Talked:false,pharmacistTalkedBeforeFaint:false,pharmacistTalked230:false,pharmacistTalked3h:false,pharmacistMetLate:false,symbolDrawn:false,tracesStreet1:false,tracesStreet2:false,tracesBar:false,tracesHome:false,hallucinationSeen:false,barConfronted:false,hasKey:false,hoodedSeen:false,gateOpened:false,
+ drawingSeen:false,drawingCollected:false,dressed:false,wetTrailChecked:false,policeTalked:false,blackLight:false,afterFaint:false,officersHeard:false,husbandTalked:false,ownerTalked:false,barOwnerTalked:false,girl1Talked:false,girl2Talked:false,pharmacistTalkedBeforeFaint:false,pharmacistTalked230:false,pharmacistTalked3h:false,pharmacistMetLate:false,symbolDrawn:false,tracesStreet1:false,tracesStreet2:false,tracesBar:false,tracesHome:false,hallucinationSeen:false,halStreetSeen:false,halBarSeen:false,halPoliceSeen:false,halKitchenSeen:false,barConfronted:false,hasKey:false,hoodedSeen:false,gateOpened:false,
  photos:{summer:false,factory:false},portrait:false,fireplace:false,clock:false,letter:false,bookcaseRead:false,barProofHint:false,ownerDelegaciaHint:false,interacted:{}
 });
 // Ordem da noite: stage e relógio só avançam, nunca regridem (voltar para
@@ -691,6 +694,9 @@ function changeRoom(to){
  const spawn=spawns[from+":"+to]||{x:480,y:515};
  if(to==="street2"&&state.story.hasKey&&!state.story.hoodedSeen)state.pendingHooded=true;
  if(state.story.afterFaint&&!state.story.hallucinationSeen&&(to==="street1"||to==="street2"))state.pendingHallucination=true;
+ // Alucinação grande do cômodo: sorteio por entrada pós-desmaio (o olho
+ // da primeira vez tem precedência na rua). Pensão/farmácia: nunca.
+ else if(rollHallucination(to))state.pendingSetPiece=to;
  const safe=clampToWalkable(spawn.x,spawn.y);p.x=safe.x;p.y=safe.y;
  setRoomLabel(to);preloadAdjacent(to);
  const portalObject=rooms[from].objects.find(o=>o.type==="door"&&((o.id==="hallDoor"&&to==="hall")||(o.id==="livingDoor"&&to==="living")||(o.id==="bedroomDoor"&&to==="bedroom")||(o.id==="bedroomHall"&&to==="hall")));
@@ -2286,6 +2292,13 @@ const PARA={};
 // carrega com o quarto pós-desaparecimento, pois o rastro molhado da
 // janela à cama aparece antes de ele ter o bastão.
 PARA["drag-trail"]=lazyImage("assets/paranormal/drag-trail.png?v=20261222p22",["paranormal","bedroomAfter"]);
+// Alucinações grandes pós-exposição (sprites originais HD pixel-art:
+// tentáculos com ventosas detalhadas, massa com olhos sobre a cidade,
+// corpos em silhueta sem gore, Helena de costas). Grupo próprio: só
+// baixa depois do desmaio e fora dos santuários (pensão/farmácia).
+["tentacle-rise","tentacle-descend","tentacle-cluster","sky-mass","body-fallen-1","body-fallen-2","helena-absence","eyes-cluster"].forEach(k=>{
+ PARA[k]=lazyImage("assets/paranormal/"+k+".png?v=20261222p24",["hallucinations"]);
+});
 function drawPara(key,x,y,h,alpha,flip,rot){
  const img=PARA[key];if(!img||!img.complete||!img.naturalWidth||alpha<=0.003)return;
  const w=h*(img.naturalWidth/img.naturalHeight);
@@ -2362,6 +2375,92 @@ function hallucinationScene(){
  lines.push(["DETETIVE","(A delegacia. Preciso chegar à delegacia e ouvir gente de verdade falando.)"]);
  sequence(lines,()=>{st.hallucinationSeen=true;state.hallucinationEye=false;save()},{defer:true});
 }
+// --- Alucinações grandes pós-desmaio -------------------------------------
+// A cidade como ela ficaria se eles vencessem: tentáculos subindo da
+// calçada e das janelas, massa com olhos no céu, corpos no chão do bar,
+// Helena de costas na cozinha. Nunca antes do desmaio, nunca no caderno
+// (regra da lucidez), nunca na pensão (a última luz é santuário) nem na
+// farmácia (as proteções do farmacêutico valem mesmo para quem não
+// pegou o símbolo — pista subjetiva). Sorteio por entrada, com respiro
+// entre tentativas para não virar spam de porta; com o símbolo protetor
+// no caderno, vêm menos e mais fracas — o caderno segura a cabeça dele.
+const HAL_CHANCE={street1:.45,street2:.45,bar:.50,police:.60,kitchen:.80};
+state.setPiece=null;state.pendingSetPiece=null;state.halNextRollAt={};
+function hallucinationChance(room){
+ if(!state.story.afterFaint)return 0;
+ const base=HAL_CHANCE[room]||0;
+ return state.story.symbolDrawn?base*.55:base;
+}
+function rollHallucination(room,rand){
+ const chance=hallucinationChance(room);
+ if(!chance)return false; // pré-desmaio, pensão e farmácia: nunca
+ if(state.previewKind==="hallucination")return true; // prévia força ver
+ const now=Date.now();
+ if(now<(state.halNextRollAt[room]||0))return false;
+ const hit=(rand??Math.random())<chance;
+ state.halNextRollAt[room]=now+(hit?(state.story.symbolDrawn?120000:90000):25000);
+ return hit;
+}
+const HAL_LINES={
+ street:{flag:"halStreetSeen",
+  first:[["NARRAÇÃO","A rua muda sem mudar de lugar. Tentáculos sobem entre as pedras da calçada, saem das janelas escuras, e sobre os telhados uma massa de carne e olhos respira devagar."],
+   ["DETETIVE","(É assim que fica. É assim que Blackmoor fica se eles terminarem.)"],
+   ["NARRAÇÃO","Ele aperta o caderno contra o peito. A rua volta a ser só uma rua — por enquanto."]],
+  again:[["DETETIVE","(De novo. A cidade tomada, por cima da cidade de verdade.)"],
+   ["NARRAÇÃO","Os olhos sobre os telhados piscam em tempos diferentes. Depois, nada. Só o frio."]]},
+ bar:{flag:"halBarSeen",
+  first:[["NARRAÇÃO","O bar está cheio de gente caída. Corpos entre as mesas, imóveis, enquanto tentáculos descem do teto e se enrolam nas garrafas."],
+   ["DETETIVE","(Ninguém se mexe. Ninguém respira. Meu Deus...)"],
+   ["NARRAÇÃO","Uma risada de verdade, de alguém vivo, corta a cena. Os corpos somem. Fica só o cheiro de cerveja e o medo."]],
+  again:[["DETETIVE","(Os corpos outra vez. Não olha. Não conta. Não escreve.)"],
+   ["NARRAÇÃO","Quando ele levanta os olhos, o assoalho está vazio. Quase vazio."]]},
+ police:{flag:"halPoliceSeen",
+  first:[["NARRAÇÃO","No quadro de avisos, os papéis têm olhos. Um tentáculo desce da janela e tateia o balcão, paciente, como quem procura um nome numa lista."],
+   ["DETETIVE","(Nem aqui. Nem na delegacia a noite é só a noite.)"],
+   ["NARRAÇÃO","Ele pisca forte, duas vezes. Papel é papel outra vez. A janela, só janela."]],
+  again:[["DETETIVE","(Os olhos no quadro. Eles sabem os nomes de todo mundo.)"],
+   ["NARRAÇÃO","O tentáculo se recolhe para o escuro da janela. O relógio da parede continua marcando a hora errada."]]},
+ kitchen:{flag:"halKitchenSeen",
+  first:[["NARRAÇÃO","Helena está junto à pia, de costas, imóvel, no vestido borgonha. Do fogão frio, um tentáculo desce devagar sobre os ombros dela."],
+   ["DETETIVE","Helena...?"],
+   ["NARRAÇÃO","Ela não se vira. Ela nunca se vira. E então a cozinha está vazia, e o avental dela continua pendurado onde sempre esteve."],
+   ["DETETIVE","(Não era ela. Não escreve isso. Não era ela.)"]],
+  again:[["DETETIVE","(Não se vira. Por favor, não se vira.)"],
+   ["NARRAÇÃO","A figura junto à pia some sem sair do lugar. A cozinha volta a cheirar só a lenha fria."]]}
+};
+function startSetPiece(room){
+ const kind=(room==="street1"||room==="street2")?"street":room;
+ const def=HAL_LINES[kind];if(!def||state.setPiece)return;
+ const seen=state.story[def.flag];
+ state.story[def.flag]=true;save(); // flag no início: fechar a aba não repete a estreia
+ setExpression("fear",30);
+ state.setPiece={kind,room,start:performance.now(),ending:0};
+ sequence(seen?def.again:def.first,()=>{if(state.setPiece)state.setPiece.ending=performance.now()},{defer:true});
+}
+// Composições por cômodo: [sprite,x,y,altura,alpha,flip,rotação]
+const HAL_SCENES={
+ street1:[["sky-mass",480,92,290,.85],["tentacle-cluster",148,352,320,.9],["tentacle-rise",828,332,360,.92,1],["tentacle-descend",648,118,270,.8]],
+ street2:[["sky-mass",500,88,290,.85],["tentacle-rise",150,340,350,.9],["tentacle-cluster",845,360,310,.92,1],["tentacle-descend",330,112,260,.8,1]],
+ bar:[["eyes-cluster",468,168,175,.5],["tentacle-cluster",150,362,300,.88],["tentacle-descend",838,132,300,.88],["body-fallen-1",360,496,58,.85],["body-fallen-2",640,502,54,.8]],
+ police:[["eyes-cluster",498,212,175,.6],["tentacle-descend",700,122,300,.88],["tentacle-rise",882,352,320,.9,1]],
+ kitchen:[["helena-absence",802,404,222,.92],["tentacle-descend",205,122,285,.85],["eyes-cluster",492,148,150,.45]]
+};
+function drawSetPiece(t){
+ const sp=state.setPiece;if(!sp||sp.room!==state.room)return;
+ const now=t||performance.now();
+ const fadeIn=Math.min(1,Math.max(0,(now-sp.start)/1400));
+ let env=fadeIn;
+ if(sp.ending){
+  env=Math.min(env,Math.max(0,1-(now-sp.ending)/1600));
+  if(env<=0){state.setPiece=null;return}
+ }
+ const breathe=.92+.08*Math.sin(now/700);
+ const base=env*breathe*(state.story.symbolDrawn?.58:.84);
+ (HAL_SCENES[sp.room]||[]).forEach(([key,x,y,h,a,flip,rot],i)=>{
+  const sway=Math.sin(now/1100+i*1.7)*4;
+  drawPara(key,x+sway,y,h,base*a,flip,rot||0);
+ });
+}
 // Bordas da rua: um respiro de luz quente na calçada e uma setinha
 // fantasma indicam a saída (esquerda do trecho 1 = voltar para casa, em
 // qualquer horário). Sem label flutuante, sem anel: só o suficiente para
@@ -2409,8 +2508,8 @@ const ILLUSION_SPOTS={
  street1:[["eye-pair",150,175,52],["eye-single",905,150,64],["tentacle-curl",6,430,150,1],["wisp",755,115,74]],
  street2:[["eye-pair",885,135,54],["eye-single",425,165,60],["tentacle-pair",26,300,165],["wisp",175,105,70]],
  bar:[["eye-pair",115,145,50],["tentacle-curl",938,425,140]],
- lodgings:[["eye-pair",862,175,52],["wisp",118,135,68]],
- chemist:[["eye-single",902,155,62],["tentacle-pair",30,315,155]],
+ // pensão e farmácia fora da lista de propósito: última luz e proteções
+ // do farmacêutico são santuários — nem ilusão ambiente entra ali.
  police:[["eye-single",118,140,60]],
  hall:[["eye-pair",480,118,46],["wisp",882,145,66]],
  living:[["eye-pair",92,138,48]],
@@ -2454,10 +2553,11 @@ function drawPostFaintDarkness(){
 function render(t){
  const dt=Math.min(.04,(t-state.lastTime)/1000||0);updateCutscene(dt);updateHusband(dt);updatePlayer(dt);drawRoom(t);
  ctx.save();ctx.translate(VIEW_OFF,0);drawSignAnimations(t);drawWetTrail(t);drawSceneEntities(t);drawTraces(t);drawUvPoints(t);drawGlows(t);drawEdgeHints(t);ctx.restore();
- drawPostFaintDarkness();ctx.save();ctx.translate(VIEW_OFF,0);drawIllusions(t);ctx.restore();drawHallucinationEye(t);
+ drawPostFaintDarkness();ctx.save();ctx.translate(VIEW_OFF,0);drawIllusions(t);drawSetPiece(t);ctx.restore();drawHallucinationEye(t);
  if(state.pendingBedroomCutscene&&!state.cutscene&&!state.dialogue&&!state.panel&&state.room==="bedroom")bedroomBlackLightCutscene();
  if(state.pendingHooded&&!state.cutscene&&!state.dialogue&&!state.panel){state.pendingHooded=false;hoodedScene()}
  if(state.pendingHallucination&&!state.cutscene&&!state.dialogue&&!state.panel&&!state.pendingHooded){state.pendingHallucination=false;hallucinationScene()}
+ if(state.pendingSetPiece&&!state.cutscene&&!state.dialogue&&!state.panel&&!state.pendingHooded&&!state.pendingHallucination&&state.fade<0.05){const room=state.pendingSetPiece;state.pendingSetPiece=null;if(room===state.room)startSetPiece(room)}
  if(state.fade>0){ctx.save();ctx.fillStyle="rgba(2,3,6,"+state.fade+")";ctx.fillRect(0,0,VIEW_W,H);ctx.restore()}
  state.lastTime=t;requestAnimationFrame(render);
 }
@@ -2595,13 +2695,18 @@ function applyPreview(kind){
  setStage("perception");
  if(kind==="officers"){
   st.policeTalked=true;state.room="police";state.player.x=560;state.player.y=505;
+ }else if(kind==="hallucination"){
+  // Prévia das alucinações: rua tomada já na entrada e 100% nos cômodos
+  // elegíveis (bar, delegacia, cozinha); pensão/farmácia seguem limpas.
+  st.hallucinationSeen=true;state.room="street1";state.player.x=480;state.player.y=478;
+  state.pendingSetPiece="street1";
  }else{
   st.pharmacistTalkedBeforeFaint=true;st.pharmacistTalked230=true;
   state.room="chemist";state.player.x=480;state.player.y=505;
  }
  setRoomLabel(state.room);
  setClock("BLACKMOOR · 1926 · 4H DA MANHÃ",true);
- setTimeout(()=>showToast(kind==="officers"?"PRÉVIA · DELEGACIA ÀS 4H · NÃO SALVA":"PRÉVIA · FARMÁCIA ÀS 4H · NÃO SALVA"),600);
+ setTimeout(()=>showToast(kind==="officers"?"PRÉVIA · DELEGACIA ÀS 4H · NÃO SALVA":kind==="hallucination"?"PRÉVIA · ALUCINAÇÕES · NÃO SALVA":"PRÉVIA · FARMÁCIA ÀS 4H · NÃO SALVA"),600);
 }
 // Recomeça a noite sem recarregar a página: zera história, flags, caderno,
 // inventário e estados transitórios (startled, pendências, diálogo).
@@ -2610,7 +2715,7 @@ function applyPreview(kind){
 function resetPrologue(){
  const wasPreview=state.preview,previewKind=state.previewKind;
  state.dialogueOnClose=null;state.dialogue=null;state.dialogueQueue=[];state.pendingSequences=[];state.pendingToast=null;
- state.cutscene=null;state.hooded=null;state.pendingHooded=false;state.pendingHallucination=false;state.hallucinationEye=false;state.traceReveal=null;state.symbolsRevealed=false;state.symbolsAlpha=0;state.batonLit=false;state.pendingBedroomCutscene=false;state.casual=false;state.startled=false;state.expression=null;state.wifeExpression=null;state.fade=0;state.fadeTarget=0;
+ state.cutscene=null;state.hooded=null;state.pendingHooded=false;state.pendingHallucination=false;state.hallucinationEye=false;state.setPiece=null;state.pendingSetPiece=null;state.halNextRollAt={};state.traceReveal=null;state.symbolsRevealed=false;state.symbolsAlpha=0;state.batonLit=false;state.pendingBedroomCutscene=false;state.casual=false;state.startled=false;state.expression=null;state.wifeExpression=null;state.fade=0;state.fadeTarget=0;
  state.preview=false;state.previewKind=null;
  state.wifeAnim={x:480,y:512,dir:"south",mode:"idle",t:0,tx:480,ty:512,frame:0,frameT:0};
  $("dialogue").classList.add("hidden");$("dialogue-image").classList.add("hidden");closePanel();
@@ -2644,7 +2749,7 @@ fitScreen();
 // Em prévia o save real nem é carregado: a sessão é só em memória e
 // save()/reset não tocam no progresso salvo.
 const previewParam=new URLSearchParams(location.search).get("preview");
-if(previewParam==="officers"||previewParam==="pharmacist")applyPreview(previewParam);
+if(previewParam==="officers"||previewParam==="pharmacist"||previewParam==="hallucination")applyPreview(previewParam);
 else load();
 if(state.story.afterFaint&&!state.story.hallucinationSeen&&(state.room==="street1"||state.room==="street2"))state.pendingHallucination=true;
 if(state.room==="bedroom"&&state.story.blackLight&&state.story.disappearanceSeen&&!state.story.afterFaint&&!state.preview)state.pendingBedroomCutscene=true;
@@ -2680,5 +2785,8 @@ canvas.addEventListener("contextmenu",e=>e.preventDefault());
 document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});
 window.addEventListener("pagehide",save);
 window.addEventListener("keydown",e=>{if(e.key==="Escape"){closePanel();if(state.dialogue)closeDialogue()}});
+// Gancho de teste (?test=1): expõe o sistema de alucinações para o
+// harness headless conferir chances, santuários e caderno intacto.
+if(new URLSearchParams(location.search).get("test")==="1")window.__osussurroTest={state,rollHallucination,hallucinationChance,startSetPiece,changeRoom,ILLUSION_SPOTS,HAL_CHANCE};
 requestAnimationFrame(render);
 })();
