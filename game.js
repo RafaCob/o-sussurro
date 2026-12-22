@@ -77,7 +77,7 @@ function roomAssetGroups(room){
  else if(room==="lodgings")g.push("lodgings");
  else if(room==="bar")g.push("bar","expressions");
  else if(room==="chemist")g.push("chemist");
- else if(room==="garden")g.push("garden","expressions","ritual");
+ else if(room==="garden")g.push("garden","expressions","ritual","epilogue");
  else if(room==="finalHall")g.push("finalHall","expressions","ritual");
  else if(room==="library")g.push("library","expressions");
  else if(room==="basement")g.push("basement","expressions","ritual");
@@ -138,7 +138,7 @@ const state={
 // Estado transitório do ato final (não vai para o save durante a fumaça):
 // fase da cena, mulheres libertadas e suas posições, inimigos, portal,
 // fumaça/luz/rachaduras/amanhecer para o desenho.
-function freshFinal(){return{phase:"hidden",freed:[false,false,false,false,false],positions:[null,null,null,null,null],gone:[false,false,false,false,false],freeing:null,smokeEndsAt:0,smokeDuration:34000,enemies:"ritual",portal:"open",light:0,cracks:0,dawn:0,shake:0,tremor:0,dust:0,enemyFallStart:0,flash:0,fleeArmedUntil:0,pendingEndingCAt:0,ending:null,cityTaken:false,locked:false,collapse:0,meeting:false,helenaFollow:false,helenaMoving:false}}
+function freshFinal(){return{phase:"hidden",freed:[false,false,false,false,false],positions:[null,null,null,null,null],gone:[false,false,false,false,false],freeing:null,smokeEndsAt:0,smokeDuration:34000,enemies:"ritual",portal:"open",light:0,cracks:0,dawn:0,shake:0,tremor:0,dust:0,enemyFallStart:0,flash:0,fleeArmedUntil:0,pendingEndingCAt:0,ending:null,cityTaken:false,locked:false,collapse:0,meeting:false,meetingTargets:null,helenaFollow:false,helenaMoving:false}}
 state.final=freshFinal();
 state.player.entity={id:"detective",kind:"character",properties:{role:"protagonist",age:32,occupation:"detetive particular",movement:"tap-to-walk",collisionAnchor:"feet"},flags:{controlled:true,arrivedHome:false,slept:false,wifeGone:false,heardNoise:false,enteredBedroom:false}};
 
@@ -1671,7 +1671,7 @@ function useNotebookSymbol(){
    ["DETETIVE","Então olha para isto."]]),
   stepWait(1.15),
   stepDo(()=>{state.final.enemies="falling";state.final.enemyFallStart=performance.now();state.final.portal="collapsed"}),
-  stepWait(2.35),
+  stepWait(2.85),
   stepDo(()=>{state.final.enemies="down";state.final.phase="symbol";state.final.locked=false;
    addJournal("A luz do caderno","O símbolo desenhado na capa do caderno expandiu uma luz que cegou cultistas e criatura e fez o portal colapsar. Sem confronto. Agora, libertar as cinco.",null,"luz-caderno");save()}),
   stepDialogue([
@@ -1749,7 +1749,10 @@ function updateFinal(dt){
   if(!pos||i===0||f.gone[i]||f.phase==="paralyzed")return;
   if((f.phase==="smoke"||f.phase==="symbol")&&state.room==="basement"){
    pos.moving=true;pos.x-=escapeSpeed[i]*dt;if(pos.x<=72){f.gone[i]=true;pos.moving=false}
-  }else pos.moving=false;
+  }
+  // Fora do subsolo quem manda no moving são os passos da cutscene
+  // (corrida ao portão e chegada na rua): não zerar aqui, senão elas
+  // deslizam em idle em vez de correr.
  });
  if(f.phase==="smoke"&&f.pendingEndingCAt&&now>=f.pendingEndingCAt&&!state.cutscene&&!state.dialogue){
   f.pendingEndingCAt=0;endingC();return;
@@ -1786,31 +1789,72 @@ function stepTremor(sec,intensity=1){let t=0,started=false;return dt=>{if(!start
 // atravessam o portão, a casa desaba atrás, fade, e perto da farmácia a
 // dona da pensão e o farmacêutico esperam. Conversa rápida, fade, CONTINUA.
 function stepGroupToGate(tx){
+ // O grupo inteiro corre até o portão (mulheres com ciclo de fuga,
+ // Helena seguindo o Luke) e a cena só avança quando TODOS chegam —
+ // ninguém fica correndo parado nem congelado no jardim.
+ const lanes=[512,518,512,518,512],targets=[null,205,278,350,422];
  return dt=>{
-  const p=state.player,f=state.final;
-  const dx=tx-p.x,step=125*dt;
-  if(Math.abs(dx)>4){p.x+=Math.sign(dx)*Math.min(step,Math.abs(dx));p.dir=dx<0?"west":"east";
-   p.animElapsed+=dt;if(p.animElapsed>.12){p.animElapsed=0;p.animFrame=(p.animFrame+1)%6}}
+  const p=state.player,f=state.final;let arrived=Math.abs(tx-p.x)<=4;
+  const dx=tx-p.x,step=150*dt;
+  if(!arrived){p.x+=Math.sign(dx)*Math.min(step,Math.abs(dx));p.dir=dx<0?"west":"east";
+   p.animElapsed+=dt;if(p.animElapsed>.11){p.animElapsed=0;p.animFrame=(p.animFrame+1)%6}}
   f.positions.forEach((pos,i)=>{
-   if(!pos||i===0||f.gone[i])return;
-   const gx=tx+70+i*52,d=gx-pos.x;
-   if(Math.abs(d)>6){pos.moving=true;pos.dir=d<0?"west":"east";pos.x+=Math.sign(d)*Math.min((i<2?185:140)*dt,Math.abs(d))}
-   else pos.moving=false;
+   if(!pos||i===0||f.gone[i]||!f.freed[i])return;
+   const gx=targets[i],d=gx-pos.x,dy=lanes[i]-pos.y;
+   if(Math.abs(d)>5||Math.abs(dy)>2){arrived=false;pos.moving=true;pos.dir=d<0?"west":"east";
+    pos.x+=Math.sign(d)*Math.min((i<2?195:i<4?165:140)*dt,Math.abs(d));
+    pos.y+=Math.sign(dy)*Math.min(60*dt,Math.abs(dy));}
+   else{pos.x=gx;pos.y=lanes[i];pos.moving=false}
   });
-  return Math.abs(tx-p.x)<=4;
+  // Helena vem pelo tracking: a cena espera ela alcançar o Luke no portão.
+  if(f.freed[0]&&!f.gone[0]&&f.positions[0]&&Math.abs(f.positions[0].x-(tx+62))>26)arrived=false;
+  if(arrived)f.positions.forEach(pos=>{if(pos)pos.moving=false});
+  return arrived;
+ };
+}
+function stepGroupArrival(){
+ // Chegada correndo na rua da farmácia: entram pela esquerda com ciclo
+ // de fuga e só param (idle) nas posições da conversa.
+ return dt=>{
+  const p=state.player,f=state.final,tg=f.meetingTargets;if(!tg)return true;
+  let arrived=true;
+  const move=(obj,target,speed,isPlayer)=>{
+   const dx=target.x-obj.x,dy=target.y-obj.y;
+   if(Math.abs(dx)>4||Math.abs(dy)>2){arrived=false;
+    obj.x+=Math.sign(dx)*Math.min(speed*dt,Math.abs(dx));
+    obj.y+=Math.sign(dy)*Math.min(70*dt,Math.abs(dy));
+    if(isPlayer){p.dir=dx<0?"west":"east";p.animElapsed+=dt;
+     if(p.animElapsed>.11){p.animElapsed=0;p.animFrame=(p.animFrame+1)%6}}
+    else{obj.moving=true;obj.dir=dx<0?"west":"east"}
+   }else{obj.x=target.x;obj.y=target.y;if(!isPlayer)obj.moving=false}
+  };
+  move(p,tg.player,155,true);
+  f.positions.forEach((pos,i)=>{if(pos&&tg.women[i])move(pos,tg.women[i],[190,180,155,135,118][i],false)});
+  return arrived;
  };
 }
 function stepCollapse(sec){
  let t=0;return dt=>{t+=dt;const f=state.final;
-  f.collapse=Math.min(1,t/sec);f.shake=Math.max(f.shake,.55*(1-f.collapse)+.15);
+  f.collapse=Math.min(1,t/sec);f.shake=Math.max(f.shake,.6*(1-f.collapse)+.12);
+  f.dust=Math.max(f.dust,.55*(1-f.collapse)+.15);
   return t>=sec};
 }
 function setupPharmacyMeeting(letter){
  const f=state.final;f.meeting=true;f.dawn=1;f.cracks=0;f.collapse=0;
- changeRoom("street2");state.player.x=455;state.player.y=508;state.player.dir="east";
- if(letter==="A")f.positions=[{x:520,y:512},{x:255,y:512},{x:310,y:514},{x:365,y:512},{x:412,y:514}];
- else if(letter==="B")f.positions=[{x:520,y:512},null,null,null,null];
- else f.positions=[null,{x:270,y:512},{x:325,y:514},{x:380,y:512},{x:425,y:514}];
+ changeRoom("street2");
+ // Amanhecer: relógio e heading certos, fundo da rua já carregado
+ // (gateCollapseSteps aguarda os assets atrás do fade).
+ setClock("BLACKMOOR · 1926 · 7H DA MANHÃ");
+ $("location-label").textContent="BLACKMOOR · A RUA DA FARMÁCIA";
+ state.player.x=150;state.player.y=508;state.player.dir="east";
+ const starts=letter==="A"?[{x:315,y:512},{x:35,y:512},{x:95,y:515},{x:150,y:512},{x:205,y:515}]
+  :letter==="B"?[{x:315,y:512},null,null,null,null]
+  :[null,{x:60,y:512},{x:120,y:515},{x:175,y:512},{x:230,y:515}];
+ const targets=letter==="A"?[{x:522,y:512},{x:185,y:512},{x:262,y:515},{x:338,y:512},{x:412,y:515}]
+  :letter==="B"?[{x:520,y:512},null,null,null,null]
+  :[null,{x:205,y:512},{x:285,y:515},{x:365,y:512},{x:445,y:515}];
+ f.positions=starts.map(p=>p?{...p,moving:true,dir:"east"}:null);
+ f.meetingTargets={player:{x:letter==="C"?545:452,y:508},women:targets};
  f.gone=letter==="B"?[false,true,true,true,true]:letter==="C"?[true,false,false,false,false]:[false,false,false,false,false];
 }
 function pharmacyMeetingLines(letter){
@@ -1830,11 +1874,13 @@ function gateCollapseSteps(letter){
  return [
   stepGroupToGate(120),
   stepDialogue([["NARRAÇÃO","O portão range — desta vez para fora. Eles atravessam o ferro e param na rua, olhando para trás."]]),
-  stepCollapse(3.2),
+  stepCollapse(4.4),
   stepDialogue([["NARRAÇÃO","A casa abandonada ruí para baixo, andar sobre andar, numa nuvem de poeira e pedra. O que quer que tenha ficado lá dentro, fica sob os escombros."]]),
   stepFade(1,2.4),
+  stepAwait(ensureAssetGroups(["street2","expressions","epilogue","ritual","detective"])),
   stepDo(()=>setupPharmacyMeeting(letter)),
   stepFade(0,1.6),
+  stepGroupArrival(),
   stepDialogue(pharmacyMeetingLines(letter)),
   stepFade(1,1.2),
  ];
@@ -2535,6 +2581,19 @@ function drawDirectionalSprite(character,dir,frame,x,y,height){
 function drawRoom(t){
  ctx.clearRect(0,0,VIEW_W,H);
  const key=state.room==="bedroom"?(state.story.disappearanceSeen?"bedroomAfter":"bedroomBefore"):state.room;
+ // Colapso da casa: estágios pintados como fundo da cutscene, com
+ // crossfade entre eles; o grupo fica em primeiro plano, longe da poeira.
+ if(state.room==="garden"&&state.final.collapse>0){
+  const cf=Math.min(2.999,state.final.collapse*3),ci=Math.floor(cf),frac=cf-ci;
+  const drawPanel=(im,alpha)=>{
+   if(!im||!im.complete||!im.naturalWidth)return;
+   const dw=Math.max(VIEW_W,H*im.naturalWidth/im.naturalHeight),dh=dw*im.naturalHeight/im.naturalWidth;
+   ctx.save();ctx.globalAlpha=alpha;ctx.drawImage(im,(VIEW_W-dw)/2,H-dh,dw,dh);ctx.restore();
+  };
+  drawPanel(COLLAPSE_BG[ci],1);
+  if(frac>0.02&&COLLAPSE_BG[ci+1])drawPanel(COLLAPSE_BG[ci+1],frac);
+  drawBasementHairlineCracks();return;
+ }
  const img=sceneBackgrounds[key];
  if(img&&img.complete&&img.naturalWidth){
   // Cenários largos (20:9) centrados: no computador 16:9 aparece o centro
@@ -2830,6 +2889,38 @@ function drawSceneEntities(t){
    }else drawCharacterEntity("detective",p.dir,0,p.x,p.y,depth);
   }});
  }else entities.push({sortY:p.y,draw:()=>drawCharacterEntity("detective",p.dir,p.animFrame,p.x,p.y,depth)});
+ // Sobreviventes no jardim/rua e dona+farmacêutico esperando: entidades
+ // da cena (mesma luz do Luke, ordenadas pela base), ciclo de fuga
+ // enquanto se movem e idle só paradas para a conversa.
+ if((state.room==="garden"||state.room==="street2")&&(state.final.phase==="epilogue"||state.final.locked)){
+  const fin=state.final;
+  fin.positions.forEach((pos,i)=>{
+   if(!pos||fin.gone[i]||!fin.freed[i])return;
+   entities.push({sortY:pos.y,draw:()=>{
+    const moving=i===0?(fin.meeting?pos.moving:fin.helenaMoving):pos.moving;
+    const esc=moving?ESCAPE_WOMEN[i][Math.floor(t/1000*(i<2?8:5.5)+i*1.7)%4]:null;
+    const img=(esc&&esc.complete&&esc.naturalWidth)?esc:FREED_WOMEN[i];
+    if(!img||!img.complete||!img.naturalWidth)return;
+    const h=state.room==="garden"?190:152,wd=h*(img.naturalWidth/img.naturalHeight);
+    ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(pos.x,pos.y,17,5,0,0,Math.PI*2);ctx.fill();
+    ctx.imageSmoothingEnabled=false;
+    if(moving&&pos.dir==="east"){ctx.translate(pos.x,pos.y);ctx.scale(-1,1);ctx.drawImage(img,-wd/2,-h,wd,h)}
+    else ctx.drawImage(img,pos.x-wd/2,pos.y-h,wd,h);
+    ctx.restore();
+   }});
+  });
+  if(state.room==="street2"&&fin.meeting){
+   const drawWait=(frames,x,h,off)=>entities.push({sortY:512,draw:()=>{
+    const img=frames[Math.floor(((t/1000+off)%14)/3.5)%4];
+    if(!img||!img.complete||!img.naturalWidth)return;
+    const wd=h*(img.naturalWidth/img.naturalHeight);
+    ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(x,512,15,5,0,0,Math.PI*2);ctx.fill();
+    ctx.imageSmoothingEnabled=false;ctx.drawImage(img,x-wd/2,512-h,wd,h);ctx.restore();
+   }});
+   drawWait(OWNER_IDLE,692,150,0);
+   drawWait(PHARMACIST_IDLE,778,154,5);
+  }
+ }
  if(state.room==="basement")entities.push(...drawBasementTableau(t));
  entities.sort((a,b)=>a.sortY-b.sortY);entities.forEach(e=>e.draw());
 }
@@ -2934,6 +3025,15 @@ for(let i=1;i<=3;i++)FALLEN_CULTISTS.push(lazyImage("assets/source/character-fra
 const FALLEN_MONSTER=lazyImage("assets/source/character-frames/fallen/monster-fallen.png?v=20261222p38",["ritual"]);
 for(let i=1;i<=5;i++)for(let j=1;j<=4;j++)ESCAPE_WOMEN[i-1].push(lazyImage("assets/source/character-frames/captive/escape-"+i+"-"+j+".png?v=20261222p39",["ritual"]));
 const SMOKE_CLOUD=lazyImage("assets/paranormal/smoke-cloud.png?v=20261222p37",["ritual"]);
+// Queda em quadros reais (Rafael: nada de encolher até deitar): recuo
+// cobrindo os olhos, cambaleio, joelhos cedendo, tombo — por orientação
+// de cultista e para o monstro, qualidade de cutscene.
+const CULTIST_FALL=[[],[],[]],MONSTER_FALL=[];
+for(let r=1;r<=3;r++)for(let j=1;j<=4;j++)CULTIST_FALL[r-1].push(lazyImage("assets/source/character-frames/fallen/cultist"+r+"-fall-"+j+".png?v=20261222p40",["ritual"]));
+for(let j=1;j<=4;j++)MONSTER_FALL.push(lazyImage("assets/source/character-frames/fallen/monster-fall-"+j+".png?v=20261222p40",["ritual"]));
+// Casa ruindo em estágios (fundo de cutscene, grupo em primeiro plano).
+const COLLAPSE_BG=[];
+for(let i=1;i<=4;i++)COLLAPSE_BG.push(lazyImage("assets/scenes/collapse-"+i+".jpg?v=20261222p40",["ritual","epilogue"]));
 const PLANTED_DYNAMITE=lazyImage("assets/items/dinamite.png?v=20261222p31",["ritual"]);
 function cultistFrame(t,offset){const seq=[0,1,2,1,3,1],c=Math.floor(((t+offset)%11.4)/1.9);return seq[c]}
 function monsterFrame(t){const seq=[0,0,1,2,2,1,3,1],c=Math.floor((t%12.8)/1.6);return seq[c]}
@@ -2961,6 +3061,25 @@ function enemyFallProgress(delay,duration){
  return Math.max(0,Math.min(1,p));
 }
 const smooth01=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+// Quadro de queda real: poses desenhadas (recuo, cambaleio, joelhos,
+// tombo), caixa fixa por quadro e crossfade curto entre poses — nenhum
+// encolhimento/escala animada do sprite em pé.
+function drawFallSequence(frames,progress,x,baseY,boxes,offsets,alpha=1){
+ const cuts=[0,.30,.58,.84];
+ let idx=0;while(idx<3&&progress>=cuts[idx+1])idx++;
+ const drawOne=(j,a)=>{
+  const img=frames[j];if(!img||!img.complete||!img.naturalWidth||a<=0.01)return;
+  const [bw,bh]=boxes[j],sc=Math.min(bw/img.naturalWidth,bh/img.naturalHeight);
+  const w=img.naturalWidth*sc,h=img.naturalHeight*sc;
+  ctx.save();ctx.globalAlpha=alpha*a;ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(img,x+offsets[j]-w/2,baseY-h,w,h);ctx.restore();
+ };
+ if(idx<3){
+  const span=cuts[idx+1]-cuts[idx],local=(progress-cuts[idx])/span;
+  if(local>0.82){drawOne(idx,1-(local-.82)/.18);drawOne(idx+1,(local-.82)/.18);return}
+ }
+ drawOne(idx,1);
+}
 function drawBasementTableau(t){
  const s=t/1000,entities=[];
  // Círculo do ritual: glow em camadas aditivas, anéis suaves pulsando
@@ -3086,23 +3205,16 @@ function drawBasementTableau(t){
   if(state.final.enemies==="escaped")return;
   const x=830,baseY=518;
   ctx.save();ctx.fillStyle="#0b1010bb";ctx.beginPath();ctx.ellipse(x,baseY,52,8,0,0,Math.PI*2);ctx.fill();ctx.restore();
-  ctx.save();ctx.imageSmoothingEnabled=false;
-  const fall=enemyFallProgress(.55,1.65),fe=smooth01(fall);
-  if(fall<1){
-   // Cambaleia: recua, inclina e afunda antes de tombar (nada de troca seca).
-   const img=MONSTER[monsterFrame(s)];if(!img||!img.complete||!img.naturalWidth){ctx.restore();return}
-   const h=360*(1+Math.sin(s*.8)*0.003)*(1-fe*.34),wd=h*(img.naturalWidth/img.naturalHeight);
-   ctx.save();ctx.translate(x+fe*34,baseY+fe*8);ctx.rotate(fe*.30);
-   ctx.globalAlpha=1-smooth01((fall-.55)/.45)*.92;
-   ctx.drawImage(img,-wd/2,-h,wd,h);ctx.restore();
+  const fall=enemyFallProgress(.55,1.9);
+  if(state.final.enemies==="ritual"||fall<=0){
+   const img=MONSTER[monsterFrame(s)];if(!img||!img.complete||!img.naturalWidth)return;
+   const h=360*(1+Math.sin(s*.8)*0.003),wd=h*(img.naturalWidth/img.naturalHeight);
+   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,x-wd/2,baseY-h,wd,h);ctx.restore();
+  }else{
+   drawFallSequence(MONSTER_FALL,fall,x,baseY,
+    [[300,360],[335,352],[435,278],[395,208]],[0,16,30,24],
+    state.final.enemies==="dead"?.88:1);
   }
-  if(fall>0){
-   const img=FALLEN_MONSTER;
-   if(img.complete&&img.naturalWidth){const w=340,h=w*(img.naturalHeight/img.naturalWidth);
-    ctx.globalAlpha=(state.final.enemies==="dead"?.8:.95)*smooth01((fall-.38)/.55);
-    ctx.drawImage(img,x-w/2+18,baseY-h+6+ (1-fe)*10,w,h);}
-  }
-  ctx.restore();
  }});
  // Três cultistas espaçados em volta do círculo, todos olhando para o
  // centro do ritual (Rafael: nenhum olhando para a tela): um de perfil
@@ -3118,27 +3230,23 @@ function drawBasementTableau(t){
   entities.push({sortY:518+i*2,draw:()=>{
    if(state.final.enemies==="escaped")return;
    ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(d.x,d.baseY,22,5.5,0,0,Math.PI*2);ctx.fill();ctx.restore();
-   ctx.save();ctx.imageSmoothingEnabled=false;
-   const delays=[0,.28,.52],dirs=[-1,1,-1];
-   const fall=enemyFallProgress(delays[i],1.25),fe=smooth01(fall);
-   if(fall<1){
+   const delays=[0,.30,.58],dirs=[-1,1,-1];
+   const fall=enemyFallProgress(delays[i],1.55);
+   if(state.final.enemies==="ritual"||fall<=0){
     const fi=d.seq?d.seq[Math.floor(((s+d.off)%11.4)/1.9)]:cultistFrame(s,d.off);
-    const img=d.frames[fi];if(!img||!img.complete||!img.naturalWidth){ctx.restore();return}
-    const h=d.h*(1+Math.sin(s*1.15+d.off)*0.003)*(1-fe*.38),wd=h*(img.naturalWidth/img.naturalHeight);
-    ctx.save();ctx.translate(d.x+dirs[i]*fe*20,d.baseY+fe*5);ctx.rotate(dirs[i]*fe*.34);
-    ctx.globalAlpha=1-smooth01((fall-.5)/.5)*.94;
-    if(d.flip)ctx.scale(-1,1);
-    ctx.drawImage(img,-wd/2,-h,wd,h);ctx.restore();
+    const img=d.frames[fi];if(!img||!img.complete||!img.naturalWidth)return;
+    const h=d.h*(1+Math.sin(s*1.15+d.off)*0.003),wd=h*(img.naturalWidth/img.naturalHeight);
+    ctx.save();ctx.imageSmoothingEnabled=false;
+    if(d.flip){ctx.translate(d.x,d.baseY);ctx.scale(-1,1);ctx.drawImage(img,-wd/2,-h,wd,h)}
+    else ctx.drawImage(img,d.x-wd/2,d.baseY-h,wd,h);
+    ctx.restore();
+   }else{
+    const k=d.h/235;
+    drawFallSequence(CULTIST_FALL[i],fall,d.x,d.baseY,
+     [[155*k,235*k],[220*k,232*k],[240*k,172*k],[290*k,84*k]],
+     [0,dirs[i]*10,dirs[i]*22,dirs[i]*32],
+     state.final.enemies==="dead"?.85:1);
    }
-   if(fall>0){
-    const img=FALLEN_CULTISTS[i];
-    if(img&&img.complete&&img.naturalWidth){const w=225,h=w*(img.naturalHeight/img.naturalWidth);
-     ctx.globalAlpha=(state.final.enemies==="dead"?.78:.95)*smooth01((fall-.35)/.55);
-     const fx=d.x+dirs[i]*14,fy=d.baseY-h+4+(1-fe)*8;
-     if(i===1){ctx.save();ctx.translate(fx,d.baseY);ctx.scale(-1,1);ctx.drawImage(img,-w/2,-h+4+(1-fe)*8,w,h);ctx.restore()}
-     else ctx.drawImage(img,fx-w/2,fy,w,h);}
-   }
-   ctx.restore();
   }});
  });
  // Indicativo da pilastra com dinamite no bolso; depois de plantada, o
@@ -3691,55 +3799,9 @@ function drawFinalEffects(t){
  const f=state.final,s=t/1000;
  ctx.save();ctx.translate(VIEW_OFF,0);
  if(f.shake>0)ctx.translate((Math.random()-.5)*10*f.shake,(Math.random()-.5)*7*f.shake);
- // Sobreviventes no jardim (saída pelo portão) e na rua da farmácia
- // (encontro do epílogo), com ciclo de fuga quando em movimento.
- if((state.room==="garden"||state.room==="street2")&&(f.phase==="epilogue"||f.locked)){
-  f.positions.forEach((pos,i)=>{
-   if(!pos||f.gone[i]||!f.freed[i])return;
-   const moving=i===0?f.helenaMoving:pos.moving;
-   const esc=moving?ESCAPE_WOMEN[i][Math.floor(s*(i<2?8:5.5)+i*1.7)%4]:null;
-   const img=(esc&&esc.complete&&esc.naturalWidth)?esc:FREED_WOMEN[i];
-   if(!img||!img.complete||!img.naturalWidth)return;
-   const h=state.room==="garden"?205:152,wd=h*(img.naturalWidth/img.naturalHeight);
-   ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(pos.x,pos.y,17,5,0,0,Math.PI*2);ctx.fill();
-   ctx.imageSmoothingEnabled=false;
-   if(moving&&pos.dir==="east"){ctx.translate(pos.x,pos.y);ctx.scale(-1,1);ctx.drawImage(img,-wd/2,-h,wd,h)}
-   else ctx.drawImage(img,pos.x-wd/2,pos.y-h,wd,h);
-   ctx.restore();
-  });
- }
- // Casa ruindo atrás do portão: poeira subindo e a fachada afundando
- // numa sombra de escombros (o shake vem do drawFinalEffects).
- if(state.room==="garden"&&f.collapse>0){
-  const c=f.collapse;
-  ctx.save();
-  const g=ctx.createLinearGradient(0,60,0,470);
-  g.addColorStop(0,"rgba(24,20,18,"+(.55*c)+")");g.addColorStop(1,"rgba(24,20,18,"+(.25*c)+")");
-  ctx.fillStyle=g;ctx.beginPath();
-  ctx.moveTo(190,470);ctx.lineTo(230,470-330*c);ctx.lineTo(430,470-390*c);
-  ctx.lineTo(650,470-340*c);ctx.lineTo(850,470-385*c);ctx.lineTo(955,470);ctx.closePath();ctx.fill();
-  if(SMOKE_CLOUD.complete&&SMOKE_CLOUD.naturalWidth){
-   ctx.imageSmoothingEnabled=false;
-   for(let i=0;i<6;i++){
-    const w=260+c*300,h=w*(SMOKE_CLOUD.naturalHeight/SMOKE_CLOUD.naturalWidth);
-    ctx.globalAlpha=.34*c*(1-i*.1);
-    ctx.drawImage(SMOKE_CLOUD,300+i*105-w/2+Math.sin(s*.7+i*2)*18,492-h*.62-c*46,w,h);
-   }
-  }
-  ctx.restore();
- }
- // Dona da pensão e farmacêutico esperando perto da farmácia.
- if(state.room==="street2"&&f.meeting){
-  const drawWait=(frames,x,baseY,h,off)=>{
-   const img=frames[Math.floor(((s+off)%14)/3.5)%4];
-   if(!img||!img.complete||!img.naturalWidth)return;
-   const wd=h*(img.naturalWidth/img.naturalHeight);
-   ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(x,baseY,15,5,0,0,Math.PI*2);ctx.fill();
-   ctx.imageSmoothingEnabled=false;ctx.drawImage(img,x-wd/2,baseY-h,wd,h);ctx.restore();
-  };
-  drawWait(OWNER_IDLE,700,512,158,0);
-  drawWait(PHARMACIST_IDLE,782,512,162,5);
- }
+ // Sobreviventes e quem espera são entidades da cena (drawSceneEntities);
+ // o colapso é fundo pintado (drawRoom). Aqui só poeira, cidade tomada,
+ // amanhecer e flash — nada cobrindo o grupo.
  // Poeira caindo do teto durante tremor/desabamento.
  if(f.dust>0.03&&["basement","finalHall","library","garden"].includes(state.room)){
   ctx.save();
@@ -3747,7 +3809,7 @@ function drawFinalEffects(t){
    const seed=Math.abs(Math.sin(i*127.1)*43758.5453)%1,seed2=Math.abs(Math.sin(i*311.7)*12543.123)%1;
    const fall=((s*(.10+seed*.16)+seed2)%1);
    const x=-VIEW_OFF+seed*(VIEW_W+80)+Math.sin(s*1.4+i)*9,y=fall*(H+30)-15;
-   ctx.fillStyle="rgba(214,198,170,"+(.34*f.dust*(1-fall*.55)) +")";
+   ctx.fillStyle="rgba(214,198,170,"+((state.room==="garden"?.15:.34)*f.dust*(1-fall*.55)) +")";
    ctx.beginPath();ctx.arc(x,y,.8+seed*2.1,0,Math.PI*2);ctx.fill();
    if(i%3===0){ctx.strokeStyle="rgba(214,198,170,"+(.16*f.dust)+")";ctx.lineWidth=1;
     ctx.beginPath();ctx.moveTo(x,y-9-seed*14);ctx.lineTo(x+Math.sin(s+i)*2,y);ctx.stroke();}
@@ -3777,11 +3839,13 @@ function drawPostFaintDarkness(){
  // só a noite apertando — e os olhos que ela passa a ter.
  if(!state.story.afterFaint)return;
  const street=state.room==="street1"||state.room==="street2";
+ const dawnLift=1-Math.min(1,state.final.dawn||0)*.88; // amanhecer levanta a escuridão
+ if(dawnLift<=0.02)return;
  ctx.save();
- ctx.fillStyle=street?"rgba(2,3,12,.27)":"rgba(2,3,12,.15)";
+ ctx.fillStyle=street?"rgba(2,3,12,"+(.27*dawnLift)+")":"rgba(2,3,12,"+(.15*dawnLift)+")";
  ctx.fillRect(0,0,VIEW_W,H);
  const g=ctx.createRadialGradient(VIEW_W/2,H*.55,170,VIEW_W/2,H*.55,VIEW_W*.72);
- g.addColorStop(0,"rgba(0,0,6,0)");g.addColorStop(1,"rgba(0,0,6,"+(street?.42:.26)+")");
+ g.addColorStop(0,"rgba(0,0,6,0)");g.addColorStop(1,"rgba(0,0,6,"+((street?.42:.26)*dawnLift)+")");
  ctx.fillStyle=g;ctx.fillRect(0,0,VIEW_W,H);
  const top=ctx.createLinearGradient(0,0,0,H*.5);
  top.addColorStop(0,"rgba(4,2,14,.20)");top.addColorStop(1,"rgba(4,2,14,0)");
@@ -3952,8 +4016,9 @@ function load(){
     state.final.freed=[true,true,true,true,true];
     state.final.meeting=true;state.final.cracks=0;
     if(rec.ending==="B"){state.final.positions=[{x:520,y:512},null,null,null,null];state.final.gone=[false,true,true,true,true]}
-    else if(rec.ending==="C"){state.final.positions=[null,{x:270,y:512},{x:325,y:514},{x:380,y:512},{x:425,y:514}];state.final.gone=[true,false,false,false,false]}
-    else{state.final.positions=[{x:520,y:512},{x:255,y:512},{x:310,y:514},{x:365,y:512},{x:412,y:514}];state.final.gone=[false,false,false,false,false]}
+    else if(rec.ending==="C"){state.final.positions=[null,{x:205,y:512},{x:285,y:515},{x:365,y:512},{x:445,y:515}];state.final.gone=[true,false,false,false,false]}
+    else{state.final.positions=[{x:522,y:512},{x:185,y:512},{x:262,y:515},{x:338,y:512},{x:412,y:515}];state.final.gone=[false,false,false,false,false]}
+    if(state.room==="street2")$("location-label").textContent="BLACKMOOR · A RUA DA FARMÁCIA";
    }
   }
   save(); // persiste a migração (versão/flags novas) já validada
@@ -4102,6 +4167,6 @@ window.addEventListener("pagehide",save);
 window.addEventListener("keydown",e=>{if(e.key==="Escape"){if(state.panel)closePanel();else if(state.dialogue)closeDialogue()}});
 // Gancho de teste (?test=1): expõe o sistema de alucinações para o
 // harness headless conferir chances, santuários e caderno intacto.
-if(new URLSearchParams(location.search).get("test")==="1")window.__osussurroTest={state,rollHallucination,hallucinationChance,startSetPiece,changeRoom,ILLUSION_SPOTS,HAL_CHANCE,fiveAmSetPieceDue,setPieceDue,isFiveAm,streetVisionLayout,hoodedScene,updateCutscene,closeDialogue,resetPrologue,startDinner,startNight,investigateNoise,bedroomBlackLightCutscene,talkBarOwner,transitionRoom,renderFrame,sequence,save,load,interact,rooms,walkable,findPath,drawBasementTableau,cultistFrame,monsterFrame,plantDynamite,useNotebookSymbol,throwSmokeBomb,freeWoman,completeFreeWoman,updateFinal,updatePlayer,endingB,endingC,endingD,endingAExit,returnToGate,setupPharmacyMeeting,pharmacyMeetingLines,gateCollapseSteps,drawBasementHairlineCracks,freedCount,inspectBasementStairs,inspectRitualChains,openPanel};
+if(new URLSearchParams(location.search).get("test")==="1")window.__osussurroTest={state,rollHallucination,hallucinationChance,startSetPiece,changeRoom,ILLUSION_SPOTS,HAL_CHANCE,fiveAmSetPieceDue,setPieceDue,isFiveAm,streetVisionLayout,hoodedScene,updateCutscene,closeDialogue,resetPrologue,startDinner,startNight,investigateNoise,bedroomBlackLightCutscene,talkBarOwner,transitionRoom,renderFrame,sequence,save,load,interact,rooms,walkable,findPath,drawBasementTableau,cultistFrame,monsterFrame,plantDynamite,useNotebookSymbol,throwSmokeBomb,freeWoman,completeFreeWoman,updateFinal,updatePlayer,endingB,endingC,endingD,endingAExit,returnToGate,setupPharmacyMeeting,pharmacyMeetingLines,gateCollapseSteps,stepGroupToGate,stepGroupArrival,stepCollapse,drawFallSequence,COLLAPSE_BG,CULTIST_FALL,MONSTER_FALL,drawBasementHairlineCracks,freedCount,inspectBasementStairs,inspectRitualChains,openPanel};
 requestAnimationFrame(render);
 })();
