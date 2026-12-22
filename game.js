@@ -2632,8 +2632,20 @@ function drawSetPiece(t){
  if(sp.kind==="bar"){drawBarVision(sp,base,now);return}
  (HAL_SCENES[sp.room]||[]).forEach(([key,x,y,h,a,flip,rot],i)=>{
   const sway=Math.sin(now/1100+i*1.7)*4;
+  if(sp.room==="kitchen"&&key==="tentacle-rise"){
+   // base escondida atrás do fogão: só a parte acima do tampo aparece
+   ctx.save();ctx.beginPath();ctx.rect(-VIEW_OFF,0,VIEW_W,384);ctx.clip();
+   drawPara(key,x+sway,y,h,base*a,flip,rot||0);ctx.restore();return;
+  }
   drawPara(key,x+sway,y,h,base*a,flip,rot||0);
  });
+ if(sp.room==="police"&&POLICE_COUNTER_IMG.complete&&POLICE_COUNTER_IMG.naturalWidth){
+  // Mesma classe do bar: o recorte silhueta do balcão volta OPACO sobre
+  // as bases dos tentáculos — elas somem atrás do tampo, ninguém (nem
+  // tentáculo) lê na frente do balcão. Policiais ficam à esquerda dele.
+  ctx.save();ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(POLICE_COUNTER_IMG,420,320,660,170);ctx.restore();
+ }
 }
 // A cidade tomada: a massa de olhos e os tentáculos gigantes vêm POR
 // TRÁS dos prédios (recortados na linha dos telhados), as pontas descem
@@ -2678,38 +2690,42 @@ function drawBarVision(sp,base,now){
  drawPara("body-fallen-1",360,498,58,base*.9*ease);
  drawPara("body-fallen-2",640,512,54,base*.85*ease,true);
  drawPara("body-fallen-1",520,516,50,base*.7*ease,true);
- // saindo de trás do balcão, subindo pelas garrafas
+ // Tentáculos de fundo: saem de trás do balcão, subindo pelas garrafas.
+ // As bases somem quando o recorte do balcão é redesenhado OPACO abaixo
+ // (antes ele voltava semitransparente durante o crescimento e o corpo
+ // do dono aparecia NA FRENTE do balcão — bug do Rafael, 2026-12-22).
  drawParaAnim("tentacle-cluster",612,352-(1-ease)*120,330,base*.9*ease,false,0,.29);
+ drawParaAnim("tentacle-rise",520,470-(330*ease)/2,330*Math.max(.05,ease),base*.85,false,0,.75);
  drawParaAnim("tentacle-rise",884,470-(300*ease)/2,300*Math.max(.05,ease),base*.88,true,0,.53);
- // Pessoas redesenhadas SOBRE os tentáculos de fundo: ninguém some atrás
- // de tentáculo — os enrolamentos abaixo é que passam na frente delas.
  const redrawNpc=(frames,frame,x,baseY,h)=>{
   const img=frames[frame];if(!img||!img.complete||!img.naturalWidth)return;
   const wd=h*(img.naturalWidth/img.naturalHeight);
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,x-wd/2,baseY-h,wd,h);ctx.restore();
  };
- redrawNpc(DRUNK_IDLE,drunkFrame(now/1000),302,482,176);
+ // Dono ATRÁS do balcão: redesenhado sobre os tentáculos de fundo, com o
+ // enrolamento dele, e então o recorte silhueta do balcão OPACO por cima
+ // (tampo e objetos na frente, torso/braços atrás), mais caixa e copo.
  redrawNpc(BAROWNER_IDLE,barOwnerFrame(now/1000),720,468,220);
- redrawNpc(GIRL1_IDLE,girl1Frame(now/1000),838,508,218);
- redrawNpc(GIRL2_IDLE,girl2Frame(now/1000),912,512,218);
- // enrolando as pessoas: tentáculo deitado sobre o torso de cada um
  const wrap=(x,y,len,rot,phase)=>drawParaAnim("tentacle-descend",x,y,len*Math.max(.05,ease),base*.95*ease,false,rot,phase);
- wrap(720,368,340,1.32,.17);   // o dono: uma ponta some atrás do tampo
- wrap(838,410,300,1.85,.43);   // garota 1: ponta de baixo chega ao assoalho
- wrap(912,414,290,-1.85,.67);  // garota 2: idem, encostada no balcão
- wrap(302,448,280,1.45,.89);   // o bêbado: ponta de baixo chega ao assoalho
- // subindo atrás do balcão, entre as garrafas: a base some atrás do
- // tampo (recorte redesenhado abaixo) — nada pendurado do teto sem apoio
- drawParaAnim("tentacle-rise",520,470-(330*ease)/2,330*Math.max(.05,ease),base*.85,false,0,.75);
- drawPara("eyes-cluster",468,168,175,base*.5*ease);
- // a base dos tentáculos some atrás do tampo do balcão
+ wrap(720,368,340,1.32,.17);   // o dono: a ponta de baixo some atrás do tampo
  if(BAR_COUNTER_IMG.complete&&BAR_COUNTER_IMG.naturalWidth){
   // Recorte só até antes das garotas (x<795): redesenhar o balcão inteiro
   // por cima apagava as duas, que ficam NA FRENTE do balcão, à direita.
   ctx.save();ctx.beginPath();ctx.rect(470,318,325,172);ctx.clip();
-  ctx.globalAlpha=Math.min(1,ease+.25);ctx.imageSmoothingEnabled=false;
+  ctx.imageSmoothingEnabled=false;
   ctx.drawImage(BAR_COUNTER_IMG,470,318,490,172);ctx.restore();
  }
+ if(BAR_BOX_IMG.complete&&BAR_BOX_IMG.naturalWidth){ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(BAR_BOX_IMG,725,300,65,40);ctx.restore();}
+ if(BAR_GLASS_IMG.complete&&BAR_GLASS_IMG.naturalWidth){ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(BAR_GLASS_IMG,691,301.5,18,33.5);ctx.restore();}
+ // Quem está na frente do balcão (bêbado e garotas) é redesenhado sobre
+ // os tentáculos de fundo; os enrolamentos passam na frente deles.
+ redrawNpc(DRUNK_IDLE,drunkFrame(now/1000),302,482,176);
+ redrawNpc(GIRL1_IDLE,girl1Frame(now/1000),838,508,218);
+ redrawNpc(GIRL2_IDLE,girl2Frame(now/1000),912,512,218);
+ wrap(838,410,300,1.85,.43);   // garota 1: ponta de baixo chega ao assoalho
+ wrap(912,414,290,-1.85,.67);  // garota 2: idem, encostada no balcão
+ wrap(302,448,280,1.45,.89);   // o bêbado: ponta de baixo chega ao assoalho
+ drawPara("eyes-cluster",468,168,175,base*.5*ease);
 }
 // Bordas da rua: um respiro de luz quente na calçada e uma setinha
 // fantasma indicam a saída (esquerda do trecho 1 = voltar para casa, em
@@ -2956,6 +2972,11 @@ function applyPreview(kind){
  setStage("perception");
  if(kind==="officers"){
   st.policeTalked=true;state.room="police";state.player.x=560;state.player.y=505;
+ }else if(kind==="street-hallucination"){
+  // Prévia direta da rua tomada: Luke cruzando para a rua principal
+  // (trecho 1) já às 5h, pós-encapuzado — a cutscene dispara ao abrir.
+  st.hallucinationSeen=true;st.officersHeard=true;st.hasKey=true;st.hoodedSeen=true;
+  state.room="street1";state.player.x=872;state.player.y=478;state.player.dir="west";
  }else if(kind==="hallucination"){
   // Prévia das alucinações a partir das 4h, na porta do bar: entrar no
   // bar dispara a visão dele antes do confronto (uma vez); confrontar o
@@ -2969,8 +2990,8 @@ function applyPreview(kind){
   state.room="chemist";state.player.x=480;state.player.y=505;
  }
  setRoomLabel(state.room);
- setClock("BLACKMOOR · 1926 · 4H DA MANHÃ",true);
- setTimeout(()=>showToast(kind==="officers"?"PRÉVIA · DELEGACIA ÀS 4H · NÃO SALVA":kind==="hallucination"?"PRÉVIA · ENTRE NO BAR · NÃO SALVA":"PRÉVIA · FARMÁCIA ÀS 4H · NÃO SALVA"),600);
+ setClock(kind==="street-hallucination"?"BLACKMOOR · 1926 · 5H DA MANHÃ":"BLACKMOOR · 1926 · 4H DA MANHÃ",true);
+ setTimeout(()=>showToast(kind==="officers"?"PRÉVIA · DELEGACIA ÀS 4H · NÃO SALVA":kind==="hallucination"?"PRÉVIA · ENTRE NO BAR · NÃO SALVA":kind==="street-hallucination"?"PRÉVIA · RUA PRINCIPAL ÀS 5H · NÃO SALVA":"PRÉVIA · FARMÁCIA ÀS 4H · NÃO SALVA"),600);
 }
 // Recomeça a noite sem recarregar a página: zera história, flags, caderno,
 // inventário e estados transitórios (startled, pendências, diálogo).
@@ -3014,7 +3035,7 @@ fitScreen();
 // Em prévia o save real nem é carregado: a sessão é só em memória e
 // save()/reset não tocam no progresso salvo.
 const previewParam=new URLSearchParams(location.search).get("preview");
-if(previewParam==="officers"||previewParam==="pharmacist"||previewParam==="hallucination")applyPreview(previewParam);
+if(previewParam==="officers"||previewParam==="pharmacist"||previewParam==="hallucination"||previewParam==="street-hallucination")applyPreview(previewParam);
 else load();
 if(state.story.afterFaint&&!state.story.hallucinationSeen&&(state.room==="street1"||state.room==="street2"))state.pendingHallucination=true;
 if(state.room==="bedroom"&&state.story.blackLight&&state.story.disappearanceSeen&&!state.story.afterFaint&&!state.preview)state.pendingBedroomCutscene=true;
