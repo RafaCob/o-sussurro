@@ -155,14 +155,14 @@ hall:{name:"A CASA · CORREDOR",walk:{x:20,y:500,w:920,h:40},walkablePolygon:[{x
 {id:"noise",type:"clue",x:480,y:345,touchRect:{x:418,y:270,w:124,h:220},r:48,label:"Porta do fundo do corredor · investigar o ruído",hitRadius:78,hintX:480,hintY:475,approach:{mode:"floor_front",radius:90}},
 {id:"bedroomDoor",type:"door",x:828,y:380,touchX:828,touchY:485,touchRect:{x:764,y:270,w:128,h:220},r:48,label:"Porta do quarto do casal",hitRadius:76,hintX:828,hintY:485,approach:{mode:"nearest_walkable",radius:35}}]},
 kitchen:{name:"A CASA · COZINHA",walk:{x:0,y:478,w:960,h:47},walkablePolygon:[{x:0,y:478},{x:960,y:478},{x:960,y:525},{x:0,y:525}],colliders:[
-{id:"kitchen_stove_footprint",ownerId:"kitchenStove",type:"furniture",x:150,y:448,w:180,h:38,blocksMovement:true},
-{id:"kitchen_table_footprint",ownerId:"kitchenTable",type:"furniture",x:410,y:452,w:170,h:34,blocksMovement:true},
+{id:"kitchen_stove_footprint",ownerId:"kitchenStove",type:"furniture",x:110,y:448,w:170,h:38,blocksMovement:true},
+{id:"kitchen_table_footprint",ownerId:"kitchenTable",type:"furniture",x:400,y:452,w:165,h:34,blocksMovement:true},
 {id:"kitchen_sink_footprint",ownerId:"kitchenSink",type:"furniture",x:700,y:448,w:230,h:38,blocksMovement:true}
 ],objects:[
-{id:"kitchenStove",type:"furniture",x:233,y:415,touchRect:{x:130,y:300,w:206,h:205},r:48,label:"Fogão a lenha",hitRadius:76,hintX:233,hintY:505,approach:{mode:"floor_front",radius:80}},
-{id:"kitchenTable",type:"furniture",x:494,y:428,touchRect:{x:372,y:330,w:245,h:180},r:48,label:"Mesa da cozinha",hitRadius:76,hintX:494,hintY:512,approach:{mode:"nearest_walkable",radius:95}},
-{id:"kitchenSink",type:"furniture",x:810,y:400,touchRect:{x:700,y:300,w:220,h:205},r:48,label:"Pia da cozinha",hitRadius:76,hintX:810,hintY:505,approach:{mode:"floor_front",radius:80}},
-{id:"kitchenShelf",type:"wall_object",x:768,y:160,touchRect:{x:629,y:70,w:278,h:180},touchPriority:2,r:42,label:"Prateleira de louças",hitRadius:70,hintX:768,hintY:505,approach:{mode:"floor_front",radius:85}}
+{id:"kitchenStove",type:"furniture",x:195,y:420,touchRect:{x:100,y:295,w:190,h:215},r:48,label:"Fogão a lenha",hitRadius:76,hintX:195,hintY:505,approach:{mode:"floor_front",radius:80}},
+{id:"kitchenTable",type:"furniture",x:478,y:430,touchRect:{x:378,y:360,w:205,h:155},r:48,label:"Mesa da cozinha",hitRadius:76,hintX:478,hintY:512,approach:{mode:"nearest_walkable",radius:95}},
+{id:"kitchenSink",type:"furniture",x:810,y:420,touchRect:{x:700,y:330,w:220,h:180},r:48,label:"Pia da cozinha",hitRadius:76,hintX:810,hintY:505,approach:{mode:"floor_front",radius:80}},
+{id:"kitchenShelf",type:"wall_object",x:800,y:250,touchRect:{x:688,y:192,w:222,h:112},touchPriority:2,r:42,label:"Prateleira de louças",hitRadius:70,hintX:800,hintY:505,approach:{mode:"floor_front",radius:85}}
 ]},
 bedroom:{name:"A CASA · QUARTO DO CASAL",walk:{x:0,y:472,w:960,h:68},walkablePolygon:[{x:0,y:472},{x:960,y:472},{x:960,y:540},{x:0,y:540}],colliders:[
 {id:"dresser_collision",ownerId:"dresser",type:"furniture",x:125,y:450,w:200,h:62,blocksMovement:true},
@@ -245,7 +245,7 @@ const ROOM_PORTALS={
   {id:"hall_to_kitchen",x:418,y:270,w:124,h:270,to:"kitchen",doorX:480,doorY:520},
   {id:"hall_to_bedroom",x:764,y:270,w:128,h:270,to:"bedroom",doorX:828,doorY:520}
  ],
- kitchen:[{id:"kitchen_to_hall",x:-101,y:173,w:179,h:367,to:"hall",doorX:35,doorY:505}],
+ kitchen:[{id:"kitchen_to_hall",x:-75,y:280,w:145,h:260,to:"hall",doorX:20,doorY:505}],
  bedroom:[{id:"bedroom_to_hall",x:-24,y:287,w:118,h:253,to:"hall",doorX:35,doorY:520}],
  street1:[
   {id:"street1_home",x:0,y:200,w:104,h:340,to:"living",doorX:40,doorY:478,edge:"left"},
@@ -1754,7 +1754,7 @@ function checkPrologueEnd(){
 const sceneFiles={living:"living-room-1926.jpg",hall:"hallway-1926.jpg",bedroomBefore:"bedroom-before-disappearance.jpg",bedroomAfter:"bedroom-after-disappearance.jpg",street1:"street-1-1926.jpg",street2:"street-2-1926.jpg",police:"police-1926.jpg",lodgings:"lodgings-1926.jpg",bar:"bar-1926.jpg",chemist:"chemist-1926.jpg",kitchen:"kitchen-1926.jpg"};
 const sceneBackgrounds={};
 Object.entries(sceneFiles).forEach(([key,file])=>{
- sceneBackgrounds[key]=lazyImage("assets/scenes/"+file+"?v="+(key==="kitchen"?"20261221p19":(key==="chemist"?"20261221p12":(key==="bar"?"20261221p7":(key==="lodgings"?"20261221p5":(key==="police"?"20261221p2":"20261220p1"))))),[key]);
+ sceneBackgrounds[key]=lazyImage("assets/scenes/"+file+"?v="+(key==="kitchen"?"20261222p23":(key==="chemist"?"20261221p12":(key==="bar"?"20261221p7":(key==="lodgings"?"20261221p5":(key==="police"?"20261221p2":"20261220p1"))))),[key]);
 });
 // Máscara do "C" do The Anchor, extraída dos pixels acesos da própria letra
 // no fundo: o escurecimento cai só sobre o glifo, sem bola nem quadrado.
@@ -1969,7 +1969,7 @@ function updatePlayer(dt){
 // Escala do detetive por cenário, medida contra as portas desenhadas:
 // casa porta ~195px e ele 174; rua trecho 1 portas ~111px, trecho 2 ~165px
 // (a câmera do trecho 2 é mais perto). Sem isso ele era maior que as portas.
-function detectiveScale(){return state.room==="street1"?.60:(state.room==="street2"?.85:(state.room==="police"?1.35:(state.room==="lodgings"||state.room==="bar"||state.room==="chemist"||state.room==="kitchen"?1.28:1)))}
+function detectiveScale(){return state.room==="street1"?.60:(state.room==="street2"?.85:(state.room==="police"?1.35:(state.room==="lodgings"||state.room==="bar"||state.room==="chemist"?1.28:(state.room==="kitchen"?1.15:1))))}
 function drawCharacterEntity(kind,dir,frame,x,y,depth){
  if(kind==="detective")depth*=detectiveScale();
  const h=(kind==="detective"?174:166)*depth;
@@ -2415,7 +2415,7 @@ const ILLUSION_SPOTS={
  hall:[["eye-pair",480,118,46],["wisp",882,145,66]],
  living:[["eye-pair",92,138,48]],
  bedroom:[["eye-single",88,112,58]],
- kitchen:[["eye-pair",905,140,48]]
+ kitchen:[["eye-pair",925,215,48]]
 };
 function drawIllusions(t){
  if(!state.story.afterFaint||state.cutscene||state.dialogue||state.panel)return;
