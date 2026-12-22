@@ -243,41 +243,46 @@ garden:{name:"A CASA ABANDONADA · JARDIM",walk:{x:0,y:462,w:960,h:63},walkableP
 {id:"litWindow",type:"wall_object",x:812,y:150,touchRect:{x:785,y:85,w:60,h:135},r:36,label:"Janela acesa",hitRadius:64,hintX:812,hintY:500,approach:{mode:"floor_front",radius:80}},
 {id:"gardenTrail",type:"floor_clue",x:430,y:500,touchX:430,touchY:500,touchRect:{x:250,y:462,w:420,h:63},touchPriority:-1,r:42,label:"Rastro arrastado no caminho",hitRadius:80,touchRadius:52,hintX:430,hintY:505,approach:{mode:"nearest_walkable",radius:70}}
 ]},
-finalHall:{name:"A CASA ABANDONADA · HALL",walk:{x:0,y:492,w:960,h:33},walkablePolygon:[{x:0,y:492},{x:960,y:492},{x:960,y:525},{x:0,y:525}],colliders:[
-{id:"finalhall_table_footprint",ownerId:"namesList",type:"furniture",x:115,y:466,w:150,h:34,blocksMovement:true},
+finalHall:{name:"A CASA ABANDONADA · HALL",walk:{x:0,y:492,w:960,h:48},walkablePolygon:[{x:0,y:492},{x:960,y:492},{x:960,y:540},{x:0,y:540}],colliders:[
+// Footprints até a base visual de cada móvel (mesa ~518, móveis cobertos ~525):
+// os pés só pisam na frente deles (corredor frontal y>=534) ou ao lado, nunca sobre.
+{id:"finalhall_table_footprint",ownerId:"namesList",type:"furniture",x:115,y:466,w:150,h:45,blocksMovement:true},
 {id:"finalhall_stairs_footprint",ownerId:"blockedStairs",type:"furniture",x:330,y:466,w:180,h:34,blocksMovement:true},
-{id:"finalhall_covered_footprint",ownerId:"coveredFurniture",type:"furniture",x:605,y:466,w:165,h:34,blocksMovement:true}
+{id:"finalhall_covered_footprint",ownerId:"coveredFurniture",type:"furniture",x:605,y:466,w:165,h:52,blocksMovement:true}
 ],objects:[
-{id:"gardenDoorLocked",type:"door",x:50,y:350,touchX:50,touchY:505,touchRect:{x:-10,y:195,w:120,h:315},r:44,label:"Porta para o jardim",hitRadius:70,touchRadius:48,hintX:60,hintY:505,approach:{mode:"nearest_walkable",radius:50}},
-{id:"namesList",type:"surface_object",x:185,y:405,touchRect:{x:120,y:385,w:135,h:75},touchPriority:2,r:34,label:"Lista de nomes",hitRadius:66,hintX:185,hintY:505,approach:{mode:"floor_front",radius:70}},
-{id:"blockedStairs",type:"environment",x:480,y:180,touchRect:{x:390,y:20,w:190,h:330},touchPriority:-1,r:48,label:"Escada lacrada",hitRadius:76,hintX:480,hintY:505,approach:{mode:"floor_front",radius:85}},
-{id:"coveredFurniture",type:"furniture",x:680,y:390,touchRect:{x:605,y:270,w:165,h:215},r:44,label:"Móveis cobertos",hitRadius:72,hintX:680,hintY:505,approach:{mode:"floor_front",radius:75}}
+{id:"gardenDoorLocked",type:"door",x:50,y:350,touchX:50,touchY:505,touchRect:{x:-10,y:195,w:120,h:315},r:44,label:"Porta para o jardim",hitRadius:70,touchRadius:48,hintX:60,hintY:505,approach:{mode:"nearest_walkable",radius:50,x:60,y:534}},
+{id:"namesList",type:"surface_object",x:185,y:405,touchRect:{x:120,y:385,w:135,h:75},touchPriority:2,r:34,label:"Lista de nomes",hitRadius:66,hintX:185,hintY:505,approach:{mode:"floor_front",radius:70,x:185,y:534}},
+{id:"blockedStairs",type:"environment",x:480,y:180,touchRect:{x:390,y:20,w:190,h:330},touchPriority:-1,r:48,label:"Escada lacrada",hitRadius:76,hintX:480,hintY:505,approach:{mode:"floor_front",radius:85,x:480,y:514}},
+{id:"coveredFurniture",type:"furniture",x:680,y:390,touchRect:{x:605,y:270,w:165,h:215},r:44,label:"Móveis cobertos",hitRadius:72,hintX:680,hintY:505,approach:{mode:"floor_front",radius:75,x:680,y:534}}
 ]},
-library:{name:"A CASA ABANDONADA · BIBLIOTECA",walk:{x:0,y:494,w:960,h:31},walkablePolygon:[{x:0,y:494},{x:960,y:494},{x:960,y:525},{x:0,y:525}],colliders:[
-{id:"library_desk_footprint",ownerId:"sectDiary",type:"furniture",x:145,y:466,w:400,h:34,blocksMovement:true},
+library:{name:"A CASA ABANDONADA · BIBLIOTECA",walk:{x:0,y:494,w:960,h:46},walkablePolygon:[{x:0,y:494},{x:960,y:494},{x:960,y:540},{x:0,y:540}],colliders:[
+// A mesa desenhada desce até y~535 e o baú até y~515: os colisores vão até a
+// base visual, então os pés só pisam no corredor frontal (y>=534, na frente
+// da mesa) ou ao lado dos móveis — nunca sobre o pé/pedestal da mesa.
+{id:"library_desk_footprint",ownerId:"sectDiary",type:"furniture",x:145,y:466,w:400,h:57,blocksMovement:true},
 {id:"library_shelves_footprint",ownerId:"membersRegister",type:"furniture",x:545,y:466,w:415,h:34,blocksMovement:true},
-{id:"library_chest_footprint",ownerId:"sectChest",type:"furniture",x:610,y:466,w:200,h:34,blocksMovement:true}
+{id:"library_chest_footprint",ownerId:"sectChest",type:"furniture",x:610,y:466,w:200,h:42,blocksMovement:true}
 ],objects:[
-{id:"townMap",type:"wall_object",x:320,y:240,touchRect:{x:170,y:150,w:300,h:180},r:46,label:"Mapa marcado",hitRadius:76,hintX:320,hintY:505,approach:{mode:"floor_front",radius:90}},
-{id:"sectDiary",type:"surface_object",x:320,y:390,touchRect:{x:235,y:350,w:170,h:62},touchPriority:2,r:34,label:"Diários sobre a mesa",hitRadius:66,hintX:320,hintY:505,approach:{mode:"floor_front",radius:75}},
-{id:"gestationRegister",type:"surface_object",x:470,y:390,touchRect:{x:412,y:350,w:125,h:62},touchPriority:3,r:32,label:"Registro sobre a mesa",hitRadius:62,hintX:470,hintY:505,approach:{mode:"floor_front",radius:75}},
-{id:"membersRegister",type:"wall_object",x:750,y:260,touchRect:{x:600,y:90,w:340,h:300},touchPriority:-1,r:48,label:"Estantes e registros",hitRadius:80,hintX:750,hintY:505,approach:{mode:"floor_front",radius:90}},
-{id:"sectChest",type:"furniture",x:705,y:435,touchRect:{x:610,y:360,w:200,h:145},touchPriority:2,r:44,label:"Baú aberto",hitRadius:76,hintX:705,hintY:510,approach:{mode:"nearest_walkable",radius:80}}
+{id:"townMap",type:"wall_object",x:320,y:240,touchRect:{x:170,y:150,w:300,h:180},r:46,label:"Mapa marcado",hitRadius:76,hintX:320,hintY:505,approach:{mode:"floor_front",radius:90,x:320,y:534}},
+{id:"sectDiary",type:"surface_object",x:320,y:390,touchRect:{x:235,y:350,w:170,h:62},touchPriority:2,r:34,label:"Diários sobre a mesa",hitRadius:66,hintX:320,hintY:505,approach:{mode:"floor_front",radius:75,x:300,y:534}},
+{id:"gestationRegister",type:"surface_object",x:470,y:390,touchRect:{x:412,y:350,w:125,h:62},touchPriority:3,r:32,label:"Registro sobre a mesa",hitRadius:62,hintX:470,hintY:505,approach:{mode:"floor_front",radius:75,x:470,y:534}},
+{id:"membersRegister",type:"wall_object",x:750,y:260,touchRect:{x:600,y:90,w:340,h:300},touchPriority:-1,r:48,label:"Estantes e registros",hitRadius:80,hintX:750,hintY:505,approach:{mode:"floor_front",radius:90,x:865,y:512}},
+{id:"sectChest",type:"furniture",x:705,y:435,touchRect:{x:610,y:360,w:200,h:145},touchPriority:2,r:44,label:"Baú aberto",hitRadius:76,hintX:705,hintY:510,approach:{mode:"nearest_walkable",radius:80,x:705,y:524}}
 ]},
 basement:{name:"A CASA ABANDONADA · SUBSOLO",walk:{x:0,y:462,w:960,h:63},walkablePolygon:[{x:0,y:462},{x:960,y:462},{x:960,y:525},{x:0,y:525}],colliders:[
 {id:"basement_stairs_footprint",ownerId:"basementStairs",type:"furniture",x:0,y:448,w:95,h:38,blocksMovement:true},
-{id:"basement_pillar_footprint",ownerId:"ritualPillar",type:"furniture",x:120,y:448,w:205,h:38,blocksMovement:true},
+{id:"basement_pillar_footprint",ownerId:"ritualPillar",type:"furniture",x:120,y:448,w:205,h:44,blocksMovement:true},
 {id:"basement_ritual_footprint",ownerId:"ritualCircle",type:"furniture",x:360,y:440,w:600,h:40,blocksMovement:true}
 ],objects:[
 {id:"basementStairs",type:"door",x:35,y:300,touchX:35,touchY:505,touchRect:{x:-20,y:60,w:115,h:445},touchPriority:1,r:44,label:"Escada para o hall",hitRadius:74,touchRadius:52,hintX:60,hintY:505,approach:{mode:"nearest_walkable",radius:55}},
-{id:"ritualPillar",type:"environment",x:228,y:270,touchRect:{x:120,y:0,w:205,h:500},touchPriority:-1,r:52,label:"Pilastra de pedra",hitRadius:84,hintX:228,hintY:510,approach:{mode:"floor_front",radius:90}},
+{id:"ritualPillar",type:"environment",x:228,y:270,touchRect:{x:120,y:0,w:205,h:500},touchPriority:-1,r:52,label:"Pilastra de pedra",hitRadius:84,hintX:228,hintY:510,approach:{mode:"floor_front",radius:90,x:228,y:512}},
 {id:"ritualCircle",type:"floor_clue",x:605,y:455,touchX:605,touchY:500,touchRect:{x:405,y:420,w:400,h:80},touchPriority:-1,r:52,label:"Círculo do ritual",hitRadius:88,touchRadius:60,hintX:605,hintY:505,approach:{mode:"nearest_walkable",radius:80}},
-{id:"ritualChain1",type:"environment",x:400,y:230,touchRect:{x:364,y:0,w:72,h:460},touchPriority:2,r:40,label:"Mulher nas correntes",hitRadius:70,hintX:400,hintY:505,approach:{mode:"floor_front",radius:90}},
-{id:"ritualChain2",type:"environment",x:472,y:230,touchRect:{x:436,y:0,w:72,h:460},touchPriority:2,r:40,label:"Mulher nas correntes",hitRadius:70,hintX:472,hintY:505,approach:{mode:"floor_front",radius:90}},
-{id:"ritualChain3",type:"environment",x:544,y:230,touchRect:{x:508,y:0,w:72,h:460},touchPriority:2,r:40,label:"Mulher nas correntes",hitRadius:70,hintX:544,hintY:505,approach:{mode:"floor_front",radius:90}},
-{id:"ritualChain4",type:"environment",x:616,y:230,touchRect:{x:580,y:0,w:72,h:460},touchPriority:2,r:40,label:"Mulher nas correntes",hitRadius:70,hintX:616,hintY:505,approach:{mode:"floor_front",radius:90}},
-{id:"ritualChain5",type:"environment",x:688,y:230,touchRect:{x:652,y:0,w:72,h:460},touchPriority:2,r:40,label:"Mulher nas correntes",hitRadius:70,hintX:688,hintY:505,approach:{mode:"floor_front",radius:90}},
-{id:"portalGlow",type:"environment",x:975,y:270,touchRect:{x:905,y:130,w:135,h:280},r:44,label:"Fenda roxa na parede",hitRadius:76,hintX:975,hintY:505,approach:{mode:"floor_front",radius:80}}
+{id:"ritualChain1",type:"environment",x:400,y:230,touchRect:{x:364,y:0,w:72,h:460},touchPriority:2,r:40,label:"Mulher nas correntes",hitRadius:70,hintX:400,hintY:505,approach:{mode:"floor_front",radius:90,x:400,y:510}},
+{id:"ritualChain2",type:"environment",x:472,y:230,touchRect:{x:436,y:0,w:72,h:460},touchPriority:2,r:40,label:"Mulher nas correntes",hitRadius:70,hintX:472,hintY:505,approach:{mode:"floor_front",radius:90,x:472,y:510}},
+{id:"ritualChain3",type:"environment",x:544,y:230,touchRect:{x:508,y:0,w:72,h:460},touchPriority:2,r:40,label:"Mulher nas correntes",hitRadius:70,hintX:544,hintY:505,approach:{mode:"floor_front",radius:90,x:544,y:510}},
+{id:"ritualChain4",type:"environment",x:616,y:230,touchRect:{x:580,y:0,w:72,h:460},touchPriority:2,r:40,label:"Mulher nas correntes",hitRadius:70,hintX:616,hintY:505,approach:{mode:"floor_front",radius:90,x:616,y:510}},
+{id:"ritualChain5",type:"environment",x:688,y:230,touchRect:{x:652,y:0,w:72,h:460},touchPriority:2,r:40,label:"Mulher nas correntes",hitRadius:70,hintX:688,hintY:505,approach:{mode:"floor_front",radius:90,x:688,y:510}},
+{id:"portalGlow",type:"environment",x:975,y:270,touchRect:{x:905,y:130,w:135,h:280},r:44,label:"Fenda roxa na parede",hitRadius:76,hintX:975,hintY:505,approach:{mode:"floor_front",radius:80,x:945,y:522}}
 ]}
 
 };
@@ -649,6 +654,13 @@ function findPath(sx,sy,ex,ey){
  return [];
 }
 function approachPoint(o){
+ // Ponto explícito no piso (móveis de primeiro plano da casa abandonada):
+ // ele para na frente/ao lado do móvel, nunca sobre o footprint desenhado.
+ if(o.approach?.x!=null&&o.approach?.y!=null&&walkable(o.approach.x,o.approach.y)){
+  const route=findPath(state.player.x,state.player.y,o.approach.x,o.approach.y);
+  if(route.length||Math.hypot(o.approach.x-state.player.x,o.approach.y-state.player.y)<=34)
+   return{x:o.approach.x,y:o.approach.y,route};
+ }
  // Objetos de parede usam um ponto de aproximação no piso, nunca a coordenada visual do objeto:
  // a âncora é o topo do piso, não a altura do objeto na parede.
  const floor=rooms[state.room].walk;
@@ -756,7 +768,7 @@ function changeRoom(to){
   "street2:chemist":{x:95,y:505},
   "chemist:street2":{x:790,y:508},
   "street2:garden":{x:120,y:500},
-  "garden:finalHall":{x:110,y:505},
+  "garden:finalHall":{x:80,y:530},
   "finalHall:library":{x:110,y:505},
   "library:finalHall":{x:812,y:505},
   "finalHall:basement":{x:100,y:505},
