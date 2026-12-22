@@ -265,19 +265,19 @@ library:{name:"A CASA ABANDONADA · BIBLIOTECA",walk:{x:0,y:494,w:960,h:31},walk
 {id:"sectChest",type:"furniture",x:705,y:435,touchRect:{x:610,y:360,w:200,h:145},touchPriority:2,r:44,label:"Baú aberto",hitRadius:76,hintX:705,hintY:510,approach:{mode:"nearest_walkable",radius:80}}
 ]},
 basement:{name:"A CASA ABANDONADA · SUBSOLO",walk:{x:0,y:462,w:960,h:63},walkablePolygon:[{x:0,y:462},{x:960,y:462},{x:960,y:525},{x:0,y:525}],colliders:[
-{id:"basement_stairs_footprint",ownerId:"basementStairs",type:"furniture",x:0,y:448,w:110,h:38,blocksMovement:true},
-{id:"basement_pillar_footprint",ownerId:"ritualPillar",type:"furniture",x:215,y:448,w:185,h:38,blocksMovement:true},
-{id:"basement_ritual_footprint",ownerId:"ritualCircle",type:"furniture",x:450,y:440,w:510,h:40,blocksMovement:true}
+{id:"basement_stairs_footprint",ownerId:"basementStairs",type:"furniture",x:0,y:448,w:95,h:38,blocksMovement:true},
+{id:"basement_pillar_footprint",ownerId:"ritualPillar",type:"furniture",x:120,y:448,w:205,h:38,blocksMovement:true},
+{id:"basement_ritual_footprint",ownerId:"ritualCircle",type:"furniture",x:360,y:440,w:600,h:40,blocksMovement:true}
 ],objects:[
-{id:"basementStairs",type:"door",x:45,y:300,touchX:45,touchY:505,touchRect:{x:-20,y:60,w:130,h:445},touchPriority:1,r:44,label:"Escada para o hall",hitRadius:74,touchRadius:52,hintX:60,hintY:505,approach:{mode:"nearest_walkable",radius:55}},
-{id:"ritualPillar",type:"environment",x:305,y:270,touchRect:{x:215,y:0,w:185,h:500},touchPriority:-1,r:52,label:"Pilastra de pedra",hitRadius:84,hintX:305,hintY:510,approach:{mode:"floor_front",radius:90}},
-{id:"ritualCircle",type:"floor_clue",x:660,y:455,touchX:660,touchY:500,touchRect:{x:470,y:420,w:390,h:80},touchPriority:-1,r:52,label:"Círculo do ritual",hitRadius:88,touchRadius:60,hintX:660,hintY:505,approach:{mode:"nearest_walkable",radius:80}},
-{id:"ritualChain1",type:"environment",x:560,y:230,touchRect:{x:529,y:0,w:62,h:460},touchPriority:2,r:40,label:"Mulher nas correntes",hitRadius:70,hintX:560,hintY:505,approach:{mode:"floor_front",radius:90}},
-{id:"ritualChain2",type:"environment",x:622,y:230,touchRect:{x:591,y:0,w:62,h:460},touchPriority:2,r:40,label:"Mulher nas correntes",hitRadius:70,hintX:622,hintY:505,approach:{mode:"floor_front",radius:90}},
-{id:"ritualChain3",type:"environment",x:684,y:230,touchRect:{x:653,y:0,w:62,h:460},touchPriority:2,r:40,label:"Mulher nas correntes",hitRadius:70,hintX:684,hintY:505,approach:{mode:"floor_front",radius:90}},
-{id:"ritualChain4",type:"environment",x:746,y:230,touchRect:{x:715,y:0,w:62,h:460},touchPriority:2,r:40,label:"Mulher nas correntes",hitRadius:70,hintX:746,hintY:505,approach:{mode:"floor_front",radius:90}},
-{id:"ritualChain5",type:"environment",x:808,y:230,touchRect:{x:777,y:0,w:62,h:460},touchPriority:2,r:40,label:"Mulher nas correntes",hitRadius:70,hintX:808,hintY:505,approach:{mode:"floor_front",radius:90}},
-{id:"portalGlow",type:"environment",x:905,y:270,touchRect:{x:845,y:150,w:120,h:240},r:44,label:"Fenda roxa na parede",hitRadius:76,hintX:905,hintY:505,approach:{mode:"floor_front",radius:80}}
+{id:"basementStairs",type:"door",x:35,y:300,touchX:35,touchY:505,touchRect:{x:-20,y:60,w:115,h:445},touchPriority:1,r:44,label:"Escada para o hall",hitRadius:74,touchRadius:52,hintX:60,hintY:505,approach:{mode:"nearest_walkable",radius:55}},
+{id:"ritualPillar",type:"environment",x:228,y:270,touchRect:{x:120,y:0,w:205,h:500},touchPriority:-1,r:52,label:"Pilastra de pedra",hitRadius:84,hintX:228,hintY:510,approach:{mode:"floor_front",radius:90}},
+{id:"ritualCircle",type:"floor_clue",x:605,y:455,touchX:605,touchY:500,touchRect:{x:405,y:420,w:400,h:80},touchPriority:-1,r:52,label:"Círculo do ritual",hitRadius:88,touchRadius:60,hintX:605,hintY:505,approach:{mode:"nearest_walkable",radius:80}},
+{id:"ritualChain1",type:"environment",x:400,y:230,touchRect:{x:364,y:0,w:72,h:460},touchPriority:2,r:40,label:"Mulher nas correntes",hitRadius:70,hintX:400,hintY:505,approach:{mode:"floor_front",radius:90}},
+{id:"ritualChain2",type:"environment",x:472,y:230,touchRect:{x:436,y:0,w:72,h:460},touchPriority:2,r:40,label:"Mulher nas correntes",hitRadius:70,hintX:472,hintY:505,approach:{mode:"floor_front",radius:90}},
+{id:"ritualChain3",type:"environment",x:544,y:230,touchRect:{x:508,y:0,w:72,h:460},touchPriority:2,r:40,label:"Mulher nas correntes",hitRadius:70,hintX:544,hintY:505,approach:{mode:"floor_front",radius:90}},
+{id:"ritualChain4",type:"environment",x:616,y:230,touchRect:{x:580,y:0,w:72,h:460},touchPriority:2,r:40,label:"Mulher nas correntes",hitRadius:70,hintX:616,hintY:505,approach:{mode:"floor_front",radius:90}},
+{id:"ritualChain5",type:"environment",x:688,y:230,touchRect:{x:652,y:0,w:72,h:460},touchPriority:2,r:40,label:"Mulher nas correntes",hitRadius:70,hintX:688,hintY:505,approach:{mode:"floor_front",radius:90}},
+{id:"portalGlow",type:"environment",x:975,y:270,touchRect:{x:905,y:130,w:135,h:280},r:44,label:"Fenda roxa na parede",hitRadius:76,hintX:975,hintY:505,approach:{mode:"floor_front",radius:80}}
 ]}
 
 };
@@ -312,7 +312,7 @@ const ROOM_PORTALS={
   {id:"finalHall_to_basement",x:880,y:195,w:135,h:340,to:"basement",doorX:930,doorY:505}
  ],
  library:[{id:"library_to_finalHall",x:-90,y:170,w:135,h:355,to:"finalHall",doorX:20,doorY:505}],
- basement:[{id:"basement_to_finalHall",x:-20,y:60,w:130,h:465,to:"finalHall",doorX:45,doorY:505}]
+ basement:[{id:"basement_to_finalHall",x:-20,y:60,w:115,h:465,to:"finalHall",doorX:35,doorY:505}]
 };
 function portalAt(x,y){
  return (ROOM_PORTALS[state.room]||[]).filter(p=>!(p.id==="hall_to_kitchen"&&hasSlept()&&!state.story.soundChecked)).find(p=>{
@@ -759,7 +759,7 @@ function changeRoom(to){
   "garden:finalHall":{x:110,y:505},
   "finalHall:library":{x:110,y:505},
   "library:finalHall":{x:812,y:505},
-  "finalHall:basement":{x:130,y:505},
+  "finalHall:basement":{x:100,y:505},
   "basement:finalHall":{x:900,y:505}
  };
  const spawn=spawns[from+":"+to]||{x:480,y:515};
@@ -1924,7 +1924,7 @@ function checkPrologueEnd(){
 const sceneFiles={living:"living-room-1926.jpg",hall:"hallway-1926.jpg",bedroomBefore:"bedroom-before-disappearance.jpg",bedroomAfter:"bedroom-after-disappearance.jpg",street1:"street-1-1926.jpg",street2:"street-2-1926.jpg",police:"police-1926.jpg",lodgings:"lodgings-1926.jpg",bar:"bar-1926.jpg",chemist:"chemist-1926.jpg",kitchen:"kitchen-1926.jpg",garden:"garden-1926.jpg",finalHall:"final-hall-1926.jpg",library:"library-1926.jpg",basement:"basement-1926.jpg"};
 const sceneBackgrounds={};
 Object.entries(sceneFiles).forEach(([key,file])=>{
- sceneBackgrounds[key]=lazyImage("assets/scenes/"+file+"?v="+(key==="basement"?"20261222p33":(["garden","finalHall","library"].includes(key)?"20261222p31":key==="kitchen"?"20261222p23":(key==="chemist"?"20261221p12":(key==="bar"?"20261221p7":(key==="lodgings"?"20261221p5":(key==="police"?"20261221p2":"20261220p1")))))),[key]);
+ sceneBackgrounds[key]=lazyImage("assets/scenes/"+file+"?v="+(key==="basement"?"20261222p34":(["garden","finalHall","library"].includes(key)?"20261222p31":key==="kitchen"?"20261222p23":(key==="chemist"?"20261221p12":(key==="bar"?"20261221p7":(key==="lodgings"?"20261221p5":(key==="police"?"20261221p2":"20261220p1")))))),[key]);
 });
 // Máscara do "C" do The Anchor, extraída dos pixels acesos da própria letra
 // no fundo: o escurecimento cai só sobre o glifo, sem bola nem quadrado.
@@ -2496,26 +2496,26 @@ function drawBasementTableau(t){
   const pulse=.16+.09*Math.sin(s*2.1);
   ctx.save();ctx.globalCompositeOperation="lighter";
   ctx.strokeStyle="rgba(175,110,255,"+(pulse+.12)+")";ctx.lineWidth=2.5;
-  ctx.beginPath();ctx.ellipse(660,455,168,34,0,0,Math.PI*2);ctx.stroke();
+  ctx.beginPath();ctx.ellipse(605,455,195,36,0,0,Math.PI*2);ctx.stroke();
   ctx.strokeStyle="rgba(150,90,255,"+pulse+")";ctx.lineWidth=1.5;
-  ctx.beginPath();ctx.ellipse(660,455,118,23,0,0,Math.PI*2);ctx.stroke();
-  const g=ctx.createRadialGradient(660,455,8,660,455,175);
+  ctx.beginPath();ctx.ellipse(605,455,140,24,0,0,Math.PI*2);ctx.stroke();
+  const g=ctx.createRadialGradient(605,455,8,605,455,200);
   g.addColorStop(0,"rgba(150,90,255,"+(pulse*.55)+")");g.addColorStop(1,"rgba(150,90,255,0)");
-  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(660,455,175,38,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(605,455,200,40,0,0,Math.PI*2);ctx.fill();
   ctx.restore();
  }});
  // Portal: brilho respirando + agulhas roxas saindo da fenda e sumindo.
  entities.push({sortY:453,draw:()=>{
   const pulse=.20+.08*Math.sin(s*1.7);
   ctx.save();ctx.globalCompositeOperation="lighter";
-  const g=ctx.createRadialGradient(900,268,6,900,268,120);
+  const g=ctx.createRadialGradient(975,268,6,975,268,120);
   g.addColorStop(0,"rgba(190,120,255,"+pulse+")");g.addColorStop(1,"rgba(190,120,255,0)");
-  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(900,268,72,132,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(975,268,66,132,0,0,Math.PI*2);ctx.fill();
   for(let i=0;i<26;i++){
    const seed=Math.abs(Math.sin(i*127.1)*43758.5453)%1,seed2=Math.abs(Math.sin(i*311.7)*12543.123)%1;
    const ph=(s*(.25+seed*.35)+seed2)%1;
    const ang=seed*Math.PI*2,dist=18+ph*95;
-   const x=900+Math.cos(ang)*dist*.62,y=268+Math.sin(ang)*dist*1.25-ph*22;
+   const x=975+Math.cos(ang)*dist*.62,y=268+Math.sin(ang)*dist*1.25-ph*22;
    const len=5+seed*11,dx=Math.cos(ang)*len*.62,dy=Math.sin(ang)*len*1.25-3;
    ctx.strokeStyle="rgba(205,150,255,"+(0.75*(1-ph)*(0.4+seed*.6))+")";
    ctx.lineWidth=1.4;ctx.shadowColor="rgba(170,90,255,.9)";ctx.shadowBlur=5;
@@ -2526,7 +2526,7 @@ function drawBasementTableau(t){
  // Mulheres penduradas pelo asset da corrente: âncora no teto (y=0),
  // algemas nos pulsos no topo do sprite, pêndulo a partir da âncora com
  // corrente e mulher juntas, pés balançando acima do piso com sombra.
- const chainX=[560,622,684,746,808];
+ const chainX=[400,472,544,616,688];
  CAPTIVE.forEach((img,i)=>{
   entities.push({sortY:455+i,draw:()=>{
    if(!img.complete||!img.naturalWidth)return;
@@ -2550,7 +2550,7 @@ function drawBasementTableau(t){
  // olhando para os lados e uma respiração quase imperceptível.
  entities.push({sortY:514,draw:()=>{
   const img=MONSTER[monsterFrame(s)];if(!img||!img.complete||!img.naturalWidth)return;
-  const h=360*(1+Math.sin(s*.8)*0.003),wd=h*(img.naturalWidth/img.naturalHeight),x=946,baseY=518;
+  const h=360*(1+Math.sin(s*.8)*0.003),wd=h*(img.naturalWidth/img.naturalHeight),x=830,baseY=518;
   ctx.save();ctx.fillStyle="#0b1010bb";ctx.beginPath();ctx.ellipse(x,baseY,52,8,0,0,Math.PI*2);ctx.fill();ctx.restore();
   ctx.save();ctx.imageSmoothingEnabled=false;
   ctx.drawImage(img,x-wd/2,baseY-h,wd,h);
@@ -2561,9 +2561,9 @@ function drawBasementTableau(t){
  // costas em primeiro plano no centro, um de perfil à direita virado
  // para o ritual. Sinais desencontrados.
  const cultistDefs=[
-  {frames:CULTIST,x:472,baseY:520,h:235,off:0,flip:false,seq:null},
-  {frames:CULTIST_BACK,x:662,baseY:532,h:252,off:3.8,flip:false,seq:[0,1,2,1,0,1]},
-  {frames:CULTIST_SIDE,x:820,baseY:520,h:235,off:7.6,flip:true,seq:null}
+  {frames:CULTIST,x:365,baseY:520,h:235,off:0,flip:false,seq:null},
+  {frames:CULTIST_BACK,x:560,baseY:532,h:252,off:3.8,flip:false,seq:[0,1,2,1,0,1]},
+  {frames:CULTIST_SIDE,x:720,baseY:520,h:235,off:7.6,flip:true,seq:null}
  ];
  cultistDefs.forEach((d,i)=>{
   entities.push({sortY:518+i*2,draw:()=>{
@@ -2580,11 +2580,11 @@ function drawBasementTableau(t){
  // Indicativo luminoso da pilastra: só com a dinamite no bolso.
  if(state.story.hasDynamite)entities.push({sortY:521,draw:()=>{
   const pulse=.30+.18*Math.sin(s*3.1);
-  const g=ctx.createRadialGradient(305,462,2,305,462,30);
+  const g=ctx.createRadialGradient(228,462,2,228,462,30);
   g.addColorStop(0,"rgba(255,214,130,"+pulse+")");g.addColorStop(1,"rgba(255,214,130,0)");
-  ctx.save();ctx.fillStyle=g;ctx.beginPath();ctx.arc(305,462,30,0,Math.PI*2);ctx.fill();
+  ctx.save();ctx.fillStyle=g;ctx.beginPath();ctx.arc(228,462,30,0,Math.PI*2);ctx.fill();
   ctx.fillStyle="rgba(255,226,160,"+Math.min(1,pulse+.3)+")";
-  ctx.beginPath();ctx.arc(305,462,3.5,0,Math.PI*2);ctx.fill();ctx.restore();
+  ctx.beginPath();ctx.arc(228,462,3.5,0,Math.PI*2);ctx.fill();ctx.restore();
  }});
  return entities;
 }
@@ -3282,7 +3282,7 @@ function applyPreview(kind){
   st.enteredGarden=true;st.enteredFinalHall=true;st.enteredLibrary=true;st.pregnancyKnown=true;
   st.chestOpened=true;st.hasDynamite=true;st.hasSmokeBomb=true;
   setStage("gate");
-  if(kind==="basement"){state.room="basement";state.player.x=150;state.player.y=505;state.player.dir="east"}
+  if(kind==="basement"){state.room="basement";state.player.x=100;state.player.y=505;state.player.dir="east"}
   else{state.room="garden";state.player.x=120;state.player.y=500}
  }else if(kind==="hallucination"){
   // Prévia das alucinações a partir das 4h, na porta do bar: entrar no
