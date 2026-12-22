@@ -80,7 +80,7 @@ function roomAssetGroups(room){
  else if(room==="garden")g.push("garden","expressions");
  else if(room==="finalHall")g.push("finalHall","expressions");
  else if(room==="library")g.push("library","expressions");
- else if(room==="basement")g.push("basement","expressions");
+ else if(room==="basement")g.push("basement","expressions","ritual");
  return g;
 }
 function ensureRoomAssets(room){return ensureAssetGroups(roomAssetGroups(room))}
@@ -243,20 +243,20 @@ garden:{name:"A CASA ABANDONADA · JARDIM",walk:{x:0,y:462,w:960,h:63},walkableP
 {id:"litWindow",type:"wall_object",x:812,y:150,touchRect:{x:785,y:85,w:60,h:135},r:36,label:"Janela acesa",hitRadius:64,hintX:812,hintY:500,approach:{mode:"floor_front",radius:80}},
 {id:"gardenTrail",type:"floor_clue",x:430,y:500,touchX:430,touchY:500,touchRect:{x:250,y:462,w:420,h:63},touchPriority:-1,r:42,label:"Rastro arrastado no caminho",hitRadius:80,touchRadius:52,hintX:430,hintY:505,approach:{mode:"nearest_walkable",radius:70}}
 ]},
-finalHall:{name:"A CASA ABANDONADA · HALL",walk:{x:0,y:478,w:960,h:47},walkablePolygon:[{x:0,y:478},{x:960,y:478},{x:960,y:525},{x:0,y:525}],colliders:[
-{id:"finalhall_table_footprint",ownerId:"namesList",type:"furniture",x:115,y:448,w:150,h:38,blocksMovement:true},
-{id:"finalhall_stairs_footprint",ownerId:"blockedStairs",type:"furniture",x:330,y:448,w:180,h:38,blocksMovement:true},
-{id:"finalhall_covered_footprint",ownerId:"coveredFurniture",type:"furniture",x:605,y:448,w:165,h:38,blocksMovement:true}
+finalHall:{name:"A CASA ABANDONADA · HALL",walk:{x:0,y:492,w:960,h:33},walkablePolygon:[{x:0,y:492},{x:960,y:492},{x:960,y:525},{x:0,y:525}],colliders:[
+{id:"finalhall_table_footprint",ownerId:"namesList",type:"furniture",x:115,y:466,w:150,h:34,blocksMovement:true},
+{id:"finalhall_stairs_footprint",ownerId:"blockedStairs",type:"furniture",x:330,y:466,w:180,h:34,blocksMovement:true},
+{id:"finalhall_covered_footprint",ownerId:"coveredFurniture",type:"furniture",x:605,y:466,w:165,h:34,blocksMovement:true}
 ],objects:[
 {id:"gardenDoorLocked",type:"door",x:50,y:350,touchX:50,touchY:505,touchRect:{x:-10,y:195,w:120,h:315},r:44,label:"Porta para o jardim",hitRadius:70,touchRadius:48,hintX:60,hintY:505,approach:{mode:"nearest_walkable",radius:50}},
 {id:"namesList",type:"surface_object",x:185,y:405,touchRect:{x:120,y:385,w:135,h:75},touchPriority:2,r:34,label:"Lista de nomes",hitRadius:66,hintX:185,hintY:505,approach:{mode:"floor_front",radius:70}},
 {id:"blockedStairs",type:"environment",x:480,y:180,touchRect:{x:390,y:20,w:190,h:330},touchPriority:-1,r:48,label:"Escada lacrada",hitRadius:76,hintX:480,hintY:505,approach:{mode:"floor_front",radius:85}},
 {id:"coveredFurniture",type:"furniture",x:680,y:390,touchRect:{x:605,y:270,w:165,h:215},r:44,label:"Móveis cobertos",hitRadius:72,hintX:680,hintY:505,approach:{mode:"floor_front",radius:75}}
 ]},
-library:{name:"A CASA ABANDONADA · BIBLIOTECA",walk:{x:0,y:478,w:960,h:47},walkablePolygon:[{x:0,y:478},{x:960,y:478},{x:960,y:525},{x:0,y:525}],colliders:[
-{id:"library_desk_footprint",ownerId:"sectDiary",type:"furniture",x:145,y:448,w:400,h:38,blocksMovement:true},
-{id:"library_shelves_footprint",ownerId:"membersRegister",type:"furniture",x:545,y:448,w:415,h:38,blocksMovement:true},
-{id:"library_chest_footprint",ownerId:"sectChest",type:"furniture",x:610,y:448,w:200,h:38,blocksMovement:true}
+library:{name:"A CASA ABANDONADA · BIBLIOTECA",walk:{x:0,y:494,w:960,h:31},walkablePolygon:[{x:0,y:494},{x:960,y:494},{x:960,y:525},{x:0,y:525}],colliders:[
+{id:"library_desk_footprint",ownerId:"sectDiary",type:"furniture",x:145,y:466,w:400,h:34,blocksMovement:true},
+{id:"library_shelves_footprint",ownerId:"membersRegister",type:"furniture",x:545,y:466,w:415,h:34,blocksMovement:true},
+{id:"library_chest_footprint",ownerId:"sectChest",type:"furniture",x:610,y:466,w:200,h:34,blocksMovement:true}
 ],objects:[
 {id:"townMap",type:"wall_object",x:320,y:240,touchRect:{x:170,y:150,w:300,h:180},r:46,label:"Mapa marcado",hitRadius:76,hintX:320,hintY:505,approach:{mode:"floor_front",radius:90}},
 {id:"sectDiary",type:"surface_object",x:320,y:390,touchRect:{x:235,y:350,w:170,h:62},touchPriority:2,r:34,label:"Diários sobre a mesa",hitRadius:66,hintX:320,hintY:505,approach:{mode:"floor_front",radius:75}},
@@ -266,7 +266,8 @@ library:{name:"A CASA ABANDONADA · BIBLIOTECA",walk:{x:0,y:478,w:960,h:47},walk
 ]},
 basement:{name:"A CASA ABANDONADA · SUBSOLO",walk:{x:0,y:462,w:960,h:63},walkablePolygon:[{x:0,y:462},{x:960,y:462},{x:960,y:525},{x:0,y:525}],colliders:[
 {id:"basement_stairs_footprint",ownerId:"basementStairs",type:"furniture",x:0,y:448,w:110,h:38,blocksMovement:true},
-{id:"basement_pillar_footprint",ownerId:"ritualPillar",type:"furniture",x:215,y:448,w:185,h:38,blocksMovement:true}
+{id:"basement_pillar_footprint",ownerId:"ritualPillar",type:"furniture",x:215,y:448,w:185,h:38,blocksMovement:true},
+{id:"basement_ritual_footprint",ownerId:"ritualCircle",type:"furniture",x:450,y:440,w:510,h:40,blocksMovement:true}
 ],objects:[
 {id:"basementStairs",type:"door",x:45,y:300,touchX:45,touchY:505,touchRect:{x:-20,y:60,w:130,h:445},touchPriority:1,r:44,label:"Escada para o hall",hitRadius:74,touchRadius:52,hintX:60,hintY:505,approach:{mode:"nearest_walkable",radius:55}},
 {id:"ritualPillar",type:"environment",x:305,y:270,touchRect:{x:215,y:0,w:185,h:500},touchPriority:-1,r:52,label:"Pilastra de pedra",hitRadius:84,hintX:305,hintY:510,approach:{mode:"floor_front",radius:90}},
@@ -781,9 +782,11 @@ function changeRoom(to){
   ["DETETIVE","Velas recentes. Móveis cobertos, mas o chão varrido. Esta casa não está abandonada — está ocupada."],
   ["DETETIVE","E esse cheiro... maré. Sal. Numa casa no interior, longe do mar. O cheiro sobe de baixo."]]),450)}
  if(to==="library"&&!state.story.enteredLibrary){state.story.enteredLibrary=true;setTimeout(()=>say("DETETIVE","Uma biblioteca acesa no meio da noite. Mapas, diários... Se esta casa tem um cérebro, é aqui."),450)}
- if(to==="basement"&&!state.story.enteredBasement){state.story.enteredBasement=true;setTimeout(()=>sequence([
-  ["DETETIVE","Correntes. Cinco correntes, penduradas em fila, esperando. E aquele círculo no chão..."],
-  ["DETETIVE","(Aqui embaixo, nada é imaginação. O que eu vir aqui, eu anoto. É real.)"]]),450)}
+ if(to==="basement"&&!state.story.enteredBasement){state.story.enteredBasement=true;setExpression("fear",25);setTimeout(()=>sequence([
+  ["NARRAÇÃO","Ele desce os últimos degraus e para atrás da pilastra. O subsolo inteiro se abre diante dele — e ninguém olha para trás."],
+  ["DETETIVE","(Helena. Pendurada pelos pulsos, a primeira da fila. E mais quatro... em ordem, como o registro dizia.)"],
+  ["DETETIVE","(Três encapuzados em volta do círculo. E aquilo, junto ao portal, de guarda. O desenho da criança não exagerou nada.)"],
+  ["DETETIVE","(Aqui embaixo, nada é imaginação. O que eu vir aqui, eu anoto. É real. Preciso pensar antes de me mexer.)"]]),450)}
  if(to==="bedroom"){
   state.player.entity.flags.enteredBedroom=true;save();
   if(state.story.soundChecked&&!state.story.disappearanceSeen)revealDisappearance();
@@ -1487,10 +1490,11 @@ function inspectRitualPillar(){const st=state.story;sequence([
 function inspectRitualCircle(){sequence([
  ["DETETIVE","O círculo desenhado no chão de pedra. O mesmo olho, os mesmos cinco tentáculos — em volta de um vazio que pulsa."],
  ["DETETIVE","É aqui que eles abrem a porta."]],
- ()=>addJournal("O subsolo","Sob a casa abandonada: um círculo de ritual no chão de pedra, cinco correntes penduradas em fila, uma pilastra grossa e uma fenda roxa pulsando na parede. É aqui que eles abrem a porta.",null,"subsolo-ritual"))}
+ ()=>addJournal("O subsolo","Sob a casa abandonada: três cultistas encapuzados em volta de um círculo de ritual, cinco mulheres penduradas pelos pulsos em ordem de gestação — Helena a primeira —, uma criatura de guarda junto a uma fenda roxa que solta agulhas de luz. É aqui que eles abrem a porta.",null,"subsolo-ritual"))}
 function inspectRitualChains(){setExpression("grief",20);sequence([
- ["DETETIVE","Cinco correntes. Cinco argolas, na altura dos pulsos de uma mulher pendurada."],
- ["DETETIVE","A primeira é a dela. Eu sei que é a dela."]])}
+ ["DETETIVE","Cinco mulheres penduradas pelos pulsos, respirando devagar, balançando quase nada nas correntes. Nenhuma acordada. Nenhuma morta."],
+ ["DETETIVE","A primeira é a Helena. Um mês. Depois dois, quatro, seis, oito — a última é a esposa do homem da pensão."],
+ ["DETETIVE","(O ritual está drenando as cinco ao mesmo tempo. Começando pelo que elas carregam.)"]])}
 function inspectPortalGlow(){sequence([
  ["DETETIVE","A fenda na parede respira. Roxa, molhada, com cheiro de maré — a mesma das fendas que eu via na rua, só que esta é de verdade."],
  ["DETETIVE","(As da rua eram a minha cabeça. Esta... esta está esperando para abrir.)"]])}
@@ -2380,6 +2384,7 @@ function drawSceneEntities(t){
    }else drawCharacterEntity("detective",p.dir,0,p.x,p.y,depth);
   }});
  }else entities.push({sortY:p.y,draw:()=>drawCharacterEntity("detective",p.dir,p.animFrame,p.x,p.y,depth)});
+ if(state.room==="basement")entities.push(...drawBasementTableau(t));
  entities.sort((a,b)=>a.sortY-b.sortY);entities.forEach(e=>e.draw());
 }
 // Sinalizador suave, por cima de tudo: uma luzinha pulsando sobre o ponto quando ele se
@@ -2455,6 +2460,110 @@ function drawSignAnimations(t){
 
 const HOODED_WALK=[];
 for(let i=1;i<=4;i++)HOODED_WALK.push(lazyImage("assets/source/character-frames/hooded/walk-0"+i+".png?v=20261221p15",["hooded"]));
+// Ato final, personagens do subsolo (Rafael, 2026-12-22): as cinco
+// mulheres penduradas pelos pulsos em ordem de gestação (Helena, 1 mês,
+// a mais perto da pilastra; depois 2, 4, 6, 8), três cultistas
+// encapuzados sem rosto fazendo os sinais do culto em 4 quadros, e o
+// monstro polvo bípede de guarda junto ao portal em 4 quadros (olhando
+// para os lados, tentáculos ondulando). Grupo próprio: só baixa no
+// subsolo. Proporções humanas como as do Luke; o monstro, 1,5x ele.
+const CAPTIVE=[],CULTIST=[],MONSTER=[];
+for(let i=1;i<=5;i++)CAPTIVE.push(lazyImage("assets/source/character-frames/captive/idle-0"+i+".png?v=20261222p32",["ritual"]));
+for(let i=1;i<=4;i++){
+ CULTIST.push(lazyImage("assets/source/character-frames/cultist/idle-0"+i+".png?v=20261222p32",["ritual"]));
+ MONSTER.push(lazyImage("assets/source/character-frames/monster/idle-0"+i+".png?v=20261222p32",["ritual"]));
+}
+function cultistFrame(t,offset){const seq=[0,1,2,1,3,1],c=Math.floor(((t+offset)%11.4)/1.9);return seq[c]}
+function monsterFrame(t){const seq=[0,0,1,2,2,1,3,1],c=Math.floor((t%12.8)/1.6);return seq[c]}
+// Quadro vivo do subsolo: mulheres balançando quase nada nas correntes e
+// respirando, cultistas nos sinais, monstro de guarda, portal soltando
+// agulhas roxas e o círculo brilhando no chão. Sem ações ainda — a cena
+// espera; o indicativo da pilastra só aparece com a dinamite no bolso.
+function drawBasementTableau(t){
+ const s=t/1000,entities=[];
+ // Círculo do ritual brilhando/pulsando sobre o desenho do fundo.
+ entities.push({sortY:452,draw:()=>{
+  const pulse=.16+.09*Math.sin(s*2.1);
+  ctx.save();ctx.globalCompositeOperation="lighter";
+  ctx.strokeStyle="rgba(175,110,255,"+(pulse+.12)+")";ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.ellipse(660,455,168,34,0,0,Math.PI*2);ctx.stroke();
+  ctx.strokeStyle="rgba(150,90,255,"+pulse+")";ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.ellipse(660,455,118,23,0,0,Math.PI*2);ctx.stroke();
+  const g=ctx.createRadialGradient(660,455,8,660,455,175);
+  g.addColorStop(0,"rgba(150,90,255,"+(pulse*.55)+")");g.addColorStop(1,"rgba(150,90,255,0)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(660,455,175,38,0,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+ }});
+ // Portal: brilho respirando + agulhas roxas saindo da fenda e sumindo.
+ entities.push({sortY:453,draw:()=>{
+  const pulse=.20+.08*Math.sin(s*1.7);
+  ctx.save();ctx.globalCompositeOperation="lighter";
+  const g=ctx.createRadialGradient(900,268,6,900,268,120);
+  g.addColorStop(0,"rgba(190,120,255,"+pulse+")");g.addColorStop(1,"rgba(190,120,255,0)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(900,268,72,132,0,0,Math.PI*2);ctx.fill();
+  for(let i=0;i<26;i++){
+   const seed=Math.abs(Math.sin(i*127.1)*43758.5453)%1,seed2=Math.abs(Math.sin(i*311.7)*12543.123)%1;
+   const ph=(s*(.25+seed*.35)+seed2)%1;
+   const ang=seed*Math.PI*2,dist=18+ph*95;
+   const x=900+Math.cos(ang)*dist*.62,y=268+Math.sin(ang)*dist*1.25-ph*22;
+   const len=5+seed*11,dx=Math.cos(ang)*len*.62,dy=Math.sin(ang)*len*1.25-3;
+   ctx.strokeStyle="rgba(205,150,255,"+(0.75*(1-ph)*(0.4+seed*.6))+")";
+   ctx.lineWidth=1.4;ctx.shadowColor="rgba(170,90,255,.9)";ctx.shadowBlur=5;
+   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+dx,y+dy);ctx.stroke();
+  }
+  ctx.restore();
+ }});
+ // Mulheres nas correntes do fundo (x das correntes desenhadas), pulsos
+ // no topo do sprite, balanço de pêndulo quase imperceptível e respiração.
+ const chainX=[570,632,694,750,810];
+ CAPTIVE.forEach((img,i)=>{
+  entities.push({sortY:455+i,draw:()=>{
+   if(!img.complete||!img.naturalWidth)return;
+   const h=255*(1+Math.sin(s*1.05+i*1.7)*0.004),wd=h*(img.naturalWidth/img.naturalHeight);
+   const wristY=200,sway=Math.sin(s*.55+i*1.35)*0.016;
+   ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(chainX[i],468,20,4.5,0,0,Math.PI*2);ctx.fill();ctx.restore();
+   ctx.save();ctx.translate(chainX[i],wristY);ctx.rotate(sway);ctx.imageSmoothingEnabled=false;
+   ctx.drawImage(img,-wd/2,0,wd,h);ctx.restore();
+  }});
+ });
+ // Monstro de guarda junto ao portal: 360px, 1,5x o Luke (235px aqui),
+ // corpo ondulando em fatias (tentáculos como minhoca), olhando os lados.
+ entities.push({sortY:514,draw:()=>{
+  const img=MONSTER[monsterFrame(s)];if(!img||!img.complete||!img.naturalWidth)return;
+  const h=360,wd=h*(img.naturalWidth/img.naturalHeight),x=932,baseY=518;
+  ctx.save();ctx.fillStyle="#0b1010bb";ctx.beginPath();ctx.ellipse(x,baseY,52,8,0,0,Math.PI*2);ctx.fill();ctx.restore();
+  ctx.save();ctx.imageSmoothingEnabled=false;
+  const SLICES=26,sh=img.naturalHeight/SLICES;
+  for(let i=0;i<SLICES;i++){
+   const v=i/SLICES,amp=7*Math.pow(v,1.4);
+   const off=Math.sin(s*2.6-v*7.5)*amp;
+   ctx.drawImage(img,0,i*sh,img.naturalWidth,sh+1,x-wd/2+off,baseY-h+v*h,wd,h/SLICES+1);
+  }
+  ctx.restore();
+ }});
+ // Três cultistas em volta do círculo, sinais desencontrados, um espelhado.
+ [[465,0,false],[618,3.8,true],[742,7.6,false]].forEach(([x,off,flip],i)=>{
+  entities.push({sortY:518+i*2,draw:()=>{
+   const img=CULTIST[cultistFrame(s,off)];if(!img||!img.complete||!img.naturalWidth)return;
+   const h=235*(1+Math.sin(s*1.15+off)*0.003),wd=h*(img.naturalWidth/img.naturalHeight),baseY=520;
+   ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(x,baseY,22,5.5,0,0,Math.PI*2);ctx.fill();ctx.restore();
+   ctx.save();ctx.imageSmoothingEnabled=false;
+   if(flip){ctx.translate(x,baseY);ctx.scale(-1,1);ctx.drawImage(img,-wd/2,-h,wd,h)}
+   else ctx.drawImage(img,x-wd/2,baseY-h,wd,h);
+   ctx.restore();
+  }});
+ });
+ // Indicativo luminoso da pilastra: só com a dinamite no bolso.
+ if(state.story.hasDynamite)entities.push({sortY:521,draw:()=>{
+  const pulse=.30+.18*Math.sin(s*3.1);
+  const g=ctx.createRadialGradient(305,462,2,305,462,30);
+  g.addColorStop(0,"rgba(255,214,130,"+pulse+")");g.addColorStop(1,"rgba(255,214,130,0)");
+  ctx.save();ctx.fillStyle=g;ctx.beginPath();ctx.arc(305,462,30,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="rgba(255,226,160,"+Math.min(1,pulse+.3)+")";
+  ctx.beginPath();ctx.arc(305,462,3.5,0,Math.PI*2);ctx.fill();ctx.restore();
+ }});
+ return entities;
+}
 // Arte paranormal em sprites pixel-art (nada de forma desenhada à mão no
 // canvas — Rafael: destoava da identidade visual). Símbolos originais
 // inspirados na tradição lovecraftiana: o olho em anel de cinco tentáculos
@@ -3141,12 +3250,16 @@ function applyPreview(kind){
   // (trecho 1) já às 5h, pós-encapuzado — a cutscene dispara ao abrir.
   st.hallucinationSeen=true;st.officersHeard=true;st.hasKey=true;st.hoodedSeen=true;
   state.room="street1";state.player.x=872;state.player.y=478;state.player.dir="west";
- }else if(kind==="final-rooms"){
-  // Prévia dos ambientes do ato final: jardim às 5h, com a chave,
-  // portão já aberto — hall, biblioteca e subsolo exploráveis.
+ }else if(kind==="final-rooms"||kind==="basement"){
+  // Prévia do ato final: jardim às 5h, com a chave e o símbolo, portão
+  // já aberto; "basement" cai direto no subsolo, atrás da pilastra,
+  // com dinamite e fumaça no bolso para ver o quadro vivo inteiro.
   st.hallucinationSeen=true;st.officersHeard=true;st.hasKey=true;st.hoodedSeen=true;st.gateOpened=true;st.symbolDrawn=true;
+  st.enteredGarden=true;st.enteredFinalHall=true;st.enteredLibrary=true;st.pregnancyKnown=true;
+  st.chestOpened=true;st.hasDynamite=true;st.hasSmokeBomb=true;
   setStage("gate");
-  state.room="garden";state.player.x=120;state.player.y=500;
+  if(kind==="basement"){state.room="basement";state.player.x=150;state.player.y=505;state.player.dir="east"}
+  else{state.room="garden";state.player.x=120;state.player.y=500}
  }else if(kind==="hallucination"){
   // Prévia das alucinações a partir das 4h, na porta do bar: entrar no
   // bar dispara a visão dele antes do confronto (uma vez); confrontar o
@@ -3160,8 +3273,8 @@ function applyPreview(kind){
   state.room="chemist";state.player.x=480;state.player.y=505;
  }
  setRoomLabel(state.room);
- setClock(kind==="street-hallucination"||kind==="final-rooms"?"BLACKMOOR · 1926 · 5H DA MANHÃ":"BLACKMOOR · 1926 · 4H DA MANHÃ",true);
- setTimeout(()=>showToast(kind==="officers"?"PRÉVIA · DELEGACIA ÀS 4H · NÃO SALVA":kind==="hallucination"?"PRÉVIA · ENTRE NO BAR · NÃO SALVA":kind==="street-hallucination"?"PRÉVIA · RUA PRINCIPAL ÀS 5H · NÃO SALVA":kind==="final-rooms"?"PRÉVIA · CASA ABANDONADA ÀS 5H · NÃO SALVA":"PRÉVIA · FARMÁCIA ÀS 4H · NÃO SALVA"),600);
+ setClock(kind==="street-hallucination"||kind==="final-rooms"||kind==="basement"?"BLACKMOOR · 1926 · 5H DA MANHÃ":"BLACKMOOR · 1926 · 4H DA MANHÃ",true);
+ setTimeout(()=>showToast(kind==="officers"?"PRÉVIA · DELEGACIA ÀS 4H · NÃO SALVA":kind==="hallucination"?"PRÉVIA · ENTRE NO BAR · NÃO SALVA":kind==="street-hallucination"?"PRÉVIA · RUA PRINCIPAL ÀS 5H · NÃO SALVA":kind==="final-rooms"?"PRÉVIA · CASA ABANDONADA ÀS 5H · NÃO SALVA":kind==="basement"?"PRÉVIA · SUBSOLO DO RITUAL · NÃO SALVA":"PRÉVIA · FARMÁCIA ÀS 4H · NÃO SALVA"),600);
 }
 // Recomeça a noite sem recarregar a página: zera história, flags, caderno,
 // inventário e estados transitórios (startled, pendências, diálogo).
@@ -3205,7 +3318,7 @@ fitScreen();
 // Em prévia o save real nem é carregado: a sessão é só em memória e
 // save()/reset não tocam no progresso salvo.
 const previewParam=new URLSearchParams(location.search).get("preview");
-if(previewParam==="officers"||previewParam==="pharmacist"||previewParam==="hallucination"||previewParam==="street-hallucination"||previewParam==="final-rooms")applyPreview(previewParam);
+if(previewParam==="officers"||previewParam==="pharmacist"||previewParam==="hallucination"||previewParam==="street-hallucination"||previewParam==="final-rooms"||previewParam==="basement")applyPreview(previewParam);
 else load();
 if(state.story.afterFaint&&!state.story.hallucinationSeen&&(state.room==="street1"||state.room==="street2"))state.pendingHallucination=true;
 if(state.room==="bedroom"&&state.story.blackLight&&state.story.disappearanceSeen&&!state.story.afterFaint&&!state.preview)state.pendingBedroomCutscene=true;
@@ -3245,6 +3358,6 @@ window.addEventListener("pagehide",save);
 window.addEventListener("keydown",e=>{if(e.key==="Escape"){if(state.panel)closePanel();else if(state.dialogue)closeDialogue()}});
 // Gancho de teste (?test=1): expõe o sistema de alucinações para o
 // harness headless conferir chances, santuários e caderno intacto.
-if(new URLSearchParams(location.search).get("test")==="1")window.__osussurroTest={state,rollHallucination,hallucinationChance,startSetPiece,changeRoom,ILLUSION_SPOTS,HAL_CHANCE,fiveAmSetPieceDue,setPieceDue,isFiveAm,streetVisionLayout,hoodedScene,updateCutscene,closeDialogue,resetPrologue,startDinner,startNight,investigateNoise,bedroomBlackLightCutscene,talkBarOwner,transitionRoom,renderFrame,sequence,save,load,interact,rooms,walkable,findPath};
+if(new URLSearchParams(location.search).get("test")==="1")window.__osussurroTest={state,rollHallucination,hallucinationChance,startSetPiece,changeRoom,ILLUSION_SPOTS,HAL_CHANCE,fiveAmSetPieceDue,setPieceDue,isFiveAm,streetVisionLayout,hoodedScene,updateCutscene,closeDialogue,resetPrologue,startDinner,startNight,investigateNoise,bedroomBlackLightCutscene,talkBarOwner,transitionRoom,renderFrame,sequence,save,load,interact,rooms,walkable,findPath,drawBasementTableau,cultistFrame,monsterFrame};
 requestAnimationFrame(render);
 })();
