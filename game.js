@@ -2342,8 +2342,8 @@ PARA["drag-trail"]=lazyImage("assets/paranormal/drag-trail.png?v=20261222p22",["
 // tentáculos com ventosas detalhadas, massa com olhos sobre a cidade,
 // corpos em silhueta sem gore, Helena de costas). Grupo próprio: só
 // baixa depois do desmaio e fora dos santuários (pensão/farmácia).
-["tentacle-rise","tentacle-descend","tentacle-cluster","sky-mass","body-fallen-1","body-fallen-2","helena-absence","eyes-cluster"].forEach(k=>{
- PARA[k]=lazyImage("assets/paranormal/"+k+".png?v=20261222p24",["hallucinations"]);
+["tentacle-rise","tentacle-descend","tentacle-cluster","sky-mass","body-fallen-1","body-fallen-2","helena-absence","eyes-cluster","ground-rift"].forEach(k=>{
+ PARA[k]=lazyImage("assets/paranormal/"+k+".png?v="+(k==="ground-rift"?"20261222p30":"20261222p24"),["hallucinations"]);
 });
 // Movimento de minhoca (Rafael, 2026-12-22): os tentáculos não podem só
 // piscar, sumir ou balançar — eles ondulam como um verme, com a onda
@@ -2770,17 +2770,25 @@ function drawHallucinationEye(t){
 // lucidez: o que não está registrado não aconteceu — ou aconteceu só
 // para ele). Nada antes do desmaio. Com o símbolo protetor no caderno,
 // vêm mais espaçadas e mais fracas: o caderno segura a cabeça dele.
+// Tentáculos ambientes SEMPRE do chão (Rafael, 2026-12-22): nada saindo
+// do meio de prédio, parede ou teto nas aparições pontuais. Eles nascem
+// de uma fenda roxa no piso — sprite de fissura/portal que aparece,
+// brilha/pulsa e some no fade durante a jogabilidade normal; às vezes um
+// tentáculo sobe dela ondulando. Olhos/wisps podem ficar nos escuros.
+// Formato chão: ["ground",x,baseY,alturaTentáculo,flip,modo]
+// modo 0 = só a fenda; modo 1 = fenda + tentáculo subindo dela.
+// baseY é o piso desenhado de cada cômodo (faixa de caminhada).
 const ILLUSION_SPOTS={
- street1:[["eye-pair",150,175,52],["eye-single",905,150,64],["tentacle-curl",6,430,150,1],["wisp",755,115,74]],
- street2:[["eye-pair",885,135,54],["eye-single",425,165,60],["tentacle-pair",2,300,165],["wisp",175,105,70]],
- bar:[["eye-pair",115,145,50],["tentacle-curl",938,425,140]],
+ street1:[["eye-pair",150,175,52],["eye-single",905,150,64],["ground",150,488,125,0,1],["ground",815,488,0,1,0],["wisp",755,115,74]],
+ street2:[["eye-pair",885,135,54],["eye-single",425,165,60],["ground",330,518,130,0,1],["ground",640,518,0,1,0],["wisp",175,105,70]],
+ bar:[["eye-pair",115,145,50],["ground",205,523,120,0,1],["ground",560,523,0,1,0]],
  // pensão e farmácia fora da lista de propósito: última luz e proteções
  // do farmacêutico são santuários — nem ilusão ambiente entra ali.
- police:[["eye-single",118,140,60]],
- hall:[["eye-pair",480,118,46],["wisp",882,145,66]],
- living:[["eye-pair",92,138,48]],
- bedroom:[["eye-single",88,112,58]],
- kitchen:[["eye-pair",925,215,48]]
+ police:[["eye-single",118,140,60],["ground",880,523,125,1,1],["ground",140,523,0,0,0]],
+ hall:[["eye-pair",480,118,46],["wisp",882,145,66],["ground",300,538,115,0,1]],
+ living:[["eye-pair",92,138,48],["ground",255,538,120,0,1],["ground",640,538,0,1,0]],
+ bedroom:[["eye-single",88,112,58],["ground",300,538,120,1,1]],
+ kitchen:[["eye-pair",925,215,48],["ground",620,523,115,0,1],["ground",300,523,0,1,0]]
 };
 function drawIllusions(t){
  if(!state.story.afterFaint||state.cutscene||state.dialogue||state.panel)return;
@@ -2795,9 +2803,25 @@ function drawIllusions(t){
  const fadeIn=Math.min(1,Math.max(0,(local-start)/1.4));
  const fadeOut=Math.min(1,Math.max(0,(start+6.2-local)/1.8));
  const env=Math.min(fadeIn,fadeOut);if(env<=0)return;
+ const strength=protected_?.34:.5;
+ if(spot[0]==="ground"){
+  // Longe do Luke: se ele estiver sobre a fenda, ela abre do outro lado.
+  let x=spot[1];const baseY=spot[2];
+  if(Math.abs(state.player.x-x)<110)x=960-x;
+  const pulse=.75+.25*Math.sin((t||0)/380+seed);
+  // fenda no piso: elipse larga e baixa, brilho respirando, fade suave
+  drawPara("ground-rift",x,baseY-4,34+5*pulse,env*strength*1.15*pulse,spot[4]);
+  if(spot[5]===1&&spot[3]>0){
+   // tentáculo subindo da fenda, base ancorada nela, ondulando
+   const rise=Math.min(1,Math.max(0,(local-start-.5)/1.6));
+   const h=spot[3]*Math.max(.08,rise);
+   drawPara("tentacle-curl",x,baseY-h/2+6,h,env*strength,spot[4]);
+  }
+  return;
+ }
  const blink=spot[0].startsWith("eye")?Math.max(.15,Math.min(1,1.2-Math.abs(Math.sin((t||0)/640+seed))*.55)):1;
  const sway=Math.sin((t||0)/900+seed)*3;
- drawPara(spot[0],spot[1]+sway,spot[2],spot[3],env*blink*(protected_?.34:.5),spot[4]);
+ drawPara(spot[0],spot[1]+sway,spot[2],spot[3],env*blink*strength,spot[4]);
 }
 function drawPostFaintDarkness(){
  // Depois das 4h o mundo deteriora: a cidade fica visivelmente mais
