@@ -63,17 +63,17 @@ function roomAssetGroups(room){
  if(st.afterFaint&&room!=="lodgings"&&room!=="chemist")g.push("hallucinations");
  if(room==="living"){g.push("living","livingFurniture");if(!st.dinnerDone)g.push("wifeIdle");if(st.slept&&!st.dressed)g.push("casual")}
  else if(room==="hall"){g.push("hall");if(st.slept&&!st.dressed)g.push("casual")}
- else if(room==="kitchen"){g.push("kitchen");if(!st.dinnerDone)g.push("wifeIdle");if(st.slept&&!st.dressed)g.push("casual")}
+ else if(room==="kitchen"){g.push("kitchen","expressions");if(!st.dinnerDone)g.push("wifeIdle");if(st.slept&&!st.dressed)g.push("casual")}
  else if(room==="bedroom"){
   const after=st.disappearanceSeen||st.soundChecked;
-  g.push(after?"bedroomAfter":"bedroomBefore","bedroomFurniture");
+  g.push(after?"bedroomAfter":"bedroomBefore","bedroomFurniture","expressions");
   if(after)g.push("bedroomAfterFurniture");
   if(st.dinnerDone&&!st.disappearanceSeen)g.push("wifePajama");
   if(st.dinnerDone&&!st.dressed)g.push("casual");
  }
  else if(room==="street1")g.push("street1","expressions");
  else if(room==="street2"){g.push("street2","expressions");if(st.hasKey&&!st.hoodedSeen)g.push("hooded")}
- else if(room==="police"){g.push("police");if(st.afterFaint)g.push("officers");else{g.push("attendant");if(!st.blackLight)g.push("baton")}}
+ else if(room==="police"){g.push("police","expressions");if(st.afterFaint)g.push("officers");else{g.push("attendant");if(!st.blackLight)g.push("baton")}}
  else if(room==="lodgings")g.push("lodgings");
  else if(room==="bar")g.push("bar","expressions");
  else if(room==="chemist")g.push("chemist");
@@ -87,10 +87,12 @@ function roomAssetsReady(room){
 }
 // Abre a cena atrás de fade só se ainda falta asset; com tudo em cache
 // (reset, retorno) a abertura é imediata, sem preto desnecessário.
+let fadeGeneration=0;
 function openRoomWithFade(room){
+ const gen=++fadeGeneration;
  if(roomAssetsReady(room)){state.fade=0;state.fadeTarget=0;preloadAdjacent(room);return}
  state.fade=1;state.fadeTarget=1;
- ensureRoomAssets(room).then(()=>{state.fadeTarget=0;preloadAdjacent(room)});
+ ensureRoomAssets(room).then(()=>{if(gen!==fadeGeneration)return;state.fadeTarget=0;preloadAdjacent(room)});
 }
 const ADJACENT_ROOMS={living:["hall","street1"],hall:["living","bedroom","kitchen"],bedroom:["hall"],kitchen:["hall"],street1:["living","street2","police","lodgings"],street2:["street1","bar","chemist"],police:["street1"],lodgings:["street1"],bar:["street2"],chemist:["street2"]};
 let preloadTimer=0;
@@ -371,20 +373,27 @@ function showToast(message){
  clearTimeout(state.toastTimer);
  state.toastTimer=setTimeout(()=>el.classList.remove("visible"),2200);
 }
-function say(speaker,text){state.dialogue={speaker,text};$("speaker").textContent=speaker.toUpperCase();$("dialogue-text").textContent=text;$("dialogue").classList.remove("hidden")}
+function stopPlayer(){const p=state.player;p.path=[];p.moving=false;state.pendingObject=null;state.pendingRoom=null;state.pendingRoomTarget=null}
+function say(speaker,text){
+ // say() solto durante um diálogo entra na fila, nunca sobrescreve a
+ // sequência atual (queue/onClose dela sobrevivem).
+ if(state.dialogue){state.pendingSequences.push({lines:[[speaker,text]],onComplete:null});return}
+ state.dialogue={speaker,text};$("speaker").textContent=speaker.toUpperCase();$("dialogue-text").textContent=text;$("dialogue").classList.remove("hidden")}
 // Recompensa atômica: flag/item/caderno do onComplete são entregues no
 // INÍCIO do diálogo, não no fim — fechar a aba no meio não perde nada.
 // Só transições de cômodo e o fim de passo de cutscene usam {defer:true};
 // esses casos são retomáveis (tocar de novo / a cena pendente redispara).
 function sequence(lines,onComplete=null,opts={}){
  if(!lines||!lines.length){if(onComplete)onComplete();return}
+ stopPlayer(); // diálogo aberto = Luke parado (nada de andar atrás do texto)
  if(state.dialogue){
-  state.pendingSequences.push({lines,onComplete:opts.defer?onComplete:null});
+  state.pendingSequences.push({lines,onComplete:opts.defer?onComplete:null,image:opts.image||null});
   if(onComplete&&!opts.defer)onComplete();
   return;
  }
  state.dialogueQueue=lines.slice(1);
  state.dialogueOnClose=opts.defer?onComplete:null;
+ if(opts.image)showDialogueImage(opts.image);
  say(lines[0][0],lines[0][1]);
  if(onComplete&&!opts.defer)onComplete();
 }
@@ -397,6 +406,7 @@ function closeDialogue(){
  if(!state.dialogue&&state.pendingSequences.length){
   const next=state.pendingSequences.shift();
   state.dialogueQueue=next.lines.slice(1);state.dialogueOnClose=next.onComplete;
+  if(next.image)showDialogueImage(next.image);
   say(next.lines[0][0],next.lines[0][1]);
   return;
  }
@@ -406,7 +416,8 @@ $("dialogue-next").addEventListener("click",closeDialogue);
 
 function openPanel(name){
  // Painel nunca abre durante diálogo/cutscene (nem com cena pendente atrás).
- if(state.dialogue||state.cutscene||state.pendingSequences.length)return;
+ if(state.dialogue||state.cutscene||state.pendingSequences.length||state.fade>0.05)return;
+ stopPlayer(); // painel aberto não deixa caminhada pendente disparar atrás
  state.panel=name;
  const panel=$("panel"),title=$("panel-title"),content=$("panel-content");
  title.textContent=name==="journal"?"Caderno":name==="inventory"?"Bolso":"Menu";
@@ -661,6 +672,8 @@ function setRoomLabel(room){
  canvas.setAttribute("aria-label",rooms[room].name+". Toque no chão para caminhar e nos objetos para investigar.");
 }
 function transitionRoom(to){
+ if(state.cutscene)return; // nunca sobrescreve uma cutscene em andamento
+ stopPlayer();
  // Toda travessia de porta tem um fade curto, mais rápido que os de cena.
  // Os assets do cômodo destino carregam durante o fade e a cena só abre
  // com eles prontos — nada de objeto aparecendo depois.
@@ -793,7 +806,6 @@ function talkToWife(){
   });
  }else if(state.story.stage==="arrival"&&!state.story.drawingSeen){
   state.story.drawingSeen=true;
-  showDialogueImage("assets/items/desenho_aluno.jpg?v=20261216p1");
   sequence([
    ["ESPOSA","Eu estava corrigindo alguns exercícios. As crianças escreveram histórias sobre o mar — nenhuma delas viu o mar de verdade, então imagina o tamanho das ondas."],
    ["ESPOSA","Mas olha este desenho que uma das crianças da turma fez para mim."],
@@ -803,7 +815,7 @@ function talkToWife(){
    ["ESPOSA","É só um desenho, meu bem. Crianças desenham o que sonham."],
    ["DETETIVE","Então essa criança anda sonhando coisas bem estranhas."],
    ["ESPOSA","Vou deixar o desenho ali no aparador. Amanhã eu devolvo para a criança, com um elogio. Crianças precisam ser elogiadas."]
-  ],()=>{addJournal("O desenho da criança","Uma criança da turma da esposa fez um desenho estranho, quase macabro: uma figura alta de cabeça de polvo, tentáculos no lugar da boca, e ao lado um olho dentro de um anel de cinco tentáculos. Ela o deixou sobre o aparador da sala.","assets/items/desenho_aluno.jpg?v=20261216p1");save()});
+  ],()=>{addJournal("O desenho da criança","Uma criança da turma da esposa fez um desenho estranho, quase macabro: uma figura alta de cabeça de polvo, tentáculos no lugar da boca, e ao lado um olho dentro de um anel de cinco tentáculos. Ela o deixou sobre o aparador da sala.","assets/items/desenho_aluno.jpg?v=20261216p1");save()},{image:"assets/items/desenho_aluno.jpg?v=20261216p1"});
  }else{
   sequence([
    ["ESPOSA","Está tudo bem. Só quero aproveitar um pouco a noite com você."],
@@ -1510,7 +1522,6 @@ function stepHoodedFade(){return dt=>{const hd=state.hooded;if(!hd)return true;
  hd.alpha=Math.max(0,hd.alpha-dt/0.8);return hd.alpha<=0}}
 
 function inspectDrawing(){
- showDialogueImage("assets/items/desenho_aluno.jpg?v=20261216p1");
  if(state.story.disappearanceSeen){
   const sawSymbol=state.story.symbolChecked;
   const lines=[
@@ -1519,7 +1530,7 @@ function inspectDrawing(){
   if(sawSymbol)lines.push(["DETETIVE","Aquele olho cercado por cinco tentáculos... Eu já vi isso hoje. Na parede do quarto."],
    ["DETETIVE","Preciso levar isto comigo, no bolso. É a única ligação que eu tenho."]);
   else lines.push(["DETETIVE","Depois do que aconteceu esta noite, não consigo olhar para isto como um desenho qualquer. Vou dobrar e guardar no bolso."]);
-  sequence(lines,()=>{state.story.drawingSeen=true;state.story.drawingCollected=true;addItem("Desenho da criança",sawSymbol?"O desenho macabro que uma criança da turma entregou à esposa: uma figura alta de cabeça de polvo e, ao lado, um olho dentro de um anel de cinco tentáculos. O símbolo é o mesmo encontrado na parede do quarto.":"O desenho macabro que uma criança da turma entregou à esposa: uma figura alta de cabeça de polvo e, ao lado, um olho dentro de um anel de cinco tentáculos.","assets/items/desenho_aluno.jpg?v=20261216p1");addJournal("O desenho, outra vez",sawSymbol?"O olho cercado por cinco tentáculos no desenho da criança é o mesmo símbolo marcado na parede do quarto na noite do desaparecimento. O detetive dobrou o desenho e guardou no bolso, anotando no caderno o que ele mostra.":"O detetive dobrou o desenho da criança e guardou no bolso. Depois do desaparecimento, ele não parece mais um desenho qualquer.","assets/items/desenho_aluno.jpg?v=20261216p1");save()});
+  sequence(lines,()=>{state.story.drawingSeen=true;state.story.drawingCollected=true;addItem("Desenho da criança",sawSymbol?"O desenho macabro que uma criança da turma entregou à esposa: uma figura alta de cabeça de polvo e, ao lado, um olho dentro de um anel de cinco tentáculos. O símbolo é o mesmo encontrado na parede do quarto.":"O desenho macabro que uma criança da turma entregou à esposa: uma figura alta de cabeça de polvo e, ao lado, um olho dentro de um anel de cinco tentáculos.","assets/items/desenho_aluno.jpg?v=20261216p1");addJournal("O desenho, outra vez",sawSymbol?"O olho cercado por cinco tentáculos no desenho da criança é o mesmo símbolo marcado na parede do quarto na noite do desaparecimento. O detetive dobrou o desenho e guardou no bolso, anotando no caderno o que ele mostra.":"O detetive dobrou o desenho da criança e guardou no bolso. Depois do desaparecimento, ele não parece mais um desenho qualquer.","assets/items/desenho_aluno.jpg?v=20261216p1");save()},{image:"assets/items/desenho_aluno.jpg?v=20261216p1"});
   return;
  }
  if(!state.story.drawingSeen){
@@ -1528,7 +1539,7 @@ function inspectDrawing(){
    sequence([
     ["DETETIVE","Um desenho de uma das crianças da turma dela, sobre o aparador. Que símbolo estranho..."],
     ["DETETIVE","Macabro, eu diria. Ela deve ter deixado aqui para devolver amanhã."]
-   ],()=>{addJournal("O desenho da criança","Uma criança da turma da esposa fez um desenho estranho, quase macabro: uma figura alta de cabeça de polvo, tentáculos no lugar da boca, e ao lado um olho dentro de um anel de cinco tentáculos. Ela o deixou sobre o aparador da sala.","assets/items/desenho_aluno.jpg?v=20261216p1");save()});
+   ],()=>{addJournal("O desenho da criança","Uma criança da turma da esposa fez um desenho estranho, quase macabro: uma figura alta de cabeça de polvo, tentáculos no lugar da boca, e ao lado um olho dentro de um anel de cinco tentáculos. Ela o deixou sobre o aparador da sala.","assets/items/desenho_aluno.jpg?v=20261216p1");save()},{image:"assets/items/desenho_aluno.jpg?v=20261216p1"});
    return;
   }
   sequence([
@@ -1536,7 +1547,7 @@ function inspectDrawing(){
    ["ESPOSA","Uma das crianças da minha turma fez para mim. Esquisito, não é?"],
    ["DETETIVE","Macabro, eu diria."],
    ["ESPOSA","Você não viu nada. Outra criança desenhou um macaco tocando trompete."]
-  ],()=>{addJournal("O desenho da criança","Uma criança da turma da esposa fez um desenho estranho, quase macabro: uma figura alta de cabeça de polvo, tentáculos no lugar da boca, e ao lado um olho dentro de um anel de cinco tentáculos. Ela o deixou sobre o aparador da sala.","assets/items/desenho_aluno.jpg?v=20261216p1");save()});
+  ],()=>{addJournal("O desenho da criança","Uma criança da turma da esposa fez um desenho estranho, quase macabro: uma figura alta de cabeça de polvo, tentáculos no lugar da boca, e ao lado um olho dentro de um anel de cinco tentáculos. Ela o deixou sobre o aparador da sala.","assets/items/desenho_aluno.jpg?v=20261216p1");save()},{image:"assets/items/desenho_aluno.jpg?v=20261216p1"});
  }else say("DETETIVE","O desenho da criança dela. Continua me incomodando, sem eu saber por quê.");
 }
 function startDinner(){
@@ -1571,7 +1582,7 @@ function startDinner(){
    ["ESPOSA","Ótimo. Agora coma, antes que eu tenha de registrar uma ocorrência por abandono de ensopado."]
   ]),
   stepFade(1),
-  stepDo(()=>{state.wifeAnim.mode="hidden";
+  stepDo(()=>{state.wifeAnim.mode="hidden";state.wifeExpression=null;
    state.story.dinnerDone=true;setStage("afterDinner");setClock("BLACKMOOR · 1926 · 10 DA NOITE");setEntityFlag("dinner","mealCompleted",true);
    addJournal("O jantar","Durante o jantar, Luke e Helena conversaram sobre a escola, a vizinhança e os pequenos planos para o dia seguinte. A esposa pediu que ele buscasse um livro para a aula.");
    save()}),
@@ -1873,6 +1884,10 @@ for(let i=1;i<=4;i++)WIFE_PAJAMA.push(lazyImage("assets/source/character-frames/
 const LUKE_EXPR={},HELENA_EXPR={};
 ["fear","grief","determined","exhausted"].forEach(k=>{LUKE_EXPR[k]=lazyImage("assets/source/character-frames/detective/expr-"+k+".png?v=20261221p19",["expressions"])});
 ["warm","startled"].forEach(k=>{HELENA_EXPR[k]=lazyImage("assets/source/character-frames/wife/expr-"+k+".png?v=20261221p19",["wifeIdle","wifePajama"])});
+// Luke de joelhos em desespero (cutscenes rua/bar): registrado nos grupos
+// que rua/bar já carregam — sem isto o sprite nunca baixava e a referência
+// indefinida quebrava o render no meio da cena (congelava sem Luke/garotas).
+const LUKE_KNEEL=lazyImage("assets/source/character-frames/detective/kneel-despair.png?v=20261222p28",["hallucinations","expressions"]);
 state.expression=null;state.wifeExpression=null;
 function setExpression(name,seconds=14){state.expression={name,until:performance.now()+seconds*1000}}
 function setWifeExpression(name,seconds=12){state.wifeExpression={name,until:performance.now()+seconds*1000}}
@@ -2009,7 +2024,11 @@ function wifeIdleFrame(t){ // ciclo bem calmo de 14s; a respiração é um balan
  return 5;                                     // outra mão
 }
 function wifePajamaFrame(t){const c=t%14;if(c<4.5)return 0;if(c<6.5)return 2;if(c<9)return 0;if(c<11)return 1;if(c<12.5)return 0;return 3}
-function runCutscene(steps){state.cutscene={steps,index:0}}
+state.cutsceneQueue=[];
+function runCutscene(steps){
+ if(state.cutscene){state.cutsceneQueue.push(steps);return}
+ state.cutscene={steps,index:0};
+}
 function stepWalkDetective(tx,ty){let started=false;return dt=>{const p=state.player;
  if(!started){started=true;p.path=findPath(p.x,p.y,tx,ty);p.moving=p.path.length>0}
  return !p.moving}}
@@ -2033,7 +2052,10 @@ function updateCutscene(dt){
  if(!state.cutscene)return;
  const step=state.cutscene.steps[state.cutscene.index];
  if(step&&step(dt)){state.cutscene.index++;
-  if(state.cutscene.index>=state.cutscene.steps.length)state.cutscene=null}
+  if(state.cutscene.index>=state.cutscene.steps.length){
+   state.cutscene=null;
+   if(state.cutsceneQueue.length)runCutscene(state.cutsceneQueue.shift());
+  }}
 }
 function drawSceneEntities(t){
  const p=state.player,floorTop=rooms[state.room].walk.y;
@@ -2184,7 +2206,7 @@ function drawSceneEntities(t){
   }
   entities.push({sortY:w.y,draw:()=>{
     const pajama=state.room==="bedroom"&&state.story.dinnerDone;
-    const exprImg=activeWifeExpression();const img=exprImg&&exprImg.complete&&exprImg.naturalWidth?exprImg:(pajama?WIFE_PAJAMA[wifePajamaFrame(w.t)]:WIFE_IDLE[wifeIdleFrame(w.t)]);
+    const exprImg=pajama?null:activeWifeExpression();const img=exprImg&&exprImg.complete&&exprImg.naturalWidth?exprImg:(pajama?WIFE_PAJAMA[wifePajamaFrame(w.t)]:WIFE_IDLE[wifeIdleFrame(w.t)]);
     if(img&&img.complete&&img.naturalWidth){const breathe=1+Math.sin(w.t*1.5)*0.004;const h=166*breathe,wd=h*(img.naturalWidth/img.naturalHeight);
      ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(w.x,w.y,15,5,0,0,Math.PI*2);ctx.fill();ctx.restore();
      ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,w.x-wd/2,w.y-h,wd,h);ctx.restore();}
@@ -2207,7 +2229,8 @@ function drawSceneEntities(t){
   // Desespero da visão: de joelhos, mãos na cabeça, casaco no chão.
   const h=174*depth*detectiveScale()*.70;
   entities.push({sortY:p.y,draw:()=>{
-   const img=LUKE_KNEEL;if(!img.complete||!img.naturalWidth)return;
+   const img=LUKE_KNEEL.complete&&LUKE_KNEEL.naturalWidth?LUKE_KNEEL:(LUKE_EXPR.fear&&LUKE_EXPR.fear.complete&&LUKE_EXPR.fear.naturalWidth?LUKE_EXPR.fear:idleImage());
+   if(!img||!img.complete||!img.naturalWidth){drawCharacterEntity("detective","south",0,p.x,p.y,depth);return}
    const tremble=Math.sin(performance.now()/90)*.8;
    const w=h*(img.naturalWidth/img.naturalHeight);
    ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(p.x,p.y,24*depth,6*depth,0,0,Math.PI*2);ctx.fill();ctx.restore();
@@ -2534,17 +2557,18 @@ function streetVisionLayout(lukeX){
 }
 function startSetPiece(room){
  const kind=room==="street1"?"street":room;
- const def=HAL_LINES[kind];if(!def||state.setPiece)return;
+ const def=HAL_LINES[kind];if(!def||state.setPiece)return false;
  const seen=state.story[def.flag];
- if(kind==="street"&&room!=="street1")return; // rua tomada: só a principal
- if(def.once5h&&(seen||!isFiveAm()||!state.story.hoodedSeen))return;
- if(def.onceAfterFaint&&(seen||!state.story.afterFaint))return;
+ if(kind==="street"&&room!=="street1")return false; // rua tomada: só a principal
+ if(def.once5h&&(seen||!isFiveAm()||!state.story.hoodedSeen))return false;
+ if(def.onceAfterFaint&&(seen||!state.story.afterFaint))return false;
  state.story[def.flag]=true;save(); // flag no início: fechar a aba não repete a estreia
  setExpression("fear",30);
  state.setPiece={kind,room,start:performance.now(),ending:0,kneel:false,grow:0,
   lukeX:state.player.x,layout:kind==="street"?streetVisionLayout(state.player.x):null};
- if(def.once5h||def.onceAfterFaint){halCutscene(kind,def);return}
+ if(def.once5h||def.onceAfterFaint){halCutscene(kind,def);return true}
  sequence(seen&&def.again?def.again:def.first,()=>{if(state.setPiece)state.setPiece.ending=performance.now()},{defer:true});
+ return true;
 }
 // Rua e bar às 5h são CUTSCENE (Rafael, 2026-12-22): sem jogabilidade
 // durante a visão. O monstro vem por trás dos prédios, os tentáculos
@@ -2586,11 +2610,15 @@ function halCutscene(kind,def){
 const HAL_SCENES={
  street1:[["sky-mass",480,92,290,.85],["tentacle-cluster",148,352,320,.9],["tentacle-rise",828,332,360,.92,1],["tentacle-descend",648,118,270,.8]],
  bar:[["eyes-cluster",468,168,175,.5],["tentacle-cluster",150,362,300,.88],["tentacle-descend",838,132,300,.88],["body-fallen-1",360,496,58,.85],["body-fallen-2",640,502,54,.8]],
- police:[["eyes-cluster",498,212,175,.6],["tentacle-descend",700,122,300,.88],["tentacle-rise",882,352,320,.9,1]],
- kitchen:[["helena-absence",802,404,222,.92],["tentacle-descend",205,122,285,.85],["eyes-cluster",492,148,150,.45]]
+ police:[["eyes-cluster",498,212,175,.6],["tentacle-rise",700,345,300,.88],["tentacle-rise",882,352,320,.9,1]],
+ kitchen:[["helena-absence",802,404,222,.92],["tentacle-rise",240,375,270,.85],["eyes-cluster",492,148,150,.45]]
 };
 function drawSetPiece(t){
- const sp=state.setPiece;if(!sp||sp.room!==state.room)return;
+ const sp=state.setPiece;if(!sp)return;
+ // Limpeza mesmo fora do cômodo: sair durante o fade-out (delegacia/
+ // cozinha) não pode deixar setPiece preso bloqueando as próximas cenas.
+ if(sp.ending&&!state.cutscene&&(t||performance.now())-sp.ending>1600){state.setPiece=null;return}
+ if(sp.room!==state.room)return;
  const now=t||performance.now();
  const fadeIn=Math.min(1,Math.max(0,(now-sp.start)/1400));
  let env=fadeIn;
@@ -2648,23 +2676,38 @@ function drawBarVision(sp,base,now){
  ctx.save();ctx.fillStyle="rgba(26,10,44,"+(.30*base*ease)+")";ctx.fillRect(-VIEW_OFF,0,VIEW_W,H);ctx.restore();
  // corpos no chão entre as mesas
  drawPara("body-fallen-1",360,498,58,base*.9*ease);
- drawPara("body-fallen-2",628,504,54,base*.85*ease,true);
+ drawPara("body-fallen-2",640,512,54,base*.85*ease,true);
  drawPara("body-fallen-1",520,516,50,base*.7*ease,true);
  // saindo de trás do balcão, subindo pelas garrafas
  drawParaAnim("tentacle-cluster",612,352-(1-ease)*120,330,base*.9*ease,false,0,.29);
  drawParaAnim("tentacle-rise",884,470-(300*ease)/2,300*Math.max(.05,ease),base*.88,true,0,.53);
+ // Pessoas redesenhadas SOBRE os tentáculos de fundo: ninguém some atrás
+ // de tentáculo — os enrolamentos abaixo é que passam na frente delas.
+ const redrawNpc=(frames,frame,x,baseY,h)=>{
+  const img=frames[frame];if(!img||!img.complete||!img.naturalWidth)return;
+  const wd=h*(img.naturalWidth/img.naturalHeight);
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,x-wd/2,baseY-h,wd,h);ctx.restore();
+ };
+ redrawNpc(DRUNK_IDLE,drunkFrame(now/1000),302,482,176);
+ redrawNpc(BAROWNER_IDLE,barOwnerFrame(now/1000),720,468,220);
+ redrawNpc(GIRL1_IDLE,girl1Frame(now/1000),838,508,218);
+ redrawNpc(GIRL2_IDLE,girl2Frame(now/1000),912,512,218);
  // enrolando as pessoas: tentáculo deitado sobre o torso de cada um
  const wrap=(x,y,len,rot,phase)=>drawParaAnim("tentacle-descend",x,y,len*Math.max(.05,ease),base*.95*ease,false,rot,phase);
- wrap(720,352,300,1.32,.17);   // o dono, atrás do balcão
- wrap(838,392,260,1.85,.43);   // garota 1
- wrap(912,398,250,-1.85,.67);  // garota 2
- wrap(302,430,240,1.45,.89);   // o bêbado, na mesa
- // ponta descendo do teto sobre a sala
- drawParaAnim("tentacle-descend",452,110-(1-ease)*140,300,base*.85*ease,false,0,.75);
+ wrap(720,368,340,1.32,.17);   // o dono: uma ponta some atrás do tampo
+ wrap(838,410,300,1.85,.43);   // garota 1: ponta de baixo chega ao assoalho
+ wrap(912,414,290,-1.85,.67);  // garota 2: idem, encostada no balcão
+ wrap(302,448,280,1.45,.89);   // o bêbado: ponta de baixo chega ao assoalho
+ // subindo atrás do balcão, entre as garrafas: a base some atrás do
+ // tampo (recorte redesenhado abaixo) — nada pendurado do teto sem apoio
+ drawParaAnim("tentacle-rise",520,470-(330*ease)/2,330*Math.max(.05,ease),base*.85,false,0,.75);
  drawPara("eyes-cluster",468,168,175,base*.5*ease);
  // a base dos tentáculos some atrás do tampo do balcão
  if(BAR_COUNTER_IMG.complete&&BAR_COUNTER_IMG.naturalWidth){
-  ctx.save();ctx.globalAlpha=Math.min(1,ease+.25);ctx.imageSmoothingEnabled=false;
+  // Recorte só até antes das garotas (x<795): redesenhar o balcão inteiro
+  // por cima apagava as duas, que ficam NA FRENTE do balcão, à direita.
+  ctx.save();ctx.beginPath();ctx.rect(470,318,325,172);ctx.clip();
+  ctx.globalAlpha=Math.min(1,ease+.25);ctx.imageSmoothingEnabled=false;
   ctx.drawImage(BAR_COUNTER_IMG,470,318,490,172);ctx.restore();
  }
 }
@@ -2704,7 +2747,7 @@ function drawHallucinationEye(t){
  ctx.restore();
  // o olho é sprite: abre no escuro entre os postes e some no piscar dele
  const blink=Math.max(0,Math.min(1,1.15-Math.abs(Math.sin((t||0)/900))*0.35));
- drawPara("eye-large",x-VIEW_OFF,y,126,pulse*blink);
+ drawPara("eye-large",x,y,126,pulse*blink); // fora do translate: x já inclui VIEW_OFF
 }
 // Ilusões pós-exposição: olhos pequenos e pontas de tentáculo aparecem
 // nos lugares escuros e somem, sem nunca entrar no caderno (regra da
@@ -2713,7 +2756,7 @@ function drawHallucinationEye(t){
 // vêm mais espaçadas e mais fracas: o caderno segura a cabeça dele.
 const ILLUSION_SPOTS={
  street1:[["eye-pair",150,175,52],["eye-single",905,150,64],["tentacle-curl",6,430,150,1],["wisp",755,115,74]],
- street2:[["eye-pair",885,135,54],["eye-single",425,165,60],["tentacle-pair",26,300,165],["wisp",175,105,70]],
+ street2:[["eye-pair",885,135,54],["eye-single",425,165,60],["tentacle-pair",2,300,165],["wisp",175,105,70]],
  bar:[["eye-pair",115,145,50],["tentacle-curl",938,425,140]],
  // pensão e farmácia fora da lista de propósito: última luz e proteções
  // do farmacêutico são santuários — nem ilusão ambiente entra ali.
@@ -2758,15 +2801,25 @@ function drawPostFaintDarkness(){
  ctx.restore();
 }
 function render(t){
+ requestAnimationFrame(render); // agenda já: um erro de desenho nunca congela o jogo
+ try{renderFrame(t)}catch(e){console.error("Erro de render (jogo continua):",e)}
+}
+function renderFrame(t){
  const dt=Math.min(.04,(t-state.lastTime)/1000||0);updateCutscene(dt);updateHusband(dt);updatePlayer(dt);drawRoom(t);
  ctx.save();ctx.translate(VIEW_OFF,0);drawSignAnimations(t);drawWetTrail(t);drawSceneEntities(t);drawTraces(t);drawUvPoints(t);drawGlows(t);drawEdgeHints(t);ctx.restore();
  drawPostFaintDarkness();ctx.save();ctx.translate(VIEW_OFF,0);drawIllusions(t);drawSetPiece(t);ctx.restore();drawHallucinationEye(t);
- if(state.pendingBedroomCutscene&&!state.cutscene&&!state.dialogue&&!state.panel&&state.room==="bedroom")bedroomBlackLightCutscene();
- if(state.pendingHooded&&!state.cutscene&&!state.dialogue&&!state.panel){state.pendingHooded=false;hoodedScene()}
- if(state.pendingHallucination&&!state.cutscene&&!state.dialogue&&!state.panel&&!state.pendingHooded){state.pendingHallucination=false;hallucinationScene()}
- if(state.pendingSetPiece&&!state.cutscene&&!state.dialogue&&!state.panel&&!state.pendingHooded&&!state.pendingHallucination&&state.fade<0.05){const room=state.pendingSetPiece;state.pendingSetPiece=null;if(room===state.room)startSetPiece(room)}
+ // Pendências só disparam com a cena aberta (fade<0.05): nada acontece
+ // atrás do preto do carregamento/boot.
+ if(state.fade<0.05&&state.pendingBedroomCutscene&&!state.cutscene&&!state.dialogue&&!state.panel&&state.room==="bedroom")bedroomBlackLightCutscene();
+ if(state.fade<0.05&&state.pendingHooded&&!state.cutscene&&!state.dialogue&&!state.panel){state.pendingHooded=false;hoodedScene()}
+ if(state.fade<0.05&&state.pendingHallucination&&!state.cutscene&&!state.dialogue&&!state.panel&&!state.pendingHooded){state.pendingHallucination=false;hallucinationScene()}
+ if(state.pendingSetPiece&&!state.cutscene&&!state.dialogue&&!state.panel&&!state.pendingHooded&&!state.pendingHallucination&&state.fade<0.05){
+  const room=state.pendingSetPiece;
+  if(room!==state.room)state.pendingSetPiece=null; // changeRoom reavalia ao voltar
+  else if(startSetPiece(room))state.pendingSetPiece=null; // recusa não consome o evento
+ }
  if(state.fade>0){ctx.save();ctx.fillStyle="rgba(2,3,6,"+state.fade+")";ctx.fillRect(0,0,VIEW_W,H);ctx.restore()}
- state.lastTime=t;requestAnimationFrame(render);
+ state.lastTime=t;
 }
 const SAVE_VERSION=2;
 function save(){
@@ -2926,7 +2979,7 @@ function applyPreview(kind){
 function resetPrologue(){
  const wasPreview=state.preview,previewKind=state.previewKind;
  state.dialogueOnClose=null;state.dialogue=null;state.dialogueQueue=[];state.pendingSequences=[];state.pendingToast=null;
- state.cutscene=null;state.hooded=null;state.pendingHooded=false;state.pendingHallucination=false;state.hallucinationEye=false;state.setPiece=null;state.pendingSetPiece=null;state.halNextRollAt={};state.traceReveal=null;state.symbolsRevealed=false;state.symbolsAlpha=0;state.batonLit=false;state.pendingBedroomCutscene=false;state.casual=false;state.startled=false;state.expression=null;state.wifeExpression=null;state.fade=0;state.fadeTarget=0;
+ state.cutscene=null;state.cutsceneQueue=[];fadeGeneration++;state.hooded=null;state.pendingHooded=false;state.pendingHallucination=false;state.hallucinationEye=false;state.setPiece=null;state.pendingSetPiece=null;state.halNextRollAt={};state.traceReveal=null;state.symbolsRevealed=false;state.symbolsAlpha=0;state.batonLit=false;state.pendingBedroomCutscene=false;state.casual=false;state.startled=false;state.expression=null;state.wifeExpression=null;state.fade=0;state.fadeTarget=0;
  state.preview=false;state.previewKind=null;
  state.wifeAnim={x:480,y:512,dir:"south",mode:"idle",t:0,tx:480,ty:512,frame:0,frameT:0};
  $("dialogue").classList.add("hidden");$("dialogue-image").classList.add("hidden");closePanel();
@@ -2943,7 +2996,8 @@ function resetPrologue(){
   showToast("PRÉVIA REINICIADA · SAVE REAL INTACTO");
   return;
  }
- localStorage.removeItem("osussurro-save");
+ try{localStorage.removeItem("osussurro-save")}catch(e){console.warn("Não foi possível apagar o save:",e)}
+ clearTimeout(state.toastTimer);$("toast").classList.remove("visible");
  openRoomWithFade("living");
  showToast("A NOITE RECOMEÇOU");
  startPrologue();
@@ -2966,13 +3020,14 @@ if(state.story.afterFaint&&!state.story.hallucinationSeen&&(state.room==="street
 if(state.room==="bedroom"&&state.story.blackLight&&state.story.disappearanceSeen&&!state.story.afterFaint&&!state.preview)state.pendingBedroomCutscene=true;
 if(state.story.hasKey&&!state.story.hoodedSeen&&state.room==="street2")state.pendingHooded=true;
 if(!state.pendingHooded&&setPieceDue(state.room))state.pendingSetPiece=state.room;
+else if(!state.preview&&!state.pendingHooded&&rollHallucination(state.room))state.pendingSetPiece=state.room;
 if(!state.journal.length&&!state.preview)startPrologue();
 // Abertura atrás de fade: a cena só aparece com os assets do cômodo
 // inicial prontos (save pode começar em qualquer cômodo/fase).
 setRoomLabel(state.room);
 openRoomWithFade(state.room);
 canvas.addEventListener("pointerdown",e=>{
- if(state.panel||state.dialogue||state.cutscene)return;
+ if(state.panel||state.dialogue||state.cutscene||state.fade>0.05)return;
  const r=canvas.getBoundingClientRect();let x=(e.clientX-r.left)/r.width*VIEW_W-VIEW_OFF;const y=(e.clientY-r.top)/r.height*H;
  x=Math.max(-VIEW_OFF,Math.min(W+VIEW_OFF,x));
  const room=rooms[state.room];
@@ -2983,7 +3038,7 @@ canvas.addEventListener("pointerdown",e=>{
  if(o&&(OBJECT_EVENT_BY_ID[o.id]||o.triggers?.onInteract)){
   const target=approachPoint(o);
   if(!target){moveTo(x,y);return;}
-  if(Math.hypot(state.player.x-target.x,state.player.y-target.y)<34)interact(o);
+  if(Math.hypot(state.player.x-target.x,state.player.y-target.y)<34){stopPlayer();interact(o)}
   else moveTo(target.x,target.y,o);
   return;
  }
@@ -2996,9 +3051,9 @@ canvas.addEventListener("pointerdown",e=>{
 canvas.addEventListener("contextmenu",e=>e.preventDefault());
 document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});
 window.addEventListener("pagehide",save);
-window.addEventListener("keydown",e=>{if(e.key==="Escape"){closePanel();if(state.dialogue)closeDialogue()}});
+window.addEventListener("keydown",e=>{if(e.key==="Escape"){if(state.panel)closePanel();else if(state.dialogue)closeDialogue()}});
 // Gancho de teste (?test=1): expõe o sistema de alucinações para o
 // harness headless conferir chances, santuários e caderno intacto.
-if(new URLSearchParams(location.search).get("test")==="1")window.__osussurroTest={state,rollHallucination,hallucinationChance,startSetPiece,changeRoom,ILLUSION_SPOTS,HAL_CHANCE,fiveAmSetPieceDue,setPieceDue,isFiveAm,streetVisionLayout,hoodedScene,updateCutscene,closeDialogue,resetPrologue};
+if(new URLSearchParams(location.search).get("test")==="1")window.__osussurroTest={state,rollHallucination,hallucinationChance,startSetPiece,changeRoom,ILLUSION_SPOTS,HAL_CHANCE,fiveAmSetPieceDue,setPieceDue,isFiveAm,streetVisionLayout,hoodedScene,updateCutscene,closeDialogue,resetPrologue,startDinner,startNight,investigateNoise,bedroomBlackLightCutscene,talkBarOwner,transitionRoom,renderFrame,sequence,save,load};
 requestAnimationFrame(render);
 })();
