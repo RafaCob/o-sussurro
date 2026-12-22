@@ -138,7 +138,7 @@ const state={
 // Estado transitório do ato final (não vai para o save durante a fumaça):
 // fase da cena, mulheres libertadas e suas posições, inimigos, portal,
 // fumaça/luz/rachaduras/amanhecer para o desenho.
-function freshFinal(){return{phase:"hidden",freed:[false,false,false,false,false],positions:[null,null,null,null,null],gone:[false,false,false,false,false],freeing:null,smokeEndsAt:0,smokeDuration:34000,enemies:"ritual",portal:"open",light:0,cracks:0,dawn:0,shake:0,flash:0,fleeArmedUntil:0,pendingEndingCAt:0,ending:null,cityTaken:false,locked:false,collapse:0,meeting:false,helenaFollow:false,helenaMoving:false}}
+function freshFinal(){return{phase:"hidden",freed:[false,false,false,false,false],positions:[null,null,null,null,null],gone:[false,false,false,false,false],freeing:null,smokeEndsAt:0,smokeDuration:34000,enemies:"ritual",portal:"open",light:0,cracks:0,dawn:0,shake:0,tremor:0,dust:0,enemyFallStart:0,flash:0,fleeArmedUntil:0,pendingEndingCAt:0,ending:null,cityTaken:false,locked:false,collapse:0,meeting:false,helenaFollow:false,helenaMoving:false}}
 state.final=freshFinal();
 state.player.entity={id:"detective",kind:"character",properties:{role:"protagonist",age:32,occupation:"detetive particular",movement:"tap-to-walk",collisionAnchor:"feet"},flags:{controlled:true,arrivedHome:false,slept:false,wifeGone:false,heardNoise:false,enteredBedroom:false}};
 
@@ -1669,11 +1669,13 @@ function useNotebookSymbol(){
    ["DETETIVE","O caderno está quente. O símbolo na capa... ele está brilhando."],
    ["DETETIVE","(Tudo que eu anotei esta noite era verdade. Tudo que não anotei, era a minha cabeça. E isto aqui — isto é verdade.)"],
    ["DETETIVE","Então olha para isto."]]),
-  stepWait(2.6),
-  stepDo(()=>{state.final.enemies="down";state.final.portal="collapsed";state.final.phase="symbol";state.final.locked=false;
+  stepWait(1.15),
+  stepDo(()=>{state.final.enemies="falling";state.final.enemyFallStart=performance.now();state.final.portal="collapsed"}),
+  stepWait(2.35),
+  stepDo(()=>{state.final.enemies="down";state.final.phase="symbol";state.final.locked=false;
    addJournal("A luz do caderno","O símbolo desenhado na capa do caderno expandiu uma luz que cegou cultistas e criatura e fez o portal colapsar. Sem confronto. Agora, libertar as cinco.",null,"luz-caderno");save()}),
   stepDialogue([
-   ["NARRAÇÃO","A luz sai da capa do caderno como um amanhecer dentro da pedra. Os três encapuzados caem cobrindo os olhos. A criatura recua para a parede, tentáculos sobre os olhos espalhados pelo corpo. A fenda roxa se fecha como uma boca."],
+   ["NARRAÇÃO","A luz sai da capa do caderno como um amanhecer dentro da pedra. Os três encapuzados fraquejam em tempos diferentes, cobrindo os olhos, joelhos cedendo até desabarem no chão. A criatura recua cambaleando para a parede, tentáculos sobre os olhos espalhados pelo corpo, e tomba por último. A fenda roxa se fecha como uma boca."],
    ["DETETIVE","Funcionou. Meu Deus, funcionou. Helena — já vou. Uma a uma, todas vocês."]]),
   stepDo(()=>showToast("LIBERTE AS CINCO · TOQUE NAS CORRENTES"))
  ]);
@@ -1726,6 +1728,8 @@ function completeFreeWoman(i){
 function updateFinal(dt){
  const f=state.final,now=performance.now();
  if(f.shake>0)f.shake=Math.max(0,f.shake-dt);
+ if(f.tremor>0)f.tremor=Math.max(0,f.tremor-dt*.45);
+ if(f.dust>0)f.dust=Math.max(0,f.dust-dt*.28);
  if(f.flash>0)f.flash=Math.max(0,f.flash-dt*1.8);
  if(f.phase==="light")f.light=Math.min(1,f.light+dt/2.4);
  else if(f.light>0&&f.phase!=="epilogue")f.light=Math.max(0,f.light-dt*.25);
@@ -1775,7 +1779,9 @@ function finishEpilogue(letter){
  save();
  setTimeout(()=>{if(!state.dialogue&&!state.cutscene)openPanel("menu")},700);
 }
-function explosionFx(){state.final.shake=1.1;state.final.flash=1;state.final.cracks=1}
+function explosionFx(){const f=state.final;f.shake=1.25;f.tremor=1;f.dust=1;f.flash=1;f.cracks=0}
+function startTremor(intensity=1){const f=state.final;f.tremor=Math.max(f.tremor,intensity);f.dust=Math.max(f.dust,intensity);f.shake=Math.max(f.shake,.75*intensity)}
+function stepTremor(sec,intensity=1){let t=0,started=false;return dt=>{if(!started){started=true;startTremor(intensity)}t+=dt;if(t<sec)startTremor(intensity*(1-t/sec*.45));return t>=sec}}
 // Saída pelo portão + casa ruindo + encontro na farmácia (Rafael): eles
 // atravessam o portão, a casa desaba atrás, fade, e perto da farmácia a
 // dona da pensão e o farmacêutico esperam. Conversa rápida, fade, CONTINUA.
@@ -1834,17 +1840,18 @@ function gateCollapseSteps(letter){
  ];
 }
 function endingAExit(){
- const f=state.final;f.locked=true;f.cracks=.55;
+ const f=state.final;f.locked=true;f.cracks=0;
  runCutscene([
+  stepTremor(2.4,1),
   stepDialogue([
-   ["NARRAÇÃO","Com as cinco de pé, a casa começa a responder: um estalo fundo nas pedras, poeira caindo do teto, rachaduras nascendo nas paredes como veias."],
-   ["DETETIVE","Todo mundo para cima. Agora. Sem olhar para trás."]]),
-  stepFade(1,2.2),stepDo(()=>{changeRoom("finalHall");state.player.x=760;state.player.y=530;f.cracks=.8}),
-  stepFade(0,2.2),stepWait(1.1),
-  stepFade(1,2.2),stepDo(()=>{changeRoom("garden");state.player.x=250;state.player.y=510;f.dawn=1;f.cracks=1;f.positions=[{x:360,y:512},{x:455,y:515},{x:545,y:512},{x:635,y:515},{x:720,y:512}];f.gone=[false,false,false,false,false]}),
+   ["NARRAÇÃO","Com as cinco de pé, a casa começa a responder: um tremor forte sobe pelas pedras e a poeira cai do teto em cortinas finas."],
+   ["DETETIVE","Vamos sair daqui, a casa vai desabar. Todo mundo para cima. Agora. Sem olhar para trás."]]),
+  stepFade(1,2.2),stepDo(()=>{changeRoom("finalHall");state.player.x=760;state.player.y=530;startTremor(.85)}),
+  stepFade(0,2.2),stepTremor(1.4,.8),
+  stepFade(1,2.2),stepDo(()=>{changeRoom("garden");state.player.x=250;state.player.y=510;f.dawn=1;startTremor(.65);f.positions=[{x:360,y:512},{x:455,y:515},{x:545,y:512},{x:635,y:515},{x:720,y:512}];f.gone=[false,false,false,false,false]}),
   stepFade(0,1.6),
   stepDialogue([
-   ["NARRAÇÃO","O céu clareia sobre Blackmoor. Cinco mulheres vivas no jardim, respirando o ar frio. Atrás delas, a casa estala, trincando de cima a baixo."],
+   ["NARRAÇÃO","O céu clareia sobre Blackmoor. Cinco mulheres vivas no jardim, respirando o ar frio. Atrás delas, a casa treme e solta poeira de todas as juntas."],
    ["ESPOSA","Luke... o que era aquilo? O que aconteceu comigo?"],
    ["DETETIVE","Uma noite muito longa. Eu anotei tudo. Quando você quiser, eu conto — e o que eu não anotei, a gente esquece junto. Para o portão, todas. Agora."],
    ["NARRAÇÃO","Ninguém sabe se os encapuzados e a criatura escaparam dos escombros. Ele e Helena saíram marcados, a cabeça cheia de olhos que piscam nos cantos. Mas saíram. E a criança, um mês de vida escondida, sai com eles para o amanhecer."]]),
@@ -1862,7 +1869,7 @@ function endingB(){
    ["DETETIVE","Só ela. Meu Deus... só ela."],
    ["ESPOSA","Luke, as outras — a gente não pode—"],
    ["DETETIVE","A fumaça está acabando. Se eu ficar, ele pega nós dois. Corre, Helena. Corre!"]]),
-  stepDo(()=>{explosionFx()}),stepWait(1.0),
+  stepDo(()=>{explosionFx()}),stepTremor(1.5,1),stepDialogue([["DETETIVE","Vamos sair daqui, a casa vai desabar!"]]),
   stepFade(1,3.2),stepDo(()=>{changeRoom("garden");state.player.x=430;state.player.y=510;f.dawn=1;f.positions[0]={x:505,y:512};f.gone=[false,true,true,true,true]}),
   stepFade(0,1.4),
   stepDialogue([
@@ -1887,7 +1894,7 @@ function endingC(){
    ["ESPOSA","Você atravessou para salvar quem desse. Salva elas. E conta para a criança que a mãe dela— conta que eu esperei você chegar. Você chegou, Luke."]]),
   stepWalkDetective(228,512),
   stepDialogue([["DETETIVE","(O pavio. A pilastra. Se a casa cai, o ritual cai, ele cai. E ela... ela fica.)"]]),
-  stepDo(()=>{explosionFx();f.enemies="dead";f.portal="collapsed"}),stepWait(1.0),
+  stepDo(()=>{explosionFx();f.enemies="dead";f.portal="collapsed"}),stepTremor(1.5,1),stepDialogue([["DETETIVE","Vamos sair daqui, a casa vai desabar!"]]),
   stepFade(1,3.2),stepDo(()=>{changeRoom("garden");state.player.x=430;state.player.y=510;f.dawn=1;
    f.positions[1]={x:560,y:515};f.positions[2]={x:625,y:518};f.positions[3]={x:690,y:515};f.positions[4]={x:755,y:518};
    f.gone=[true,false,false,false,false]}),
@@ -2535,20 +2542,18 @@ function drawRoom(t){
   const dw=H*img.naturalWidth/img.naturalHeight;
   ctx.drawImage(img,(VIEW_W-dw)/2,0,dw,H);
  }else{ctx.fillStyle="#211f1d";ctx.fillRect(0,0,VIEW_W,H)}
- drawWallCracks();
+ drawBasementHairlineCracks();
 }
-// Rachaduras só nas paredes e atrás de todo mundo (Rafael: o trincado não
-// pode passar por cima dos personagens). Recorte por cômodo na área de
-// parede/fachada, desenhado logo sobre o fundo, antes das entidades.
-function drawWallCracks(){
+// Sem rachadura geral (Rafael): só fios orgânicos mínimos na parede do
+// porão durante o tremor, atrás de todo mundo. O desabamento é contado
+// pelo chacoalhão da tela + poeira caindo (drawFinalEffects).
+function drawBasementHairlineCracks(){
  const f=state.final;
- if(!(f.cracks>0)||!WALL_CRACKS.complete||!WALL_CRACKS.naturalWidth)return;
- const clips={garden:[150,30,810,430],finalHall:[0,0,960,462],library:[0,0,960,458],basement:[80,0,880,438]};
- const c=clips[state.room];if(!c)return;
- ctx.save();ctx.translate(VIEW_OFF,0);
- ctx.beginPath();ctx.rect(c[0],c[1],c[2],c[3]);ctx.clip();
- ctx.globalAlpha=.14+.34*f.cracks;ctx.imageSmoothingEnabled=false;
- ctx.drawImage(WALL_CRACKS,-VIEW_OFF,0,VIEW_W,H);
+ if(state.room!=="basement"||!(f.tremor>0.08))return;
+ ctx.save();ctx.translate(VIEW_OFF,0);ctx.beginPath();ctx.rect(90,20,850,400);ctx.clip();
+ ctx.strokeStyle="rgba(12,10,12,"+(.28*Math.min(1,f.tremor))+")";ctx.lineWidth=1.4;ctx.lineCap="round";
+ const cracks=[[[300,38],[318,92],[306,138],[330,190]],[[646,28],[632,84],[652,132],[640,176]],[[858,52],[842,104],[860,150]]];
+ cracks.forEach(pts=>{ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);pts.slice(1).forEach(q=>ctx.lineTo(q[0],q[1]));ctx.stroke()});
  ctx.restore();
 }
 function updatePlayer(dt){
@@ -2920,16 +2925,15 @@ for(let i=1;i<=3;i++)CULTIST_BACK.push(lazyImage("assets/source/character-frames
 // assada no cenário nem mulher flutuando) — pendura cada mulher pelos
 // pulsos e balança com ela a partir da âncora no teto.
 const RITUAL_CHAIN=lazyImage("assets/source/character-frames/ritual-chain.png?v=20261222p33",["ritual"]);
-const FREED_WOMEN=[];for(let i=1;i<=5;i++)FREED_WOMEN.push(lazyImage("assets/source/character-frames/captive/freed-0"+i+".png?v=20261222p37",["ritual"]));
+const FREED_WOMEN=[];for(let i=1;i<=5;i++)FREED_WOMEN.push(lazyImage("assets/source/character-frames/captive/freed-0"+i+".png?v=20261222p39",["ritual"]));
 // Caídos de verdade (Rafael: nada de sprite em pé virado no chão ainda
 // animando) e ciclos de fuga das libertadas: as de poucos meses correm,
 // as de mais meses andam rápido segurando a barriga.
 const FALLEN_CULTISTS=[],ESCAPE_WOMEN=[[],[],[],[],[]];
 for(let i=1;i<=3;i++)FALLEN_CULTISTS.push(lazyImage("assets/source/character-frames/fallen/cultist-fallen-"+i+".png?v=20261222p38",["ritual"]));
 const FALLEN_MONSTER=lazyImage("assets/source/character-frames/fallen/monster-fallen.png?v=20261222p38",["ritual"]);
-for(let i=1;i<=5;i++)for(let j=1;j<=4;j++)ESCAPE_WOMEN[i-1].push(lazyImage("assets/source/character-frames/captive/escape-"+i+"-"+j+".png?v=20261222p38",["ritual"]));
+for(let i=1;i<=5;i++)for(let j=1;j<=4;j++)ESCAPE_WOMEN[i-1].push(lazyImage("assets/source/character-frames/captive/escape-"+i+"-"+j+".png?v=20261222p39",["ritual"]));
 const SMOKE_CLOUD=lazyImage("assets/paranormal/smoke-cloud.png?v=20261222p37",["ritual"]);
-const WALL_CRACKS=lazyImage("assets/paranormal/wall-cracks.png?v=20261222p37",["ritual"]);
 const PLANTED_DYNAMITE=lazyImage("assets/items/dinamite.png?v=20261222p31",["ritual"]);
 function cultistFrame(t,offset){const seq=[0,1,2,1,3,1],c=Math.floor(((t+offset)%11.4)/1.9);return seq[c]}
 function monsterFrame(t){const seq=[0,0,1,2,2,1,3,1],c=Math.floor((t%12.8)/1.6);return seq[c]}
@@ -2937,37 +2941,101 @@ function monsterFrame(t){const seq=[0,0,1,2,2,1,3,1],c=Math.floor((t%12.8)/1.6);
 // respirando, cultistas nos sinais, monstro de guarda, portal soltando
 // agulhas roxas e o círculo brilhando no chão. Sem ações ainda — a cena
 // espera; o indicativo da pilastra só aparece com a dinamite no bolso.
+// Glow do portal/círculo (pesquisa de referências de glow 2D: camadas
+// aditivas, gradiente radial em camadas, partículas em espiral/motes e
+// bloom suave — implementação original, sem assets de risco duro).
+function softGlowEllipse(x,y,rx,ry,color,alpha){
+ if(alpha<=0.003)return;ctx.save();ctx.globalCompositeOperation="lighter";ctx.translate(x,y);ctx.scale(1,ry/rx);
+ const g=ctx.createRadialGradient(0,0,2,0,0,rx);
+ g.addColorStop(0,color.replace("A",String(alpha)));
+ g.addColorStop(.38,color.replace("A",String(alpha*.42)));
+ g.addColorStop(.72,color.replace("A",String(alpha*.13)));
+ g.addColorStop(1,color.replace("A","0"));
+ ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,rx,0,Math.PI*2);ctx.fill();ctx.restore();
+}
+function enemyFallProgress(delay,duration){
+ const f=state.final;
+ if(f.enemies==="down"||f.enemies==="dead")return 1;
+ if(f.enemies!=="falling"||!f.enemyFallStart)return 0;
+ const p=((performance.now()-f.enemyFallStart)/1000-delay)/duration;
+ return Math.max(0,Math.min(1,p));
+}
+const smooth01=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 function drawBasementTableau(t){
  const s=t/1000,entities=[];
- // Círculo do ritual brilhando/pulsando sobre o desenho do fundo.
+ // Círculo do ritual: glow em camadas aditivas, anéis suaves pulsando
+ // em fases desencontradas, dashes orbitando devagar e motes subindo.
  entities.push({sortY:452,draw:()=>{
-  const pulse=(state.final.portal==="collapsed"?.03:.16)+.09*Math.sin(s*2.1)*(state.final.portal==="collapsed"?.2:1);
-  ctx.save();ctx.globalCompositeOperation="lighter";
-  ctx.strokeStyle="rgba(175,110,255,"+(pulse+.12)+")";ctx.lineWidth=2.5;
-  ctx.beginPath();ctx.ellipse(605,455,195,36,0,0,Math.PI*2);ctx.stroke();
-  ctx.strokeStyle="rgba(150,90,255,"+pulse+")";ctx.lineWidth=1.5;
-  ctx.beginPath();ctx.ellipse(605,455,140,24,0,0,Math.PI*2);ctx.stroke();
-  const g=ctx.createRadialGradient(605,455,8,605,455,200);
-  g.addColorStop(0,"rgba(150,90,255,"+(pulse*.55)+")");g.addColorStop(1,"rgba(150,90,255,0)");
-  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(605,455,200,40,0,0,Math.PI*2);ctx.fill();
+  const collapsed=state.final.portal==="collapsed";
+  const base=collapsed?.025:.16+.055*Math.sin(s*2.1)+.03*Math.sin(s*3.7+1.3);
+  softGlowEllipse(605,455,230,52,"rgba(150,90,255,A)",base*1.15);
+  softGlowEllipse(605,455,165,38,"rgba(190,130,255,A)",base*.9);
+  ctx.save();ctx.globalCompositeOperation="lighter";ctx.lineCap="round";
+  [[195,36,2.6,.20,0],[158,28,1.8,.14,2.1],[118,20,1.4,.10,4.2]].forEach(([rx,ry,lw,a,ph])=>{
+   const pulse=collapsed?.12:1+.10*Math.sin(s*2.4+ph);
+   ctx.strokeStyle="rgba(196,142,255,"+(base*a*4*pulse)+")";ctx.lineWidth=lw;
+   ctx.shadowColor="rgba(165,90,255,.85)";ctx.shadowBlur=collapsed?2:9;
+   ctx.beginPath();ctx.ellipse(605,455,rx*pulse,ry*pulse,0,0,Math.PI*2);ctx.stroke();
+  });
+  // Dashes de energia orbitando o anel externo (sem risco duro: pontas
+  // redondas, alpha respirando, blur de bloom).
+  if(!collapsed)for(let i=0;i<14;i++){
+   const a=s*.55+i*(Math.PI*2/14),a2=a+.16;
+   ctx.strokeStyle="rgba(220,180,255,"+(.20+.16*Math.sin(s*3+i))+")";ctx.lineWidth=2.2;ctx.shadowBlur=8;
+   ctx.beginPath();ctx.ellipse(605,455,195,36,0,a,a2);ctx.stroke();
+  }
+  // Motes violetas subindo do círculo.
+  if(!collapsed)for(let i=0;i<22;i++){
+   const seed=Math.abs(Math.sin(i*91.7)*24634.63)%1,ph=(s*(.12+seed*.16)+seed)%1;
+   const ang=seed*Math.PI*2,rr=35+seed*145;
+   const x=605+Math.cos(ang)*rr+Math.sin(s*1.7+i)*5,y=455+Math.sin(ang)*rr*.18-ph*74;
+   ctx.fillStyle="rgba(216,175,255,"+(.5*(1-ph)) +")";ctx.shadowColor="rgba(170,95,255,.9)";ctx.shadowBlur=6;
+   ctx.beginPath();ctx.arc(x,y,1.3+seed*1.7,0,Math.PI*2);ctx.fill();
+  }
   ctx.restore();
  }});
- // Portal: brilho respirando + agulhas roxas saindo da fenda e sumindo.
+ // Portal: núcleo + halo em camadas, rim wobbling de energia, partículas
+ // em espiral entrando no vórtice e agulhas/motes escapando — bloom
+ // suave aditivo, fiel ao roxo pixel-art do jogo.
  entities.push({sortY:453,draw:()=>{
-  const pulse=(state.final.portal==="collapsed"?.02:state.final.portal==="complete"?.38:.20)+.08*Math.sin(s*1.7);
-  ctx.save();ctx.globalCompositeOperation="lighter";
-  const g=ctx.createRadialGradient(975,268,6,975,268,120);
-  g.addColorStop(0,"rgba(190,120,255,"+pulse+")");g.addColorStop(1,"rgba(190,120,255,0)");
-  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(975,268,66,132,0,0,Math.PI*2);ctx.fill();
-  for(let i=0;i<26;i++){
-   const seed=Math.abs(Math.sin(i*127.1)*43758.5453)%1,seed2=Math.abs(Math.sin(i*311.7)*12543.123)%1;
-   const ph=(s*(.25+seed*.35)+seed2)%1;
-   const ang=seed*Math.PI*2,dist=18+ph*95;
-   const x=975+Math.cos(ang)*dist*.62,y=268+Math.sin(ang)*dist*1.25-ph*22;
-   const len=5+seed*11,dx=Math.cos(ang)*len*.62,dy=Math.sin(ang)*len*1.25-3;
-   ctx.strokeStyle="rgba(205,150,255,"+(0.75*(1-ph)*(0.4+seed*.6))+")";
-   ctx.lineWidth=1.4;ctx.shadowColor="rgba(170,90,255,.9)";ctx.shadowBlur=5;
-   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+dx,y+dy);ctx.stroke();
+  const collapsed=state.final.portal==="collapsed",complete=state.final.portal==="complete";
+  const breathe=collapsed?.018:(complete?.34:.20)+.045*Math.sin(s*1.7)+.025*Math.sin(s*2.9+1);
+  softGlowEllipse(975,268,150,190,"rgba(145,80,255,A)",breathe*.85);
+  softGlowEllipse(975,268,96,142,"rgba(185,120,255,A)",breathe);
+  softGlowEllipse(975,268,52,96,"rgba(225,190,255,A)",breathe*.75);
+  ctx.save();ctx.globalCompositeOperation="lighter";ctx.lineCap="round";
+  if(!collapsed){
+   // Rim de energia oscilando (raio varia com ângulo+tempo).
+   for(const [scale,lw,alpha,ph] of [[1,3,.34,0],[.82,2,.22,2.4],[1.16,1.6,.14,4.1]]){
+    ctx.strokeStyle="rgba(214,170,255,"+alpha+")";ctx.lineWidth=lw;
+    ctx.shadowColor="rgba(170,90,255,.95)";ctx.shadowBlur=12;
+    ctx.beginPath();
+    for(let i=0;i<=44;i++){
+     const a=i/44*Math.PI*2,wob=1+.035*Math.sin(a*5+s*2.6+ph)+.02*Math.sin(a*9-s*3.4+ph);
+     const x=975+Math.cos(a)*58*scale*wob,y=268+Math.sin(a)*122*scale*wob;
+     i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+    }
+    ctx.closePath();ctx.stroke();
+   }
+   // Partículas em espiral sendo puxadas para o centro do vórtice.
+   for(let i=0;i<30;i++){
+    const seed=Math.abs(Math.sin(i*127.1)*43758.5453)%1,seed2=Math.abs(Math.sin(i*311.7)*12543.123)%1;
+    const ph=(s*(.10+seed*.12)+seed2)%1; // 0 fora -> 1 centro
+    const ang=seed*Math.PI*2+ph*4.4,dist=1-ph;
+    const x=975+Math.cos(ang)*62*dist,y=268+Math.sin(ang)*128*dist;
+    ctx.fillStyle="rgba(226,195,255,"+(.16+.55*ph)+")";
+    ctx.shadowColor="rgba(175,95,255,.95)";ctx.shadowBlur=7;
+    ctx.beginPath();ctx.arc(x,y,.9+ph*1.8,0,Math.PI*2);ctx.fill();
+   }
+   // Agulhas escapando, com cauda curta e ponta arredondada.
+   for(let i=0;i<18;i++){
+    const seed=Math.abs(Math.sin(i*157.3)*32145.67)%1,seed2=Math.abs(Math.sin(i*271.9)*9876.54)%1;
+    const ph=(s*(.22+seed*.30)+seed2)%1,ang=seed*Math.PI*2,dist=20+ph*88;
+    const x=975+Math.cos(ang)*dist*.62,y=268+Math.sin(ang)*dist*1.22-ph*20;
+    const len=6+seed*10,dx=Math.cos(ang)*len*.62,dy=Math.sin(ang)*len*1.22-3;
+    ctx.strokeStyle="rgba(214,170,255,"+(.65*(1-ph)) +")";ctx.lineWidth=1.7;ctx.shadowBlur=8;
+    ctx.beginPath();ctx.moveTo(x-dx*.45,y-dy*.45);ctx.lineTo(x+dx,y+dy);ctx.stroke();
+   }
   }
   ctx.restore();
  }});
@@ -3019,16 +3087,20 @@ function drawBasementTableau(t){
   const x=830,baseY=518;
   ctx.save();ctx.fillStyle="#0b1010bb";ctx.beginPath();ctx.ellipse(x,baseY,52,8,0,0,Math.PI*2);ctx.fill();ctx.restore();
   ctx.save();ctx.imageSmoothingEnabled=false;
-  if(state.final.enemies==="down"||state.final.enemies==="dead"){
-   // Desmaiado/morto de verdade: sprite deitado, sem animação de guarda.
+  const fall=enemyFallProgress(.55,1.65),fe=smooth01(fall);
+  if(fall<1){
+   // Cambaleia: recua, inclina e afunda antes de tombar (nada de troca seca).
+   const img=MONSTER[monsterFrame(s)];if(!img||!img.complete||!img.naturalWidth){ctx.restore();return}
+   const h=360*(1+Math.sin(s*.8)*0.003)*(1-fe*.34),wd=h*(img.naturalWidth/img.naturalHeight);
+   ctx.save();ctx.translate(x+fe*34,baseY+fe*8);ctx.rotate(fe*.30);
+   ctx.globalAlpha=1-smooth01((fall-.55)/.45)*.92;
+   ctx.drawImage(img,-wd/2,-h,wd,h);ctx.restore();
+  }
+  if(fall>0){
    const img=FALLEN_MONSTER;
    if(img.complete&&img.naturalWidth){const w=340,h=w*(img.naturalHeight/img.naturalWidth);
-    ctx.globalAlpha=state.final.enemies==="dead"?.8:.95;
-    ctx.drawImage(img,x-w/2,baseY-h+6,w,h);}
-  }else{
-   const img=MONSTER[monsterFrame(s)];if(!img||!img.complete||!img.naturalWidth){ctx.restore();return}
-   const h=360*(1+Math.sin(s*.8)*0.003),wd=h*(img.naturalWidth/img.naturalHeight);
-   ctx.drawImage(img,x-wd/2,baseY-h,wd,h);
+    ctx.globalAlpha=(state.final.enemies==="dead"?.8:.95)*smooth01((fall-.38)/.55);
+    ctx.drawImage(img,x-w/2+18,baseY-h+6+ (1-fe)*10,w,h);}
   }
   ctx.restore();
  }});
@@ -3047,18 +3119,24 @@ function drawBasementTableau(t){
    if(state.final.enemies==="escaped")return;
    ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(d.x,d.baseY,22,5.5,0,0,Math.PI*2);ctx.fill();ctx.restore();
    ctx.save();ctx.imageSmoothingEnabled=false;
-   if(state.final.enemies==="down"||state.final.enemies==="dead"){
-    const img=FALLEN_CULTISTS[i];
-    if(img&&img.complete&&img.naturalWidth){const w=225,h=w*(img.naturalHeight/img.naturalWidth);
-     ctx.globalAlpha=state.final.enemies==="dead"?.78:.95;
-     if(i===1){ctx.translate(d.x,d.baseY);ctx.scale(-1,1);ctx.drawImage(img,-w/2,-h+4,w,h)}
-     else ctx.drawImage(img,d.x-w/2,d.baseY-h+4,w,h);}
-   }else{
+   const delays=[0,.28,.52],dirs=[-1,1,-1];
+   const fall=enemyFallProgress(delays[i],1.25),fe=smooth01(fall);
+   if(fall<1){
     const fi=d.seq?d.seq[Math.floor(((s+d.off)%11.4)/1.9)]:cultistFrame(s,d.off);
     const img=d.frames[fi];if(!img||!img.complete||!img.naturalWidth){ctx.restore();return}
-    const h=d.h*(1+Math.sin(s*1.15+d.off)*0.003),wd=h*(img.naturalWidth/img.naturalHeight);
-    if(d.flip){ctx.translate(d.x,d.baseY);ctx.scale(-1,1);ctx.drawImage(img,-wd/2,-h,wd,h)}
-    else ctx.drawImage(img,d.x-wd/2,d.baseY-h,wd,h);
+    const h=d.h*(1+Math.sin(s*1.15+d.off)*0.003)*(1-fe*.38),wd=h*(img.naturalWidth/img.naturalHeight);
+    ctx.save();ctx.translate(d.x+dirs[i]*fe*20,d.baseY+fe*5);ctx.rotate(dirs[i]*fe*.34);
+    ctx.globalAlpha=1-smooth01((fall-.5)/.5)*.94;
+    if(d.flip)ctx.scale(-1,1);
+    ctx.drawImage(img,-wd/2,-h,wd,h);ctx.restore();
+   }
+   if(fall>0){
+    const img=FALLEN_CULTISTS[i];
+    if(img&&img.complete&&img.naturalWidth){const w=225,h=w*(img.naturalHeight/img.naturalWidth);
+     ctx.globalAlpha=(state.final.enemies==="dead"?.78:.95)*smooth01((fall-.35)/.55);
+     const fx=d.x+dirs[i]*14,fy=d.baseY-h+4+(1-fe)*8;
+     if(i===1){ctx.save();ctx.translate(fx,d.baseY);ctx.scale(-1,1);ctx.drawImage(img,-w/2,-h+4+(1-fe)*8,w,h);ctx.restore()}
+     else ctx.drawImage(img,fx-w/2,fy,w,h);}
    }
    ctx.restore();
   }});
@@ -3662,6 +3740,20 @@ function drawFinalEffects(t){
   drawWait(OWNER_IDLE,700,512,158,0);
   drawWait(PHARMACIST_IDLE,782,512,162,5);
  }
+ // Poeira caindo do teto durante tremor/desabamento.
+ if(f.dust>0.03&&["basement","finalHall","library","garden"].includes(state.room)){
+  ctx.save();
+  for(let i=0;i<90;i++){
+   const seed=Math.abs(Math.sin(i*127.1)*43758.5453)%1,seed2=Math.abs(Math.sin(i*311.7)*12543.123)%1;
+   const fall=((s*(.10+seed*.16)+seed2)%1);
+   const x=-VIEW_OFF+seed*(VIEW_W+80)+Math.sin(s*1.4+i)*9,y=fall*(H+30)-15;
+   ctx.fillStyle="rgba(214,198,170,"+(.34*f.dust*(1-fall*.55)) +")";
+   ctx.beginPath();ctx.arc(x,y,.8+seed*2.1,0,Math.PI*2);ctx.fill();
+   if(i%3===0){ctx.strokeStyle="rgba(214,198,170,"+(.16*f.dust)+")";ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(x,y-9-seed*14);ctx.lineTo(x+Math.sin(s+i)*2,y);ctx.stroke();}
+  }
+  ctx.restore();
+ }
  if(f.cityTaken&&state.room==="street1"){
   // Cidade tomada (Final D): tentáculos do chão e olhos nas janelas.
   drawParaAnim("tentacle-rise",250,492,190,.8,false,0,s);
@@ -3701,8 +3793,13 @@ function render(t){
  try{renderFrame(t)}catch(e){console.error("Erro de render (jogo continua):",e)}
 }
 function renderFrame(t){
- const dt=Math.min(.04,(t-state.lastTime)/1000||0);updateCutscene(dt);updateHusband(dt);updatePlayer(dt);updateFinal(dt);drawRoom(t);
+ const dt=Math.min(.04,(t-state.lastTime)/1000||0);updateCutscene(dt);updateHusband(dt);updatePlayer(dt);updateFinal(dt);
+ ctx.save();
+ const tremor=Math.max(state.final.tremor||0,(state.final.shake||0)*.8);
+ if(tremor>0.01)ctx.translate(Math.sin(t*.055)*7*tremor+Math.sin(t*.131)*3*tremor,Math.cos(t*.047)*5*tremor+Math.sin(t*.097)*2*tremor);
+ drawRoom(t);
  ctx.save();ctx.translate(VIEW_OFF,0);drawSignAnimations(t);drawWetTrail(t);drawSceneEntities(t);drawTraces(t);drawUvPoints(t);drawGlows(t);drawEdgeHints(t);ctx.restore();
+ ctx.restore();
  drawPostFaintDarkness();ctx.save();ctx.translate(VIEW_OFF,0);drawIllusions(t);drawSetPiece(t);ctx.restore();drawHallucinationEye(t);drawFinalEffects(t);
  // Pendências só disparam com a cena aberta (fade<0.05): nada acontece
  // atrás do preto do carregamento/boot.
@@ -4005,6 +4102,6 @@ window.addEventListener("pagehide",save);
 window.addEventListener("keydown",e=>{if(e.key==="Escape"){if(state.panel)closePanel();else if(state.dialogue)closeDialogue()}});
 // Gancho de teste (?test=1): expõe o sistema de alucinações para o
 // harness headless conferir chances, santuários e caderno intacto.
-if(new URLSearchParams(location.search).get("test")==="1")window.__osussurroTest={state,rollHallucination,hallucinationChance,startSetPiece,changeRoom,ILLUSION_SPOTS,HAL_CHANCE,fiveAmSetPieceDue,setPieceDue,isFiveAm,streetVisionLayout,hoodedScene,updateCutscene,closeDialogue,resetPrologue,startDinner,startNight,investigateNoise,bedroomBlackLightCutscene,talkBarOwner,transitionRoom,renderFrame,sequence,save,load,interact,rooms,walkable,findPath,drawBasementTableau,cultistFrame,monsterFrame,plantDynamite,useNotebookSymbol,throwSmokeBomb,freeWoman,completeFreeWoman,updateFinal,updatePlayer,endingB,endingC,endingD,endingAExit,returnToGate,setupPharmacyMeeting,pharmacyMeetingLines,gateCollapseSteps,drawWallCracks,freedCount,inspectBasementStairs,inspectRitualChains,openPanel};
+if(new URLSearchParams(location.search).get("test")==="1")window.__osussurroTest={state,rollHallucination,hallucinationChance,startSetPiece,changeRoom,ILLUSION_SPOTS,HAL_CHANCE,fiveAmSetPieceDue,setPieceDue,isFiveAm,streetVisionLayout,hoodedScene,updateCutscene,closeDialogue,resetPrologue,startDinner,startNight,investigateNoise,bedroomBlackLightCutscene,talkBarOwner,transitionRoom,renderFrame,sequence,save,load,interact,rooms,walkable,findPath,drawBasementTableau,cultistFrame,monsterFrame,plantDynamite,useNotebookSymbol,throwSmokeBomb,freeWoman,completeFreeWoman,updateFinal,updatePlayer,endingB,endingC,endingD,endingAExit,returnToGate,setupPharmacyMeeting,pharmacyMeetingLines,gateCollapseSteps,drawBasementHairlineCracks,freedCount,inspectBasementStairs,inspectRitualChains,openPanel};
 requestAnimationFrame(render);
 })();
