@@ -2203,6 +2203,17 @@ function drawSceneEntities(t){
    ctx.restore();
   }});
  }
+ else if(state.setPiece&&state.setPiece.kneel){
+  // Desespero da visão: de joelhos, mãos na cabeça, casaco no chão.
+  const h=174*depth*detectiveScale()*.70;
+  entities.push({sortY:p.y,draw:()=>{
+   const img=LUKE_KNEEL;if(!img.complete||!img.naturalWidth)return;
+   const tremble=Math.sin(performance.now()/90)*.8;
+   const w=h*(img.naturalWidth/img.naturalHeight);
+   ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(p.x,p.y,24*depth,6*depth,0,0,Math.PI*2);ctx.fill();ctx.restore();
+   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,p.x-w/2+tremble,p.y-h,w,h);ctx.restore();
+  }});
+ }
  else if(!p.moving){
   const exprImg=activeExpression();const img=exprImg&&exprImg.complete&&exprImg.naturalWidth?exprImg:idleImage(),h=174*depth*detectiveScale();
   entities.push({sortY:p.y,draw:()=>{
@@ -2311,8 +2322,30 @@ PARA["drag-trail"]=lazyImage("assets/paranormal/drag-trail.png?v=20261222p22",["
 ["tentacle-rise","tentacle-descend","tentacle-cluster","sky-mass","body-fallen-1","body-fallen-2","helena-absence","eyes-cluster"].forEach(k=>{
  PARA[k]=lazyImage("assets/paranormal/"+k+".png?v=20261222p24",["hallucinations"]);
 });
-function drawPara(key,x,y,h,alpha,flip,rot){
- const img=PARA[key];if(!img||!img.complete||!img.naturalWidth||alpha<=0.003)return;
+// Quadros animados das visões das 5h (Rafael, 2026-12-22): os tentáculos
+// não podem só piscar e sumir — eles se mexem. Seis quadros por sprite,
+// gerados por deformação progressiva dos sprites aprovados (a ponta curva,
+// agarra e se contorce; as ventosas acompanham), cruzados em fade no
+// desenho para o ciclo ficar suave. Mesmo grupo lazy pós-desmaio.
+const PARA_ANIM={};
+["tentacle-rise","tentacle-descend","tentacle-cluster","sky-mass"].forEach(k=>{
+ PARA_ANIM[k]=[];
+ for(let i=1;i<=6;i++)PARA_ANIM[k].push(lazyImage("assets/paranormal/"+k+"-anim-"+i+".png?v=20261222p26",["hallucinations"]));
+});
+// Luke de joelhos, mãos na cabeça: o desespero da visão da rua tomada,
+// gerado a partir dos sprites dele no jogo (identidade/paleta conferidas).
+const LUKE_KNEEL=lazyImage("assets/source/character-frames/detective/kneel-despair.png?v=20261222p26",["hallucinations"]);
+function drawPara(key,x,y,h,alpha,flip,rot){drawParaImg(PARA[key],x,y,h,alpha,flip,rot)}
+// Tentáculo animado: quadro atual + próximo em fade cruzado, com fase
+// própria por instância para não se mexerem todos juntos.
+function drawParaAnim(key,x,y,h,alpha,flip,rot,phase){
+ const frames=PARA_ANIM[key];if(!frames||alpha<=0.003)return;
+ const pos=((performance.now()/240+(phase||0)*6)%6+6)%6,i=Math.floor(pos),f=pos-i;
+ drawParaImg(frames[i],x,y,h,alpha*(1-f*.55),flip,rot);
+ drawParaImg(frames[(i+1)%6],x,y,h,alpha*f*.55,flip,rot);
+}
+function drawParaImg(img,x,y,h,alpha,flip,rot){
+ if(!img||!img.complete||!img.naturalWidth||alpha<=0.003)return;
  const w=h*(img.naturalWidth/img.naturalHeight);
  ctx.save();ctx.globalAlpha=Math.min(1,alpha);ctx.imageSmoothingEnabled=true;
  ctx.translate(x,y);if(rot)ctx.rotate(rot);if(flip)ctx.scale(-1,1);
@@ -2458,8 +2491,45 @@ function startSetPiece(room){
  if(def.once5h&&(seen||!isFiveAm()))return; // rua/bar: uma vez só, só às 5h
  state.story[def.flag]=true;save(); // flag no início: fechar a aba não repete a estreia
  setExpression("fear",30);
- state.setPiece={kind,room,start:performance.now(),ending:0};
+ state.setPiece={kind,room,start:performance.now(),ending:0,kneel:false,grow:0};
+ if(def.once5h){halCutscene(kind,def);return}
  sequence(seen&&def.again?def.again:def.first,()=>{if(state.setPiece)state.setPiece.ending=performance.now()},{defer:true});
+}
+// Rua e bar às 5h são CUTSCENE (Rafael, 2026-12-22): sem jogabilidade
+// durante a visão. O monstro vem por trás dos prédios, os tentáculos
+// animados agarram as fachadas e sobem da rua se contorcendo; Luke cai
+// de joelhos em desespero — e de repente tudo volta, ele em pé, a rua
+// normal. No bar, os tentáculos saem de trás do balcão e enrolam as
+// pessoas, com corpos no chão, até a risada viva cortar a cena.
+// Input travado pelo sistema de cutscene; reset limpa setPiece+cutscene.
+function halCutscene(kind,def){
+ const p=state.player;p.path=[];p.moving=false;p.dir="south";
+ const sp=state.setPiece;
+ const growStep=sec=>{let t=0;return dt=>{t+=dt;sp.grow=Math.min(1,t/sec);return t>=sec}};
+ const snap=()=>{sp.kneel=false;sp.grow=0;sp.ending=performance.now()-1500;setExpression("exhausted",18)};
+ if(kind==="street"){
+  runCutscene([
+   growStep(2.8),
+   stepDialogue([def.first[0]]),
+   stepDo(()=>{sp.kneel=true}),
+   stepWait(1.7),
+   stepDialogue([def.first[1]]),
+   stepFade(1,7),stepDo(snap),stepFade(0,3.2),
+   stepDialogue([def.first[2]]),
+   stepDo(()=>{state.setPiece=null})
+  ]);
+ }else{
+  runCutscene([
+   growStep(2.6),
+   stepDialogue([def.first[0]]),
+   stepDo(()=>{sp.kneel=true}),
+   stepWait(1.5),
+   stepDialogue([def.first[1]]),
+   stepFade(1,7),stepDo(snap),stepFade(0,3.2),
+   stepDialogue([def.first[2]]),
+   stepDo(()=>{state.setPiece=null})
+  ]);
+ }
 }
 // Composições por cômodo: [sprite,x,y,altura,alpha,flip,rotação]
 const HAL_SCENES={
@@ -2476,14 +2546,72 @@ function drawSetPiece(t){
  let env=fadeIn;
  if(sp.ending){
   env=Math.min(env,Math.max(0,1-(now-sp.ending)/1600));
-  if(env<=0){state.setPiece=null;return}
+  if(env<=0){if(!sp.kneel&&sp.grow===0&&!state.cutscene)state.setPiece=null;return}
  }
  const breathe=.92+.08*Math.sin(now/700);
  const base=env*breathe*(state.story.symbolDrawn?.58:.84);
+ if(sp.kind==="street"){drawStreetVision(sp,base,now);return}
+ if(sp.kind==="bar"){drawBarVision(sp,base,now);return}
  (HAL_SCENES[sp.room]||[]).forEach(([key,x,y,h,a,flip,rot],i)=>{
   const sway=Math.sin(now/1100+i*1.7)*4;
   drawPara(key,x+sway,y,h,base*a,flip,rot||0);
  });
+}
+// A cidade tomada: a massa de olhos e os tentáculos gigantes vêm POR
+// TRÁS dos prédios (recortados na linha dos telhados), as pontas descem
+// NA FRENTE das fachadas agarrando janelas e esquinas, e tentáculos
+// sobem da rua se contorcendo. Tudo animado, roxo da identidade do jogo.
+function drawStreetVision(sp,base,now){
+ const g=sp.grow,ease=g*g*(3-2*g);
+ const roofY=sp.room==="street1"?104:64;
+ // véu da visão: a noite ganha um fundo roxo doente
+ ctx.save();ctx.fillStyle="rgba(26,10,44,"+(.34*base*ease)+")";ctx.fillRect(-VIEW_OFF,0,VIEW_W,H);ctx.restore();
+ // atrás dos prédios: só o que passa da linha do telhado aparece
+ ctx.save();ctx.beginPath();ctx.rect(-VIEW_OFF,0,VIEW_W,roofY+26);ctx.clip();
+ drawParaAnim("sky-mass",480,86-(1-ease)*70,330,base*.95*ease,false,0,.13);
+ drawParaAnim("tentacle-rise",150,300-(1-ease)*160,470,base*.9*ease,false,0,.31);
+ drawParaAnim("tentacle-rise",822,300-(1-ease)*160,470,base*.9*ease,true,0,.57);
+ drawParaAnim("tentacle-cluster",480,330-(1-ease)*150,430,base*.75*ease,false,0,.83);
+ ctx.restore();
+ // agarrando as fachadas: descem do telhado e enrolam na frente
+ const grip=(x,h,flip,phase)=>drawParaAnim("tentacle-descend",x,(h/2-30)-(1-ease)*(h*.72),h,base*.94*ease,flip,0,phase);
+ if(sp.room==="street1"){grip(196,400,false,.21);grip(618,430,true,.47);grip(872,380,false,.71)}
+ else{grip(168,430,false,.21);grip(520,400,true,.47);grip(806,440,false,.71)}
+ // subindo da rua, se contorcendo entre as pedras
+ const rise=(x,baseY,h,flip,phase)=>drawParaAnim("tentacle-rise",x,baseY-(h*ease)/2,h*Math.max(.05,ease),base*.92,flip,0,phase);
+ const gy=sp.room==="street1"?486:512;
+ rise(96,gy,270,false,.37);rise(884,gy,300,true,.63);
+ drawParaAnim("tentacle-cluster",716,gy-(230*ease)/2,230*Math.max(.05,ease),base*.85,true,0,.91);
+ // olhos na massa e nas janelas escuras
+ drawPara("eyes-cluster",480,64-(1-ease)*50,150,base*.55*ease);
+}
+// O bar tomado: tentáculos saem de trás do balcão (a base some atrás do
+// tampo), enrolam o dono e as garotas, um alcança o bêbado na mesa, e há
+// corpos caídos no chão. No snap, todo mundo vivo e sem perceber nada.
+function drawBarVision(sp,base,now){
+ const g=sp.grow,ease=g*g*(3-2*g);
+ ctx.save();ctx.fillStyle="rgba(26,10,44,"+(.30*base*ease)+")";ctx.fillRect(-VIEW_OFF,0,VIEW_W,H);ctx.restore();
+ // corpos no chão entre as mesas
+ drawPara("body-fallen-1",360,498,58,base*.9*ease);
+ drawPara("body-fallen-2",628,504,54,base*.85*ease,true);
+ drawPara("body-fallen-1",520,516,50,base*.7*ease,true);
+ // saindo de trás do balcão, subindo pelas garrafas
+ drawParaAnim("tentacle-cluster",612,352-(1-ease)*120,330,base*.9*ease,false,0,.29);
+ drawParaAnim("tentacle-rise",884,470-(300*ease)/2,300*Math.max(.05,ease),base*.88,true,0,.53);
+ // enrolando as pessoas: tentáculo deitado sobre o torso de cada um
+ const wrap=(x,y,len,rot,phase)=>drawParaAnim("tentacle-descend",x,y,len*Math.max(.05,ease),base*.95*ease,false,rot,phase);
+ wrap(720,352,300,1.32,.17);   // o dono, atrás do balcão
+ wrap(838,392,260,1.85,.43);   // garota 1
+ wrap(912,398,250,-1.85,.67);  // garota 2
+ wrap(302,430,240,1.45,.89);   // o bêbado, na mesa
+ // ponta descendo do teto sobre a sala
+ drawParaAnim("tentacle-descend",452,110-(1-ease)*140,300,base*.85*ease,false,0,.75);
+ drawPara("eyes-cluster",468,168,175,base*.5*ease);
+ // a base dos tentáculos some atrás do tampo do balcão
+ if(BAR_COUNTER_IMG.complete&&BAR_COUNTER_IMG.naturalWidth){
+  ctx.save();ctx.globalAlpha=Math.min(1,ease+.25);ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(BAR_COUNTER_IMG,470,318,490,172);ctx.restore();
+ }
 }
 // Bordas da rua: um respiro de luz quente na calçada e uma setinha
 // fantasma indicam a saída (esquerda do trecho 1 = voltar para casa, em
@@ -2817,6 +2945,6 @@ window.addEventListener("pagehide",save);
 window.addEventListener("keydown",e=>{if(e.key==="Escape"){closePanel();if(state.dialogue)closeDialogue()}});
 // Gancho de teste (?test=1): expõe o sistema de alucinações para o
 // harness headless conferir chances, santuários e caderno intacto.
-if(new URLSearchParams(location.search).get("test")==="1")window.__osussurroTest={state,rollHallucination,hallucinationChance,startSetPiece,changeRoom,ILLUSION_SPOTS,HAL_CHANCE,fiveAmSetPieceDue,isFiveAm,hoodedScene};
+if(new URLSearchParams(location.search).get("test")==="1")window.__osussurroTest={state,rollHallucination,hallucinationChance,startSetPiece,changeRoom,ILLUSION_SPOTS,HAL_CHANCE,fiveAmSetPieceDue,isFiveAm,hoodedScene,updateCutscene,closeDialogue,resetPrologue};
 requestAnimationFrame(render);
 })();
