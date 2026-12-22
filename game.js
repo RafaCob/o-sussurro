@@ -272,7 +272,11 @@ basement:{name:"A CASA ABANDONADA · SUBSOLO",walk:{x:0,y:462,w:960,h:63},walkab
 {id:"basementStairs",type:"door",x:45,y:300,touchX:45,touchY:505,touchRect:{x:-20,y:60,w:130,h:445},touchPriority:1,r:44,label:"Escada para o hall",hitRadius:74,touchRadius:52,hintX:60,hintY:505,approach:{mode:"nearest_walkable",radius:55}},
 {id:"ritualPillar",type:"environment",x:305,y:270,touchRect:{x:215,y:0,w:185,h:500},touchPriority:-1,r:52,label:"Pilastra de pedra",hitRadius:84,hintX:305,hintY:510,approach:{mode:"floor_front",radius:90}},
 {id:"ritualCircle",type:"floor_clue",x:660,y:455,touchX:660,touchY:500,touchRect:{x:470,y:420,w:390,h:80},touchPriority:-1,r:52,label:"Círculo do ritual",hitRadius:88,touchRadius:60,hintX:660,hintY:505,approach:{mode:"nearest_walkable",radius:80}},
-{id:"ritualChains",type:"environment",x:680,y:180,touchRect:{x:535,y:0,w:300,h:350},r:52,label:"Correntes penduradas",hitRadius:88,hintX:680,hintY:505,approach:{mode:"floor_front",radius:90}},
+{id:"ritualChain1",type:"environment",x:560,y:230,touchRect:{x:529,y:0,w:62,h:460},touchPriority:2,r:40,label:"Mulher nas correntes",hitRadius:70,hintX:560,hintY:505,approach:{mode:"floor_front",radius:90}},
+{id:"ritualChain2",type:"environment",x:622,y:230,touchRect:{x:591,y:0,w:62,h:460},touchPriority:2,r:40,label:"Mulher nas correntes",hitRadius:70,hintX:622,hintY:505,approach:{mode:"floor_front",radius:90}},
+{id:"ritualChain3",type:"environment",x:684,y:230,touchRect:{x:653,y:0,w:62,h:460},touchPriority:2,r:40,label:"Mulher nas correntes",hitRadius:70,hintX:684,hintY:505,approach:{mode:"floor_front",radius:90}},
+{id:"ritualChain4",type:"environment",x:746,y:230,touchRect:{x:715,y:0,w:62,h:460},touchPriority:2,r:40,label:"Mulher nas correntes",hitRadius:70,hintX:746,hintY:505,approach:{mode:"floor_front",radius:90}},
+{id:"ritualChain5",type:"environment",x:808,y:230,touchRect:{x:777,y:0,w:62,h:460},touchPriority:2,r:40,label:"Mulher nas correntes",hitRadius:70,hintX:808,hintY:505,approach:{mode:"floor_front",radius:90}},
 {id:"portalGlow",type:"environment",x:905,y:270,touchRect:{x:845,y:150,w:120,h:240},r:44,label:"Fenda roxa na parede",hitRadius:76,hintX:905,hintY:505,approach:{mode:"floor_front",radius:80}}
 ]}
 
@@ -836,7 +840,7 @@ const OBJECT_EVENT_BY_ID={
  trace:"inspectTrace",symbol:"inspectSymbol",bedroomPainting:"inspectBedroomPainting",
  dresser:"inspectDresser",bedsideTable:"inspectBedsideTable",wardrobe:"inspectWardrobe",frontDoor:"inspectFrontDoor",
  policeDoor:"inspectPoliceDoor",lodgingsDoor:"inspectLodgingsDoor",barDoor:"inspectBarDoor",chemistDoor:"inspectChemistDoor",ironGate:"inspectIronGate",uvStreet1:"inspectUvStreet1",uvStreet2:"inspectUvStreet2",uvBar:"inspectUvBar",uvBedroom:"inspectUvBedroom",attendant:"talkAttendant",officers:"overhearOfficers",baton:"takeBaton",notices:"inspectNotices",bench:"inspectBench",husband:"talkHusband",owner:"talkOwner",register:"inspectRegister",tea:"inspectTea",barOwner:"talkBarOwner",girl1:"talkGirl1",girl2:"talkGirl2",pharmacist:"talkPharmacist",carboys:"inspectCarboys",wetTrail:"inspectWetTrail",kitchenStove:"inspectKitchenStove",kitchenTable:"inspectKitchenTable",kitchenSink:"inspectKitchenSink",kitchenShelf:"inspectKitchenShelf",
- gardenGate:"inspectGardenGate",litWindow:"inspectLitWindow",gardenTrail:"inspectGardenTrail",gardenDoorLocked:"inspectGardenDoorLocked",namesList:"inspectNamesList",blockedStairs:"inspectBlockedStairs",coveredFurniture:"inspectCoveredFurniture",townMap:"inspectTownMap",sectDiary:"inspectSectDiary",gestationRegister:"inspectGestationRegister",membersRegister:"inspectMembersRegister",sectChest:"openSectChest",ritualPillar:"inspectRitualPillar",ritualCircle:"inspectRitualCircle",ritualChains:"inspectRitualChains",portalGlow:"inspectPortalGlow",basementStairs:"inspectBasementStairs"
+ gardenGate:"inspectGardenGate",litWindow:"inspectLitWindow",gardenTrail:"inspectGardenTrail",gardenDoorLocked:"inspectGardenDoorLocked",namesList:"inspectNamesList",blockedStairs:"inspectBlockedStairs",coveredFurniture:"inspectCoveredFurniture",townMap:"inspectTownMap",sectDiary:"inspectSectDiary",gestationRegister:"inspectGestationRegister",membersRegister:"inspectMembersRegister",sectChest:"openSectChest",ritualPillar:"inspectRitualPillar",ritualCircle:"inspectRitualCircle",ritualChain1:"inspectRitualChains",ritualChain2:"inspectRitualChains",ritualChain3:"inspectRitualChains",ritualChain4:"inspectRitualChains",ritualChain5:"inspectRitualChains",portalGlow:"inspectPortalGlow",basementStairs:"inspectBasementStairs"
 };
 // Ponto já visitado: a luz de interação some depois da primeira vez.
 function everInteracted(o){
@@ -1920,7 +1924,7 @@ function checkPrologueEnd(){
 const sceneFiles={living:"living-room-1926.jpg",hall:"hallway-1926.jpg",bedroomBefore:"bedroom-before-disappearance.jpg",bedroomAfter:"bedroom-after-disappearance.jpg",street1:"street-1-1926.jpg",street2:"street-2-1926.jpg",police:"police-1926.jpg",lodgings:"lodgings-1926.jpg",bar:"bar-1926.jpg",chemist:"chemist-1926.jpg",kitchen:"kitchen-1926.jpg",garden:"garden-1926.jpg",finalHall:"final-hall-1926.jpg",library:"library-1926.jpg",basement:"basement-1926.jpg"};
 const sceneBackgrounds={};
 Object.entries(sceneFiles).forEach(([key,file])=>{
- sceneBackgrounds[key]=lazyImage("assets/scenes/"+file+"?v="+(["garden","finalHall","library","basement"].includes(key)?"20261222p31":key==="kitchen"?"20261222p23":(key==="chemist"?"20261221p12":(key==="bar"?"20261221p7":(key==="lodgings"?"20261221p5":(key==="police"?"20261221p2":"20261220p1"))))),[key]);
+ sceneBackgrounds[key]=lazyImage("assets/scenes/"+file+"?v="+(key==="basement"?"20261222p33":(["garden","finalHall","library"].includes(key)?"20261222p31":key==="kitchen"?"20261222p23":(key==="chemist"?"20261221p12":(key==="bar"?"20261221p7":(key==="lodgings"?"20261221p5":(key==="police"?"20261221p2":"20261220p1")))))),[key]);
 });
 // Máscara do "C" do The Anchor, extraída dos pixels acesos da própria letra
 // no fundo: o escurecimento cai só sobre o glifo, sem bola nem quadrado.
@@ -2467,12 +2471,18 @@ for(let i=1;i<=4;i++)HOODED_WALK.push(lazyImage("assets/source/character-frames/
 // monstro polvo bípede de guarda junto ao portal em 4 quadros (olhando
 // para os lados, tentáculos ondulando). Grupo próprio: só baixa no
 // subsolo. Proporções humanas como as do Luke; o monstro, 1,5x ele.
-const CAPTIVE=[],CULTIST=[],MONSTER=[];
+const CAPTIVE=[],CULTIST=[],CULTIST_BACK=[],CULTIST_SIDE=[],MONSTER=[];
 for(let i=1;i<=5;i++)CAPTIVE.push(lazyImage("assets/source/character-frames/captive/idle-0"+i+".png?v=20261222p32",["ritual"]));
 for(let i=1;i<=4;i++){
  CULTIST.push(lazyImage("assets/source/character-frames/cultist/idle-0"+i+".png?v=20261222p32",["ritual"]));
+ CULTIST_SIDE.push(lazyImage("assets/source/character-frames/cultist-side/idle-0"+i+".png?v=20261222p33",["ritual"]));
  MONSTER.push(lazyImage("assets/source/character-frames/monster/idle-0"+i+".png?v=20261222p32",["ritual"]));
 }
+for(let i=1;i<=3;i++)CULTIST_BACK.push(lazyImage("assets/source/character-frames/cultist-back/idle-0"+i+".png?v=20261222p33",["ritual"]));
+// Corrente com algemas como asset próprio (Rafael: nada de corrente
+// assada no cenário nem mulher flutuando) — pendura cada mulher pelos
+// pulsos e balança com ela a partir da âncora no teto.
+const RITUAL_CHAIN=lazyImage("assets/source/character-frames/ritual-chain.png?v=20261222p33",["ritual"]);
 function cultistFrame(t,offset){const seq=[0,1,2,1,3,1],c=Math.floor(((t+offset)%11.4)/1.9);return seq[c]}
 function monsterFrame(t){const seq=[0,0,1,2,2,1,3,1],c=Math.floor((t%12.8)/1.6);return seq[c]}
 // Quadro vivo do subsolo: mulheres balançando quase nada nas correntes e
@@ -2513,43 +2523,57 @@ function drawBasementTableau(t){
   }
   ctx.restore();
  }});
- // Mulheres nas correntes do fundo (x das correntes desenhadas), pulsos
- // no topo do sprite, balanço de pêndulo quase imperceptível e respiração.
- const chainX=[570,632,694,750,810];
+ // Mulheres penduradas pelo asset da corrente: âncora no teto (y=0),
+ // algemas nos pulsos no topo do sprite, pêndulo a partir da âncora com
+ // corrente e mulher juntas, pés balançando acima do piso com sombra.
+ const chainX=[560,622,684,746,808];
  CAPTIVE.forEach((img,i)=>{
   entities.push({sortY:455+i,draw:()=>{
    if(!img.complete||!img.naturalWidth)return;
    const h=255*(1+Math.sin(s*1.05+i*1.7)*0.004),wd=h*(img.naturalWidth/img.naturalHeight);
-   const wristY=200,sway=Math.sin(s*.55+i*1.35)*0.016;
-   ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(chainX[i],468,20,4.5,0,0,Math.PI*2);ctx.fill();ctx.restore();
-   ctx.save();ctx.translate(chainX[i],wristY);ctx.rotate(sway);ctx.imageSmoothingEnabled=false;
-   ctx.drawImage(img,-wd/2,0,wd,h);ctx.restore();
+   const wristY=198,sway=Math.sin(s*.55+i*1.35)*0.014;
+   ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(chainX[i]+Math.sin(sway)*455,468,20,4.5,0,0,Math.PI*2);ctx.fill();ctx.restore();
+   ctx.save();ctx.translate(chainX[i],0);ctx.rotate(sway);ctx.imageSmoothingEnabled=false;
+   ctx.drawImage(img,-wd/2,wristY,wd,h);
+   if(RITUAL_CHAIN.complete&&RITUAL_CHAIN.naturalWidth){
+    // Altura da corrente até as algemas abraçarem os pulsos (topo do
+    // sprite da mulher); largura contida para as algemas não engolirem
+    // os antebraços.
+    const chH=wristY+40,chW=48;
+    ctx.drawImage(RITUAL_CHAIN,-chW/2,-16,chW,chH);
+   }
+   ctx.restore();
   }});
  });
- // Monstro de guarda junto ao portal: 360px, 1,5x o Luke (235px aqui),
- // corpo ondulando em fatias (tentáculos como minhoca), olhando os lados.
+ // Monstro de guarda junto ao portal: 360px, 1,5x o Luke (235px aqui).
+ // Estático e imponente (Rafael: nada de dançar) — só os quadros dele
+ // olhando para os lados e uma respiração quase imperceptível.
  entities.push({sortY:514,draw:()=>{
   const img=MONSTER[monsterFrame(s)];if(!img||!img.complete||!img.naturalWidth)return;
-  const h=360,wd=h*(img.naturalWidth/img.naturalHeight),x=932,baseY=518;
+  const h=360*(1+Math.sin(s*.8)*0.003),wd=h*(img.naturalWidth/img.naturalHeight),x=946,baseY=518;
   ctx.save();ctx.fillStyle="#0b1010bb";ctx.beginPath();ctx.ellipse(x,baseY,52,8,0,0,Math.PI*2);ctx.fill();ctx.restore();
   ctx.save();ctx.imageSmoothingEnabled=false;
-  const SLICES=26,sh=img.naturalHeight/SLICES;
-  for(let i=0;i<SLICES;i++){
-   const v=i/SLICES,amp=7*Math.pow(v,1.4);
-   const off=Math.sin(s*2.6-v*7.5)*amp;
-   ctx.drawImage(img,0,i*sh,img.naturalWidth,sh+1,x-wd/2+off,baseY-h+v*h,wd,h/SLICES+1);
-  }
+  ctx.drawImage(img,x-wd/2,baseY-h,wd,h);
   ctx.restore();
  }});
- // Três cultistas em volta do círculo, sinais desencontrados, um espelhado.
- [[465,0,false],[618,3.8,true],[742,7.6,false]].forEach(([x,off,flip],i)=>{
+ // Três cultistas espaçados em volta do círculo, orientações variadas
+ // para as mulheres aparecerem atrás: um de frente à esquerda, um de
+ // costas em primeiro plano no centro, um de perfil à direita virado
+ // para o ritual. Sinais desencontrados.
+ const cultistDefs=[
+  {frames:CULTIST,x:472,baseY:520,h:235,off:0,flip:false,seq:null},
+  {frames:CULTIST_BACK,x:662,baseY:532,h:252,off:3.8,flip:false,seq:[0,1,2,1,0,1]},
+  {frames:CULTIST_SIDE,x:820,baseY:520,h:235,off:7.6,flip:true,seq:null}
+ ];
+ cultistDefs.forEach((d,i)=>{
   entities.push({sortY:518+i*2,draw:()=>{
-   const img=CULTIST[cultistFrame(s,off)];if(!img||!img.complete||!img.naturalWidth)return;
-   const h=235*(1+Math.sin(s*1.15+off)*0.003),wd=h*(img.naturalWidth/img.naturalHeight),baseY=520;
-   ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(x,baseY,22,5.5,0,0,Math.PI*2);ctx.fill();ctx.restore();
+   const fi=d.seq?d.seq[Math.floor(((s+d.off)%11.4)/1.9)]:cultistFrame(s,d.off);
+   const img=d.frames[fi];if(!img||!img.complete||!img.naturalWidth)return;
+   const h=d.h*(1+Math.sin(s*1.15+d.off)*0.003),wd=h*(img.naturalWidth/img.naturalHeight);
+   ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(d.x,d.baseY,22,5.5,0,0,Math.PI*2);ctx.fill();ctx.restore();
    ctx.save();ctx.imageSmoothingEnabled=false;
-   if(flip){ctx.translate(x,baseY);ctx.scale(-1,1);ctx.drawImage(img,-wd/2,-h,wd,h)}
-   else ctx.drawImage(img,x-wd/2,baseY-h,wd,h);
+   if(d.flip){ctx.translate(d.x,d.baseY);ctx.scale(-1,1);ctx.drawImage(img,-wd/2,-h,wd,h)}
+   else ctx.drawImage(img,d.x-wd/2,d.baseY-h,wd,h);
    ctx.restore();
   }});
  });
