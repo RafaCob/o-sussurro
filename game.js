@@ -109,7 +109,7 @@ function preloadAdjacent(room){
 const freshStory=()=>({
  stage:"arrival",clockRank:0,leftHome:false,wifeMet:false,dinnerDone:false,slept:false,soundChecked:false,
  disappearanceSeen:false,windowChecked:false,traceChecked:false,symbolChecked:false,
- drawingSeen:false,drawingCollected:false,dressed:false,wetTrailChecked:false,policeTalked:false,blackLight:false,afterFaint:false,officersHeard:false,husbandTalked:false,ownerTalked:false,barOwnerTalked:false,girl1Talked:false,girl2Talked:false,pharmacistTalkedBeforeFaint:false,pharmacistTalked230:false,pharmacistTalked3h:false,pharmacistMetLate:false,symbolDrawn:false,tracesStreet1:false,tracesStreet2:false,tracesBar:false,tracesHome:false,hallucinationSeen:false,halStreetSeen:false,halBarSeen:false,halPoliceSeen:false,halKitchenSeen:false,barConfronted:false,hasKey:false,hoodedSeen:false,gateOpened:false,
+ drawingSeen:false,drawingCollected:false,dressed:false,wetTrailChecked:false,policeTalked:false,blackLight:false,afterFaint:false,officersHeard:false,husbandTalked:false,ownerTalked:false,barOwnerTalked:false,girl1Talked:false,girl2Talked:false,pharmacistTalkedBeforeFaint:false,pharmacistTalked230:false,pharmacistTalked3h:false,pharmacistMetLate:false,symbolDrawn:false,tracesStreet1:false,tracesStreet2:false,tracesBar:false,tracesHome:false,hallucinationSeen:false,halStreet5hSeen:false,halBar5hSeen:false,halPoliceSeen:false,halKitchenSeen:false,barConfronted:false,hasKey:false,hoodedSeen:false,gateOpened:false,
  photos:{summer:false,factory:false},portrait:false,fireplace:false,clock:false,letter:false,bookcaseRead:false,barProofHint:false,ownerDelegaciaHint:false,interacted:{}
 });
 // Ordem da noite: stage e relógio só avançam, nunca regridem (voltar para
@@ -693,9 +693,11 @@ function changeRoom(to){
  };
  const spawn=spawns[from+":"+to]||{x:480,y:515};
  if(to==="street2"&&state.story.hasKey&&!state.story.hoodedSeen)state.pendingHooded=true;
- if(state.story.afterFaint&&!state.story.hallucinationSeen&&(to==="street1"||to==="street2"))state.pendingHallucination=true;
- // Alucinação grande do cômodo: sorteio por entrada pós-desmaio (o olho
- // da primeira vez tem precedência na rua). Pensão/farmácia: nunca.
+ // Rua/bar: alucinação grande é evento único e garantido às 5h (rua logo
+ // depois do encapuzado; bar ao entrar já às 5h) — nunca antes, nunca de
+ // novo. Delegacia/cozinha seguem sorteio pós-desmaio; pensão/farmácia, nunca.
+ if(fiveAmSetPieceDue(to))state.pendingSetPiece=to;
+ else if(state.story.afterFaint&&!state.story.hallucinationSeen&&(to==="street1"||to==="street2"))state.pendingHallucination=true;
  else if(rollHallucination(to))state.pendingSetPiece=to;
  const safe=clampToWalkable(spawn.x,spawn.y);p.x=safe.x;p.y=safe.y;
  setRoomLabel(to);preloadAdjacent(to);
@@ -1482,20 +1484,30 @@ function barConfrontation(){
 }
 function hoodedScene(){
  const st=state.story;if(st.hoodedSeen)return;
- addJournal("A figura encapuzada","Ao sair do bar com a chave, uma figura encapuzada atravessou a rua e entrou pelo portão da casa abandonada. A inscrição no portão é o mesmo polvo gravado na chave.",null,"figura-encapuzada");save();
- state.hooded={x:430,y:508,frame:0,frameT:0};
+ addJournal("A figura encapuzada","Ao sair do bar com a chave, Luke viu uma figura encapuzada sair da farmácia e ir direto ao portão da casa abandonada, sumindo no escuro junto ao ferro. A inscrição no portão é o mesmo polvo gravado na chave.",null,"figura-encapuzada");save();
+ // Sai da porta da farmácia (x790): caminhada curta e rápida até o portão
+ // (~2s), um segundo parado junto ao ferro e fade out. Rápido de perceber,
+ // sem atravessar a rua inteira vindo do nada.
+ state.hooded={x:790,y:508,frame:0,frameT:0,alpha:1};
  runCutscene([
-  stepDialogue([["NARRAÇÃO","Ao sair do bar, ele vê: no meio da rua escura, uma figura encapuzada atravessa a calçada sem pressa."]]),
-  stepHoodedWalk(930),
+  stepDialogue([["NARRAÇÃO","A porta da farmácia se abre. Uma figura encapuzada sai e vai direto para o fim da rua, sem olhar para trás."]]),
+  stepHoodedWalk(905),
+  stepWait(1),
+  stepHoodedFade(),
   stepDialogue([
    ["DETETIVE","Ele entrou pelo portão da casa abandonada. Como quem volta para casa."],
    ["DETETIVE","E a inscrição no ferro... é o mesmo polvo da chave."]]),
-  stepDo(()=>{st.hoodedSeen=true;save();showToast("O PORTÃO, NO FIM DA RUA")})
+  stepDo(()=>{st.hoodedSeen=true;state.hooded=null;save();showToast("O PORTÃO, NO FIM DA RUA");
+   // O ritual começou: a exposição da cidade subiu. A visão da rua tomada
+   // é o evento único das 5h, logo depois do encapuzado sumir.
+   if(fiveAmSetPieceDue(state.room))state.pendingSetPiece=state.room;})
  ]);
 }
 function stepHoodedWalk(tx){return dt=>{const hd=state.hooded;if(!hd)return true;
- hd.x+=52*dt;hd.frameT+=dt;if(hd.frameT>0.16){hd.frameT=0;hd.frame=(hd.frame+1)%4}
- if(hd.x>=tx){state.hooded=null;return true}return false}}
+ hd.x=Math.min(tx,hd.x+60*dt);hd.frameT+=dt;if(hd.frameT>0.13){hd.frameT=0;hd.frame=(hd.frame+1)%4}
+ return hd.x>=tx}}
+function stepHoodedFade(){return dt=>{const hd=state.hooded;if(!hd)return true;
+ hd.alpha=Math.max(0,hd.alpha-dt/0.8);return hd.alpha<=0}}
 
 function inspectDrawing(){
  showDialogueImage("assets/items/desenho_aluno.jpg?v=20261216p1");
@@ -2107,7 +2119,7 @@ function drawSceneEntities(t){
    const img=HOODED_WALK[hd.frame];if(!img||!img.complete||!img.naturalWidth)return;
    const h=152,wd=h*(img.naturalWidth/img.naturalHeight);
    ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(hd.x,hd.y,15,5,0,0,Math.PI*2);ctx.fill();ctx.restore();
-   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,hd.x-wd/2,hd.y-h,wd,h);ctx.restore();
+   ctx.save();ctx.globalAlpha=hd.alpha??1;ctx.imageSmoothingEnabled=false;ctx.drawImage(img,hd.x-wd/2,hd.y-h,wd,h);ctx.restore();
   }});
  }
  if(state.room==="bar"){
@@ -2375,16 +2387,31 @@ function hallucinationScene(){
  lines.push(["DETETIVE","(A delegacia. Preciso chegar à delegacia e ouvir gente de verdade falando.)"]);
  sequence(lines,()=>{st.hallucinationSeen=true;state.hallucinationEye=false;save()},{defer:true});
 }
-// --- Alucinações grandes pós-desmaio -------------------------------------
+// --- Alucinações grandes --------------------------------------------------
 // A cidade como ela ficaria se eles vencessem: tentáculos subindo da
 // calçada e das janelas, massa com olhos no céu, corpos no chão do bar,
-// Helena de costas na cozinha. Nunca antes do desmaio, nunca no caderno
-// (regra da lucidez), nunca na pensão (a última luz é santuário) nem na
-// farmácia (as proteções do farmacêutico valem mesmo para quem não
-// pegou o símbolo — pista subjetiva). Sorteio por entrada, com respiro
-// entre tentativas para não virar spam de porta; com o símbolo protetor
-// no caderno, vêm menos e mais fracas — o caderno segura a cabeça dele.
-const HAL_CHANCE={street1:.45,street2:.45,bar:.50,police:.60,kitchen:.80};
+// Helena de costas na cozinha. Nunca no caderno (regra da lucidez),
+// nunca na pensão (a última luz é santuário) nem na farmácia (as
+// proteções do farmacêutico valem mesmo para quem não pegou o símbolo —
+// pista subjetiva).
+// Rua e bar (Rafael, 2026-12-22): NÃO são sorteio recorrente. São evento
+// único, 100% garantido, só às 5h, já no fim do processo — o ritual
+// começou, o encapuzado foi ao portão e a exposição paranormal da cidade
+// inteira subiu. A rua tomada vem logo depois do encapuzado sumir; o bar,
+// ao entrar nele já às 5h. Nunca antes das 5h, nunca uma segunda vez.
+// Delegacia (60%) e cozinha (80%) seguem sorteio por entrada pós-desmaio,
+// com respiro entre tentativas; com o símbolo protetor no caderno, vêm
+// menos e mais fracas — o caderno segura a cabeça dele. As ilusões
+// ambientes pequenas pós-desmaio continuam como estavam.
+const HAL_CHANCE={police:.60,kitchen:.80};
+function isFiveAm(){const st=state.story;return (st.clockRank||0)>=6||st.hasKey||st.gateOpened}
+function fiveAmSetPieceDue(room){
+ const st=state.story;
+ if(!isFiveAm())return false;
+ if(room==="bar")return !st.halBar5hSeen;
+ if(room==="street1"||room==="street2")return st.hoodedSeen&&!st.halStreet5hSeen;
+ return false;
+}
 state.setPiece=null;state.pendingSetPiece=null;state.halNextRollAt={};
 function hallucinationChance(room){
  if(!state.story.afterFaint)return 0;
@@ -2402,18 +2429,14 @@ function rollHallucination(room,rand){
  return hit;
 }
 const HAL_LINES={
- street:{flag:"halStreetSeen",
+ street:{flag:"halStreet5hSeen",once5h:true,
   first:[["NARRAÇÃO","A rua muda sem mudar de lugar. Tentáculos sobem entre as pedras da calçada, saem das janelas escuras, e sobre os telhados uma massa de carne e olhos respira devagar."],
-   ["DETETIVE","(É assim que fica. É assim que Blackmoor fica se eles terminarem.)"],
-   ["NARRAÇÃO","Ele aperta o caderno contra o peito. A rua volta a ser só uma rua — por enquanto."]],
-  again:[["DETETIVE","(De novo. A cidade tomada, por cima da cidade de verdade.)"],
-   ["NARRAÇÃO","Os olhos sobre os telhados piscam em tempos diferentes. Depois, nada. Só o frio."]]},
- bar:{flag:"halBarSeen",
+   ["DETETIVE","(Cinco da manhã. O ritual começou — e é assim que Blackmoor fica se eles terminarem.)"],
+   ["NARRAÇÃO","Ele aperta o caderno contra o peito. A rua volta a ser só uma rua. Por enquanto, ela ainda é uma rua."]]},
+ bar:{flag:"halBar5hSeen",once5h:true,
   first:[["NARRAÇÃO","O bar está cheio de gente caída. Corpos entre as mesas, imóveis, enquanto tentáculos descem do teto e se enrolam nas garrafas."],
    ["DETETIVE","(Ninguém se mexe. Ninguém respira. Meu Deus...)"],
-   ["NARRAÇÃO","Uma risada de verdade, de alguém vivo, corta a cena. Os corpos somem. Fica só o cheiro de cerveja e o medo."]],
-  again:[["DETETIVE","(Os corpos outra vez. Não olha. Não conta. Não escreve.)"],
-   ["NARRAÇÃO","Quando ele levanta os olhos, o assoalho está vazio. Quase vazio."]]},
+   ["NARRAÇÃO","Uma risada de verdade, de alguém vivo, corta a cena. Os corpos somem. Fica só o cheiro de cerveja e o medo."]]},
  police:{flag:"halPoliceSeen",
   first:[["NARRAÇÃO","No quadro de avisos, os papéis têm olhos. Um tentáculo desce da janela e tateia o balcão, paciente, como quem procura um nome numa lista."],
    ["DETETIVE","(Nem aqui. Nem na delegacia a noite é só a noite.)"],
@@ -2432,10 +2455,11 @@ function startSetPiece(room){
  const kind=(room==="street1"||room==="street2")?"street":room;
  const def=HAL_LINES[kind];if(!def||state.setPiece)return;
  const seen=state.story[def.flag];
+ if(def.once5h&&(seen||!isFiveAm()))return; // rua/bar: uma vez só, só às 5h
  state.story[def.flag]=true;save(); // flag no início: fechar a aba não repete a estreia
  setExpression("fear",30);
  state.setPiece={kind,room,start:performance.now(),ending:0};
- sequence(seen?def.again:def.first,()=>{if(state.setPiece)state.setPiece.ending=performance.now()},{defer:true});
+ sequence(seen&&def.again?def.again:def.first,()=>{if(state.setPiece)state.setPiece.ending=performance.now()},{defer:true});
 }
 // Composições por cômodo: [sprite,x,y,altura,alpha,flip,rotação]
 const HAL_SCENES={
@@ -2600,6 +2624,7 @@ function sanitizeJournal(raw){
   if(e.title==="O símbolo na capa do caderno")text="O atendente da farmácia desenhou, com tinta escura e traços firmes, um símbolo na capa do caderno dele. Não quis explicar o que era. Só pediu que ele não perdesse o caderno e continuasse escrevendo nele o que visse.";
   if(e.title==="Luz negra"&&text.includes("manual de investigação dizia"))text="Ele pegou o bastão de luz negra do balcão da delegacia, à vista da atendente. Dizem que essa luz revela o que o olho não vê. A noite avançou: são 3h da manhã.";
   if(e.title==="O portão aberto")text="A chave do polvo abriu o portão da casa abandonada. São 5h da manhã, e o amanhecer ainda está longe.";
+  if(e.title==="A figura encapuzada")text="Ao sair do bar com a chave, Luke viu uma figura encapuzada sair da farmácia e ir direto ao portão da casa abandonada, sumindo no escuro junto ao ferro. A inscrição no portão é o mesmo polvo gravado na chave.";
   text=text.replace("guardou o desenho da criança no caderno","dobrou o desenho da criança e guardou no bolso").replace("guardou o desenho no caderno","dobrou o desenho e guardou no bolso").replace("anel de tentáculos","anel de cinco tentáculos").replace("A descarga o derrubou","Um zumbido e um cheiro de maré o derrubaram");
   const id=typeof e.id==="string"&&e.id?e.id:journalId(e.title,text);
   if(out.some(x=>x.id===id||(x.title===e.title&&x.text===text)))continue;
@@ -2655,7 +2680,7 @@ function migrateStory(story,room){
   addItem("Chave do polvo","Uma chave pesada de ferro escuro, deixada no bar por um grupo estranho de capuzes. No cabo, um polvo gravado em relevo.","assets/items/chave_polvo.png?v=20261221p15",{silent:true});
   addJournal("A chave do polvo","Confrontado, o dono do Anchor entregou o que um grupo estranho de capuzes deixou no bar: uma chave de ferro escuro com um polvo gravado no cabo. A noite avançou: são 5h da manhã.",null,"chave-polvo",{silent:true});
  }
- if(st.hoodedSeen)addJournal("A figura encapuzada","Ao sair do bar com a chave, uma figura encapuzada atravessou a rua e entrou pelo portão da casa abandonada. A inscrição no portão é o mesmo polvo gravado na chave.",null,"figura-encapuzada",{silent:true});
+ if(st.hoodedSeen)addJournal("A figura encapuzada","Ao sair do bar com a chave, Luke viu uma figura encapuzada sair da farmácia e ir direto ao portão da casa abandonada, sumindo no escuro junto ao ferro. A inscrição no portão é o mesmo polvo gravado na chave.",null,"figura-encapuzada",{silent:true});
  if(st.drawingCollected&&!state.inventory.some(x=>x.name.startsWith("Desenho d")))
   addItem("Desenho da criança","O desenho macabro que uma criança da turma entregou à esposa: uma figura alta de cabeça de polvo e, ao lado, um olho dentro de um anel de cinco tentáculos.","assets/items/desenho_aluno.jpg?v=20261216p1",{silent:true});
 }
@@ -2696,16 +2721,20 @@ function applyPreview(kind){
  if(kind==="officers"){
   st.policeTalked=true;state.room="police";state.player.x=560;state.player.y=505;
  }else if(kind==="hallucination"){
-  // Prévia das alucinações: rua tomada já na entrada e 100% nos cômodos
-  // elegíveis (bar, delegacia, cozinha); pensão/farmácia seguem limpas.
-  st.hallucinationSeen=true;state.room="street1";state.player.x=480;state.player.y=478;
-  state.pendingSetPiece="street1";
+  // Prévia das alucinações no estado das 5h: ele acaba de sair do bar com
+  // a chave — o encapuzado sai da farmácia ao portão e a rua tomada vem
+  // logo depois (evento único). Entrar no bar dispara a visão dele, uma
+  // vez; delegacia/cozinha forçadas; pensão/farmácia seguem limpas.
+  st.hallucinationSeen=true;st.officersHeard=true;st.barConfronted=true;st.hasKey=true;
+  setStage("key");
+  state.room="street2";state.player.x=128;state.player.y=508;
+  state.pendingHooded=true;
  }else{
   st.pharmacistTalkedBeforeFaint=true;st.pharmacistTalked230=true;
   state.room="chemist";state.player.x=480;state.player.y=505;
  }
  setRoomLabel(state.room);
- setClock("BLACKMOOR · 1926 · 4H DA MANHÃ",true);
+ setClock(kind==="hallucination"?"BLACKMOOR · 1926 · 5H DA MANHÃ":"BLACKMOOR · 1926 · 4H DA MANHÃ",true);
  setTimeout(()=>showToast(kind==="officers"?"PRÉVIA · DELEGACIA ÀS 4H · NÃO SALVA":kind==="hallucination"?"PRÉVIA · ALUCINAÇÕES · NÃO SALVA":"PRÉVIA · FARMÁCIA ÀS 4H · NÃO SALVA"),600);
 }
 // Recomeça a noite sem recarregar a página: zera história, flags, caderno,
@@ -2754,6 +2783,7 @@ else load();
 if(state.story.afterFaint&&!state.story.hallucinationSeen&&(state.room==="street1"||state.room==="street2"))state.pendingHallucination=true;
 if(state.room==="bedroom"&&state.story.blackLight&&state.story.disappearanceSeen&&!state.story.afterFaint&&!state.preview)state.pendingBedroomCutscene=true;
 if(state.story.hasKey&&!state.story.hoodedSeen&&state.room==="street2")state.pendingHooded=true;
+if(!state.pendingHooded&&fiveAmSetPieceDue(state.room))state.pendingSetPiece=state.room;
 if(!state.journal.length&&!state.preview)startPrologue();
 // Abertura atrás de fade: a cena só aparece com os assets do cômodo
 // inicial prontos (save pode começar em qualquer cômodo/fase).
@@ -2787,6 +2817,6 @@ window.addEventListener("pagehide",save);
 window.addEventListener("keydown",e=>{if(e.key==="Escape"){closePanel();if(state.dialogue)closeDialogue()}});
 // Gancho de teste (?test=1): expõe o sistema de alucinações para o
 // harness headless conferir chances, santuários e caderno intacto.
-if(new URLSearchParams(location.search).get("test")==="1")window.__osussurroTest={state,rollHallucination,hallucinationChance,startSetPiece,changeRoom,ILLUSION_SPOTS,HAL_CHANCE};
+if(new URLSearchParams(location.search).get("test")==="1")window.__osussurroTest={state,rollHallucination,hallucinationChance,startSetPiece,changeRoom,ILLUSION_SPOTS,HAL_CHANCE,fiveAmSetPieceDue,isFiveAm,hoodedScene};
 requestAnimationFrame(render);
 })();
