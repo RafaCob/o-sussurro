@@ -2033,14 +2033,17 @@ function stepCityVisionGrow(sec){let t=0;return dt=>{t+=dt;state.final.cityVisio
 // ele ainda correndo, engolindo a saída da cidade.
 function stepLukeRunCityStreet(){
  return dt=>{
-  const p=state.player,endX=945+VIEW_OFF;
-  p.dir="east";p.idleTime=0;p.cutsceneMoving=p.x<endX;
+  // Geografia (Rafael): ele vem do lado da casa abandonada (direita do
+  // trecho 1) e foge para a saída da cidade (esquerda, além da casa
+  // dele) — nunca em direção ao portão de onde acabou de escapar.
+  const p=state.player,endX=15-VIEW_OFF;
+  p.dir="west";p.idleTime=0;p.cutsceneMoving=p.x>endX;
   if(p.cutsceneMoving){
-   p.x+=Math.min(192*dt,endX-p.x);
+   p.x-=Math.min(192*dt,p.x-endX);
    p.animElapsed+=dt;if(p.animElapsed>.09){p.animElapsed=0;p.animFrame=(p.animFrame+1)%6}
   }
-  if(p.x>700+VIEW_OFF*.5){state.fadeTarget=1;state.fade=Math.min(1,state.fade+dt*.7)}
-  if(p.x>=endX&&state.fade>=.98){p.cutsceneMoving=false;return true}
+  if(p.x<260-VIEW_OFF*.5){state.fadeTarget=1;state.fade=Math.min(1,state.fade+dt*.7)}
+  if(p.x<=endX&&state.fade>=.98){p.cutsceneMoving=false;return true}
   return false;
  };
 }
@@ -2061,7 +2064,7 @@ function endingD(){
   // Rafael, 2026-12-22. A rua principal nunca tinha carregado.
   stepAwait(ensureAssetGroups(["street1","expressions","hallucinations","paranormal","detective"])),
   stepDo(()=>{f.enemies="ritual";f.portal="complete";f.cityTaken=true;f.cityVision=0;f.cracks=0;f.meeting=false;
-   changeRoom("street1");state.player.x=150;state.player.y=478;state.player.dir="east";state.player.idleTime=0;
+   changeRoom("street1");state.player.x=810;state.player.y=478;state.player.dir="west";state.player.idleTime=0;
    f.positions=[null,null,null,null,null];f.gone=[true,true,true,true,true];f.helenaFollow=false;
    f.dawn=.85;setClock("BLACKMOOR · 1926 · 7H DA MANHÃ");
    $("location-label").textContent="BLACKMOOR · A RUA TOMADA"}),
@@ -2076,8 +2079,8 @@ function endingD(){
    ["NARRAÇÃO","Na rua principal, a visão das cinco da manhã está esperando por ele. Só que desta vez apertar o caderno não desfaz nada: a massa sobre os telhados respira, os tentáculos agarram as fachadas e sobem entre as pedras. Era uma alucinação. Agora é a rua."],
    ["NARRAÇÃO","As cinco morrem drenadas, Helena entre elas, começando pelo que carregavam. E o que sai do portal encontra uma cidade inteira dormindo."],
    ["DETETIVE","Eu fugi. Eu deixei ela lá e fugi."]]),
-  // Cutscene: ele atravessa a rua principal correndo até o fim, entre
-  // os tentáculos, e o fade-out o engole saindo da cidade tomada.
+  // Cutscene: ele atravessa a rua principal correndo para a saída da
+  // cidade (esquerda), entre os tentáculos, e o fade-out o engole.
   stepLukeRunCityStreet(),
   stepDialogue([
    ["NARRAÇÃO","Sete da manhã sobre uma Blackmoor tomada: olhos nas janelas, tentáculos nas ruas, a última luz apagada. Luke White sai da cidade a pé, traumatizado, sem saber para onde vai — só sabendo que nunca mais vai dormir sem ver o subsolo."],
