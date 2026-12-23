@@ -1963,7 +1963,7 @@ function stepGroupArrival(){
   elapsed+=dt;
   const p=state.player,f=state.final,tg=f.meetingTargets;if(!tg)return true;
   let arrived=true;
-  const move=(obj,target,speed,isPlayer)=>{
+  const move=(obj,target,speed,isPlayer,index)=>{
    const dx=target.x-obj.x,dy=target.y-obj.y;
    if(Math.abs(dx)>4||Math.abs(dy)>2){arrived=false;
     obj.x+=Math.sign(dx)*Math.min(speed*dt,Math.abs(dx));
@@ -1971,12 +1971,15 @@ function stepGroupArrival(){
     if(isPlayer){p.cutsceneMoving=true;p.idleTime=0;p.dir=dx<0?"west":"east";p.animElapsed+=dt;
      if(p.animElapsed>.11){p.animElapsed=0;p.animFrame=(p.animFrame+1)%6}}
     else{obj.moving=true;obj.dir=dx<0?"west":"east"}
-   }else{obj.x=target.x;obj.y=target.y;if(isPlayer)p.cutsceneMoving=false;else obj.moving=false}
+   }else{obj.x=target.x;obj.y=target.y;if(isPlayer)p.cutsceneMoving=false;else{obj.moving=false;
+    // Mulher de verde (8 meses, Rafael): corre e chega em pé; só senta
+    // ao parar no lugar final da rua — nunca no jardim nem correndo.
+    if(index===4&&!obj.seated){obj.seated=true;obj.seatAt=performance.now()}}}
   };
   move(p,tg.player,155,true);
   f.positions.forEach((pos,i)=>{if(!pos||!tg.women[i])return;
    if(elapsed<(tg.women[i].delay||0)){arrived=false;pos.moving=false;return}
-   move(pos,tg.women[i],[190,180,155,135,118][i],false);
+   move(pos,tg.women[i],[190,180,155,135,118][i],false,i);
    if(!pos.moving)pos.dir=i===0?"west":"west"});
   return arrived;
  };
@@ -1999,7 +2002,7 @@ function setupPharmacyMeeting(letter){
  // esperando perto do bar — nunca o contrário.
  state.player.x=918;state.player.y=508;state.player.dir="west";state.player.idleTime=0;
  const layout=SURVIVOR_MEETING[letter]||SURVIVOR_MEETING.A;
- f.positions=(SURVIVOR_MEETING_STARTS[letter]||SURVIVOR_MEETING_STARTS.A).map(p=>p?{...p,moving:false,dir:"west"}:null);
+ f.positions=(SURVIVOR_MEETING_STARTS[letter]||SURVIVOR_MEETING_STARTS.A).map(p=>p?{...p,moving:false,dir:"west",seated:false,seatAt:0}:null);
  f.meetingTargets={player:{...layout.player},women:layout.women.map(w=>w?{...w}:null)};
  f.gone=letter==="B"?[false,true,true,true,true]:letter==="C"?[true,false,false,false,false]:[false,false,false,false,false];
 }
@@ -3147,16 +3150,28 @@ function drawSceneEntities(t){
    entities.push({sortY:pos.y,draw:()=>{
     const moving=i===0?(fin.meeting?pos.moving:fin.helenaMoving):pos.moving;
     const esc=moving?ESCAPE_WOMEN[i][Math.floor(t/1000*(i<2?8:5.5)+i*1.7)%4]:null;
-    const pose=!moving?SURVIVOR_POSES[i]:null;
+    // Verde/8 meses: em pé (pose padrão) no jardim, correndo e na
+    // chegada; sentada só depois de parar no destino final da rua.
+    const seated=i===4&&!moving&&state.room==="street2"&&fin.meeting&&pos.seated;
+    const pose=!moving&&(i!==4||seated)?SURVIVOR_POSES[i]:null;
     const img=(esc&&esc.complete&&esc.naturalWidth)?esc:(pose&&pose.complete&&pose.naturalWidth)?pose:FREED_WOMEN[i];
     if(!img||!img.complete||!img.naturalWidth)return;
     const ds=survivorDepthScale(pos.y);
     const h=((state.room==="garden"?143:140)+(i===0?2:0))*ds,wd=h*(img.naturalWidth/img.naturalHeight); // jardim: grupo a 0,82, cabendo na porta; escala pela profundidade
     const breathe=moving?0:Math.sin(t/900+i*1.9)*.7*ds; // respiração sutil, desencontrada
-    ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(pos.x,pos.y,(i===4&&!moving?24:17)*ds,5*ds,0,0,Math.PI*2);ctx.fill();
+    ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(pos.x,pos.y,(seated?24:17)*ds,5*ds,0,0,Math.PI*2);ctx.fill();
     ctx.imageSmoothingEnabled=false;
     if(pos.dir==="east"&&moving){ctx.translate(pos.x,pos.y);ctx.scale(-1,1);ctx.drawImage(img,-wd/2,-h,wd,h)}
-    else ctx.drawImage(img,pos.x-wd/2,pos.y-h+breathe,wd,h);
+    else{
+     // Ao sentar, crossfade curto em pé -> sentada (sem corte seco).
+     const sitK=seated&&pos.seatAt?Math.max(0,Math.min(1,(t-pos.seatAt)/700)):1;
+     if(seated&&sitK<1){const stand=FREED_WOMEN[i];
+      if(stand&&stand.complete&&stand.naturalWidth){const sw=h*(stand.naturalWidth/stand.naturalHeight);
+       ctx.globalAlpha=1-sitK;ctx.drawImage(stand,pos.x-sw/2,pos.y-h+breathe,sw,h)}}
+     ctx.globalAlpha=seated?sitK:1;
+     ctx.drawImage(img,pos.x-wd/2,pos.y-h+breathe,wd,h);
+     ctx.globalAlpha=1;
+    }
     ctx.restore();
    }});
   });
@@ -3279,8 +3294,9 @@ const FREED_WOMEN=[];for(let i=1;i<=5;i++)FREED_WOMEN.push(lazyImage("assets/sou
 // Poses paradas variadas no jardim/rua (Rafael, 2026-12-23): ninguém
 // em fila segurando a barriga olhando para baixo. Helena mão no peito
 // aliviada, 2 meses segurando a barriga, 4 meses mão na cabeça
-// assustada, 6 meses abraçando a si mesma, 8 meses sentada no chão
-// cansada. Canvas 520 com a sentada na proporção real (mais baixa).
+// assustada, 6 meses abraçando a si mesma, 8 meses (verde) sentada no
+// chão cansada — só ao parar no destino final da rua; no jardim e
+// correndo ela fica em pé na pose padrão. Canvas 520, sentada mais baixa.
 const SURVIVOR_POSES=[];for(let i=1;i<=5;i++)SURVIVOR_POSES.push(lazyImage("assets/source/character-frames/captive/survivor-pose-0"+i+".png?v=20261223p51",["ritual","epilogue"]));
 // Caídos de verdade (Rafael: nada de sprite em pé virado no chão ainda
 // animando) e ciclos de fuga das libertadas: as de poucos meses correm,
@@ -4271,7 +4287,7 @@ function finalSnapshot(){
  const f=state.final;
  return{phase:["symbol","epilogue"].includes(f.phase)?f.phase:"hidden",
   freed:f.freed.map(Boolean),gone:f.gone.map(Boolean),
-  positions:f.positions.map(p=>p?{x:p.x,y:p.y}:null),
+  positions:f.positions.map(p=>p?{x:p.x,y:p.y,seated:!!p.seated}:null),
   enemies:f.enemies,portal:f.portal,meeting:!!f.meeting,
   helenaFollow:!!f.helenaFollow,dawn:f.dawn||0,ending:f.ending||null,
   cityTaken:!!f.cityTaken};
@@ -4429,7 +4445,7 @@ function restoreFinalSnapshot(raw){
   f.freed=bool5(raw.freed);f.gone=bool5(raw.gone);
   if(Array.isArray(raw.positions))f.positions=[0,1,2,3,4].map(i=>{
    const p=raw.positions[i];
-   return isPlainObject(p)&&Number.isFinite(p.x)&&Number.isFinite(p.y)?{x:p.x,y:p.y,moving:false,dir:"west"}:null});
+   return isPlainObject(p)&&Number.isFinite(p.x)&&Number.isFinite(p.y)?{x:p.x,y:p.y,moving:false,dir:"west",seated:p.seated===true,seatAt:0}:null});
   if(["ritual","falling","down"].includes(raw.enemies))f.enemies=raw.enemies==="falling"?"down":raw.enemies;
   if(["open","collapsed"].includes(raw.portal))f.portal=raw.portal;
   f.meeting=raw.meeting===true;f.helenaFollow=raw.helenaFollow===true;
@@ -4501,7 +4517,7 @@ function load(){
     state.final.freed=[true,true,true,true,true];
     state.final.meeting=true;state.final.cracks=0;
     const layout=SURVIVOR_MEETING[rec.ending]||SURVIVOR_MEETING.A;
-    state.final.positions=layout.women.map(w=>w?{x:w.x,y:w.y,moving:false,dir:"west"}:null);
+    state.final.positions=layout.women.map((w,i)=>w?{x:w.x,y:w.y,moving:false,dir:"west",seated:i===4,seatAt:0}:null);
     state.final.gone=rec.ending==="B"?[false,true,true,true,true]:rec.ending==="C"?[true,false,false,false,false]:[false,false,false,false,false];
     state.final.meetingTargets={player:{...layout.player},women:layout.women.map(w=>w?{...w}:null)};
     if(state.room==="street2")$("location-label").textContent="BLACKMOOR · PERTO DO BAR";
