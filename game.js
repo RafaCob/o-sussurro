@@ -1887,6 +1887,26 @@ function explosionFx(){const f=state.final;f.shake=1.25;f.tremor=1;f.dust=1;f.fl
 function lightFuse(){const f=state.final;f.fuseLit=true;f.fuseLitAt=performance.now()}
 function startTremor(intensity=1){const f=state.final;f.tremor=Math.max(f.tremor,intensity);f.dust=Math.max(f.dust,intensity);f.shake=Math.max(f.shake,.75*intensity)}
 function stepTremor(sec,intensity=1){let t=0,started=false;return dt=>{if(!started){started=true;startTremor(intensity)}t+=dt;if(t<sec)startTremor(intensity*(1-t/sec*.45));return t>=sec}}
+// Posicionamento orgânico das sobreviventes (Rafael, 2026-12-23):
+// ninguém para em fila indiana. Cada mulher tem x, profundidade (y),
+// atraso de partida e ritmo próprios no jardim, na corrida ao portão e
+// no encontro perto do bar — umas mais fundo, outras mais perto da
+// farmácia/bar, agrupadas ao redor do Luke sem se sobrepor nem tapar
+// o diálogo. A escala no desenho acompanha a profundidade (y).
+const SURVIVOR_GARDEN={
+ A:[{x:352,y:522},{x:468,y:498},{x:562,y:526},{x:668,y:504},{x:782,y:518}],
+ B:[{x:512,y:523},null,null,null,null],
+ C:[null,{x:548,y:500},{x:632,y:525},{x:724,y:506},{x:822,y:520}]};
+const SURVIVOR_GATE=[null,{x:232,y:496,delay:.25},{x:292,y:525,delay:.55},{x:382,y:505,delay:.1},{x:478,y:520,delay:.75}];
+const SURVIVOR_MEETING={
+ A:{player:{x:650,y:507},women:[{x:706,y:520,delay:0},{x:338,y:496,delay:.35},{x:452,y:524,delay:.15},{x:545,y:500,delay:.55},{x:402,y:514,delay:.8}]},
+ B:{player:{x:515,y:506},women:[{x:575,y:521,delay:0},null,null,null,null]},
+ C:{player:{x:628,y:509},women:[null,{x:330,y:498,delay:.3},{x:452,y:525,delay:.1},{x:540,y:502,delay:.5},{x:395,y:515,delay:.75}]}};
+const SURVIVOR_MEETING_STARTS={
+ A:[{x:958,y:520},{x:812,y:496},{x:866,y:525},{x:902,y:503},{x:936,y:516}],
+ B:[{x:940,y:522},null,null,null,null],
+ C:[null,{x:812,y:496},{x:866,y:525},{x:902,y:503},{x:936,y:516}]};
+function survivorDepthScale(y){return .90+Math.max(0,Math.min(1,(y-488)/42))*.16}
 // Saída pelo portão + casa ruindo + encontro perto do bar (Rafael): eles
 // atravessam o portão, a casa desaba atrás, fade, e saem do portão
 // correndo em direção ao bar, onde a dona da pensão e o farmacêutico
@@ -1895,20 +1915,23 @@ function stepGroupToGate(tx){
  // O grupo inteiro corre até o portão (mulheres com ciclo de fuga,
  // Helena seguindo o Luke) e a cena só avança quando TODOS chegam —
  // ninguém fica correndo parado nem congelado no jardim.
- const lanes=[512,518,512,518,512],targets=[null,205,278,350,422];
+ let elapsed=0;
  return dt=>{
+  elapsed+=dt;
   const p=state.player,f=state.final;let arrived=Math.abs(tx-p.x)<=4;
+  p.y+=Math.sign(512-p.y)*Math.min(45*dt,Math.abs(512-p.y));
   const dx=tx-p.x,step=150*dt;
   p.cutsceneMoving=!arrived;
   if(!arrived){p.x+=Math.sign(dx)*Math.min(step,Math.abs(dx));p.dir=dx<0?"west":"east";p.idleTime=0;
    p.animElapsed+=dt;if(p.animElapsed>.11){p.animElapsed=0;p.animFrame=(p.animFrame+1)%6}}
   f.positions.forEach((pos,i)=>{
    if(!pos||i===0||f.gone[i]||!f.freed[i])return;
-   const gx=targets[i],d=gx-pos.x,dy=lanes[i]-pos.y;
+   const tg=SURVIVOR_GATE[i],d=tg.x-pos.x,dy=tg.y-pos.y;
+   if(elapsed<tg.delay){arrived=false;pos.moving=false;return}
    if(Math.abs(d)>5||Math.abs(dy)>2){arrived=false;pos.moving=true;pos.dir=d<0?"west":"east";
     pos.x+=Math.sign(d)*Math.min((i<2?195:i<4?165:140)*dt,Math.abs(d));
     pos.y+=Math.sign(dy)*Math.min(60*dt,Math.abs(dy));}
-   else{pos.x=gx;pos.y=lanes[i];pos.moving=false}
+   else{pos.x=tg.x;pos.y=tg.y;pos.moving=false;pos.dir="west"}
   });
   // Helena vem pelo tracking: a cena espera ela alcançar o Luke no portão.
   if(f.freed[0]&&!f.gone[0]&&f.positions[0]&&Math.abs(f.positions[0].x-(tx+62))>26)arrived=false;
@@ -1920,7 +1943,9 @@ function stepGroupArrival(){
  // Chegada correndo do portão (direita) em direção ao bar (esquerda),
  // onde a dona da pensão e o farmacêutico esperam: ciclo de fuga até
  // pararem (idle) nas posições da conversa, virados para eles.
+ let elapsed=0;
  return dt=>{
+  elapsed+=dt;
   const p=state.player,f=state.final,tg=f.meetingTargets;if(!tg)return true;
   let arrived=true;
   const move=(obj,target,speed,isPlayer)=>{
@@ -1934,7 +1959,10 @@ function stepGroupArrival(){
    }else{obj.x=target.x;obj.y=target.y;if(isPlayer)p.cutsceneMoving=false;else obj.moving=false}
   };
   move(p,tg.player,155,true);
-  f.positions.forEach((pos,i)=>{if(pos&&tg.women[i])move(pos,tg.women[i],[190,180,155,135,118][i],false)});
+  f.positions.forEach((pos,i)=>{if(!pos||!tg.women[i])return;
+   if(elapsed<(tg.women[i].delay||0)){arrived=false;pos.moving=false;return}
+   move(pos,tg.women[i],[190,180,155,135,118][i],false);
+   if(!pos.moving)pos.dir=i===0?"west":"west"});
   return arrived;
  };
 }
@@ -1955,14 +1983,9 @@ function setupPharmacyMeeting(letter){
  // portão correndo para a esquerda, em direção à dona e ao farmacêutico
  // esperando perto do bar — nunca o contrário.
  state.player.x=918;state.player.y=508;state.player.dir="west";state.player.idleTime=0;
- const starts=letter==="A"?[{x:952,y:512},{x:828,y:512},{x:862,y:515},{x:896,y:512},{x:928,y:515}]
-  :letter==="B"?[{x:952,y:512},null,null,null,null]
-  :[null,{x:828,y:512},{x:862,y:515},{x:896,y:512},{x:928,y:515}];
- const targets=letter==="A"?[{x:718,y:512},{x:362,y:512},{x:436,y:515},{x:508,y:512},{x:578,y:515}]
-  :letter==="B"?[{x:592,y:512},null,null,null,null]
-  :[null,{x:362,y:512},{x:436,y:515},{x:508,y:512},{x:578,y:515}];
- f.positions=starts.map(p=>p?{...p,moving:true,dir:"west"}:null);
- f.meetingTargets={player:{x:letter==="B"?520:650,y:508},women:targets};
+ const layout=SURVIVOR_MEETING[letter]||SURVIVOR_MEETING.A;
+ f.positions=(SURVIVOR_MEETING_STARTS[letter]||SURVIVOR_MEETING_STARTS.A).map(p=>p?{...p,moving:false,dir:"west"}:null);
+ f.meetingTargets={player:{...layout.player},women:layout.women.map(w=>w?{...w}:null)};
  f.gone=letter==="B"?[false,true,true,true,true]:letter==="C"?[true,false,false,false,false]:[false,false,false,false,false];
 }
 function pharmacyMeetingLines(letter){
@@ -2005,7 +2028,7 @@ function endingAExit(){
    ["DETETIVE","Vamos sair daqui, a casa vai desabar. Todo mundo para cima. Agora. Sem olhar para trás."]]),
   // Sem passagem pelo hall (Rafael): do subsolo, fade direto para fora,
   // já no jardim correndo para o portão.
-  stepFade(1,2.2),stepDo(()=>{changeRoom("garden");state.player.x=250;state.player.y=510;state.player.dir="west";state.player.idleTime=0;f.dawn=1;startTremor(.65);f.positions=[{x:360,y:512},{x:455,y:515},{x:545,y:512},{x:635,y:515},{x:720,y:512}];f.gone=[false,false,false,false,false]}),
+  stepFade(1,2.2),stepDo(()=>{changeRoom("garden");state.player.x=250;state.player.y=510;state.player.dir="west";state.player.idleTime=0;f.dawn=1;startTremor(.65);f.positions=SURVIVOR_GARDEN.A.map(p=>({...p,moving:false,dir:"west"}));f.gone=[false,false,false,false,false]}),
   stepAwait(ensureAssetGroups(["garden","epilogue","ritual","detective"])),
   stepFade(0,1.6),
   stepDialogue([
@@ -2032,7 +2055,7 @@ function endingB(){
   stepDialogue([["NARRAÇÃO","Ele encosta a chama no pavio. A faísca pega e começa a comer o cordão, chiando — a dinamite vai explodir. Agora é correr: se ele estiver aqui dentro quando ela estourar, morre junto."],
    ["DETETIVE","Pavio aceso! Helena, corre — para a escada, sem parar!"]]),
   stepWalkDetective(60,505),
-  stepFade(1,3.2),stepDo(()=>{changeRoom("garden");state.player.x=430;state.player.y=510;f.dawn=1;f.positions[0]={x:505,y:512};f.gone=[false,true,true,true,true];f.fuseLit=false}),
+  stepFade(1,3.2),stepDo(()=>{changeRoom("garden");state.player.x=430;state.player.y=510;f.dawn=1;f.positions[0]={...SURVIVOR_GARDEN.B[0],moving:false,dir:"west"};f.gone=[false,true,true,true,true];f.fuseLit=false}),
   stepAwait(ensureAssetGroups(["garden","epilogue","ritual","detective"])),
   stepFade(0,1.4),
   stepDo(()=>explosionFx()),stepTremor(1.5,1),
@@ -2063,7 +2086,7 @@ function endingC(){
    ["ESPOSA","Isso. Agora corre, Luke. Corre e não olha para trás."]]),
   stepWalkDetective(60,505),
   stepFade(1,3.2),stepDo(()=>{changeRoom("garden");state.player.x=430;state.player.y=510;f.dawn=1;f.enemies="dead";f.portal="collapsed";f.fuseLit=false;
-   f.positions[1]={x:560,y:515};f.positions[2]={x:625,y:518};f.positions[3]={x:690,y:515};f.positions[4]={x:755,y:518};
+   f.positions=SURVIVOR_GARDEN.C.map(p=>p?{...p,moving:false,dir:"west"}:null);
    f.gone=[true,false,false,false,false]}),
   stepAwait(ensureAssetGroups(["garden","epilogue","ritual","detective"])),
   stepFade(0,1.4),
@@ -3111,21 +3134,23 @@ function drawSceneEntities(t){
     const esc=moving?ESCAPE_WOMEN[i][Math.floor(t/1000*(i<2?8:5.5)+i*1.7)%4]:null;
     const img=(esc&&esc.complete&&esc.naturalWidth)?esc:FREED_WOMEN[i];
     if(!img||!img.complete||!img.naturalWidth)return;
-    const h=(state.room==="garden"?143:140)+(i===0?2:0),wd=h*(img.naturalWidth/img.naturalHeight); // jardim: grupo a 0,82, cabendo na porta
-    ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(pos.x,pos.y,17,5,0,0,Math.PI*2);ctx.fill();
+    const ds=survivorDepthScale(pos.y);
+    const h=((state.room==="garden"?143:140)+(i===0?2:0))*ds,wd=h*(img.naturalWidth/img.naturalHeight); // jardim: grupo a 0,82, cabendo na porta; escala pela profundidade
+    ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(pos.x,pos.y,17*ds,5*ds,0,0,Math.PI*2);ctx.fill();
     ctx.imageSmoothingEnabled=false;
-    if(moving&&pos.dir==="east"){ctx.translate(pos.x,pos.y);ctx.scale(-1,1);ctx.drawImage(img,-wd/2,-h,wd,h)}
+    if(pos.dir==="east"){ctx.translate(pos.x,pos.y);ctx.scale(-1,1);ctx.drawImage(img,-wd/2,-h,wd,h)}
     else ctx.drawImage(img,pos.x-wd/2,pos.y-h,wd,h);
     ctx.restore();
    }});
   });
   if(state.room==="street2"&&fin.meeting){
-   const drawWait=(key,frames,x,h,off)=>entities.push({sortY:512,draw:()=>{
-    ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(x,512,15,5,0,0,Math.PI*2);ctx.fill();ctx.restore();
-    drawNpcSprite(key,frames,Math.floor(((t/1000+off)%14)/3.5)%4,x,512,h);
+   const drawWait=(key,frames,x,y,h,off)=>entities.push({sortY:y,draw:()=>{
+    const ds=survivorDepthScale(y);
+    ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(x,y,15*ds,5*ds,0,0,Math.PI*2);ctx.fill();ctx.restore();
+    drawNpcSprite(key,frames,Math.floor(((t/1000+off)%14)/3.5)%4,x,y,h*ds);
    }});
-   drawWait("ownerWait",OWNER_IDLE,168,140,0);
-   drawWait("pharmacistWait",PHARMACIST_IDLE,244,146,5);
+   drawWait("ownerWait",OWNER_IDLE,168,506,140,0);
+   drawWait("pharmacistWait",PHARMACIST_IDLE,248,519,146,5);
   }
  }
  if(state.room==="basement")entities.push(...drawBasementTableau(t));
@@ -4452,9 +4477,10 @@ function load(){
    if(rec?.ending==="A"||rec?.ending==="B"||rec?.ending==="C"){
     state.final.freed=[true,true,true,true,true];
     state.final.meeting=true;state.final.cracks=0;
-    if(rec.ending==="B"){state.final.positions=[{x:592,y:512},null,null,null,null];state.final.gone=[false,true,true,true,true]}
-    else if(rec.ending==="C"){state.final.positions=[null,{x:362,y:512},{x:436,y:515},{x:508,y:512},{x:578,y:515}];state.final.gone=[true,false,false,false,false]}
-    else{state.final.positions=[{x:718,y:512},{x:362,y:512},{x:436,y:515},{x:508,y:512},{x:578,y:515}];state.final.gone=[false,false,false,false,false]}
+    const layout=SURVIVOR_MEETING[rec.ending]||SURVIVOR_MEETING.A;
+    state.final.positions=layout.women.map(w=>w?{x:w.x,y:w.y,moving:false,dir:"west"}:null);
+    state.final.gone=rec.ending==="B"?[false,true,true,true,true]:rec.ending==="C"?[true,false,false,false,false]:[false,false,false,false,false];
+    state.final.meetingTargets={player:{...layout.player},women:layout.women.map(w=>w?{...w}:null)};
     if(state.room==="street2")$("location-label").textContent="BLACKMOOR · PERTO DO BAR";
    }
   }
@@ -4716,6 +4742,6 @@ window.addEventListener("pagehide",save);
 window.addEventListener("keydown",e=>{if(e.key==="Escape"){if(state.panel)closePanel();else if(state.dialogue)closeDialogue()}});
 // Gancho de teste (?test=1): expõe o sistema de alucinações para o
 // harness headless conferir chances, santuários e caderno intacto.
-if(new URLSearchParams(location.search).get("test")==="1")window.__osussurroTest={state,rollHallucination,hallucinationChance,startSetPiece,changeRoom,ILLUSION_SPOTS,HAL_CHANCE,fiveAmSetPieceDue,setPieceDue,isFiveAm,streetVisionLayout,hoodedScene,updateCutscene,closeDialogue,resetPrologue,startDinner,startNight,investigateNoise,bedroomBlackLightCutscene,talkBarOwner,transitionRoom,renderFrame,sequence,save,load,interact,rooms,walkable,findPath,drawBasementTableau,cultistFrame,monsterFrame,plantDynamite,useNotebookSymbol,throwSmokeBomb,freeWoman,completeFreeWoman,updateFinal,updatePlayer,endingB,endingC,endingD,endingAExit,returnToGate,setupPharmacyMeeting,pharmacyMeetingLines,gateCollapseSteps,stepGroupToGate,stepGroupArrival,stepCollapse,drawFallSequence,COLLAPSE_BG,CULTIST_FALL,MONSTER_FALL,drawBasementHairlineCracks,freedCount,inspectBasementStairs,inspectRitualChains,openPanel,startEndingCSequence,drawFinalEffects,lightFuse,drawStreetVision,drawCityTaken,CITY_TAKEN_LAYOUT,stepCityVisionGrow,stepLukeRunCityStreet,peekSave,saveInfoText,showMainMenu,startNewGame,loadGameFromMenu,returnToMainMenu,refreshMainMenu,checkInactivity,expireToMainMenu,noteActivity,INACTIVITY_LIMIT_MS,getLastActivityAt:()=>lastActivityAt,setLastActivityAt:v=>{lastActivityAt=v},fitScreen,getView:()=>({VIEW_W,VIEW_OFF}),portalAt,moveTo,approachPoint,nearestObject,talkAttendant,overhearOfficers,talkHusband,inspectNamesList,inspectRitualCircle,inspectRitualChains,pharmacyMeetingLines,saveBasementCheckpoint,applySnapshot,inspectMembersRegister,inspectGestationRegister,barConfrontation,throwSmokeBomb,completeFreeWoman,freeWoman};
+if(new URLSearchParams(location.search).get("test")==="1")window.__osussurroTest={state,rollHallucination,hallucinationChance,startSetPiece,changeRoom,ILLUSION_SPOTS,HAL_CHANCE,fiveAmSetPieceDue,setPieceDue,isFiveAm,streetVisionLayout,hoodedScene,updateCutscene,closeDialogue,resetPrologue,startDinner,startNight,investigateNoise,bedroomBlackLightCutscene,talkBarOwner,transitionRoom,renderFrame,sequence,save,load,interact,rooms,walkable,findPath,drawBasementTableau,cultistFrame,monsterFrame,plantDynamite,useNotebookSymbol,throwSmokeBomb,freeWoman,completeFreeWoman,updateFinal,updatePlayer,endingB,endingC,endingD,endingAExit,returnToGate,setupPharmacyMeeting,pharmacyMeetingLines,gateCollapseSteps,SURVIVOR_GARDEN,SURVIVOR_GATE,SURVIVOR_MEETING,survivorDepthScale,stepGroupToGate,stepGroupArrival,stepCollapse,drawFallSequence,COLLAPSE_BG,CULTIST_FALL,MONSTER_FALL,drawBasementHairlineCracks,freedCount,inspectBasementStairs,inspectRitualChains,openPanel,startEndingCSequence,drawFinalEffects,lightFuse,drawStreetVision,drawCityTaken,CITY_TAKEN_LAYOUT,stepCityVisionGrow,stepLukeRunCityStreet,peekSave,saveInfoText,showMainMenu,startNewGame,loadGameFromMenu,returnToMainMenu,refreshMainMenu,checkInactivity,expireToMainMenu,noteActivity,INACTIVITY_LIMIT_MS,getLastActivityAt:()=>lastActivityAt,setLastActivityAt:v=>{lastActivityAt=v},fitScreen,getView:()=>({VIEW_W,VIEW_OFF}),portalAt,moveTo,approachPoint,nearestObject,talkAttendant,overhearOfficers,talkHusband,inspectNamesList,inspectRitualCircle,inspectRitualChains,pharmacyMeetingLines,saveBasementCheckpoint,applySnapshot,inspectMembersRegister,inspectGestationRegister,barConfrontation,throwSmokeBomb,completeFreeWoman,freeWoman};
 requestAnimationFrame(render);
 })();
