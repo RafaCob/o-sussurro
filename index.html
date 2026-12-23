@@ -5,18 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#111a1b">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="O Sussurro">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="packaging/resources/icon.png">
+  <link rel="apple-touch-icon" href="packaging/resources/icon.png">
   <title>O Sussurro — Blackmoor, 1926</title>
-  <link rel="stylesheet" href="style.css?v=20261223p53">
+  <link rel="stylesheet" href="style.css?v=20261223p54">
   <!-- Scripts clássicos em ordem numerada (defer preserva a ordem). Mapa: README.md -->
-  <script src="js/01-nucleo-e-assets.js?v=20261223p53" defer></script>
-  <script src="js/02-estado-comodos-objetos.js?v=20261223p53" defer></script>
-  <script src="js/03-dialogo-paineis-movimento.js?v=20261223p53" defer></script>
-  <script src="js/04-transicoes-e-interacoes.js?v=20261223p53" defer></script>
-  <script src="js/05-ato-final-e-finais.js?v=20261223p53" defer></script>
-  <script src="js/06-marcos-e-cenas-da-casa.js?v=20261223p53" defer></script>
-  <script src="js/07-sprites-animacao-e-render.js?v=20261223p53" defer></script>
-  <script src="js/08-paranormal-e-alucinacoes.js?v=20261223p53" defer></script>
-  <script src="js/09-save-menu-e-boot.js?v=20261223p53" defer></script>
+  <script src="js/01-nucleo-e-assets.js?v=20261223p54" defer></script>
+  <script src="js/02-estado-comodos-objetos.js?v=20261223p54" defer></script>
+  <script src="js/03-dialogo-paineis-movimento.js?v=20261223p54" defer></script>
+  <script src="js/04-transicoes-e-interacoes.js?v=20261223p54" defer></script>
+  <script src="js/05-ato-final-e-finais.js?v=20261223p54" defer></script>
+  <script src="js/06-marcos-e-cenas-da-casa.js?v=20261223p54" defer></script>
+  <script src="js/07-sprites-animacao-e-render.js?v=20261223p54" defer></script>
+  <script src="js/08-paranormal-e-alucinacoes.js?v=20261223p54" defer></script>
+  <script src="js/09-save-menu-e-boot.js?v=20261223p54" defer></script>
 </head>
 <body>
   <main id="game-shell" aria-label="O Sussurro">
@@ -80,5 +84,6 @@
       </section>
     </section>
   </main>
+  <script>if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 </body>
 </html>

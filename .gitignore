@@ -1,0 +1,27 @@
+# Gerados pelo empacotamento — nunca commitar binários grandes.
+# Releases vão para GitHub Releases / itch.io, não para o git.
+node_modules/
+www/
+dist/
+*.apk
+*.aab
+*.ipa
+*.exe
+*.msi
+*.dmg
+*.keystore
+*.jks
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+ios/App/Pods/
+ios/App/build/
+ios/DerivedData/
+.DS_Store
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+ios/App/App/public/
+ios/App/App/capacitor.config.json
+ios/App/App/config.xml

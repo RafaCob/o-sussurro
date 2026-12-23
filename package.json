@@ -1,0 +1,26 @@
+{
+  "author": "Rafael Caetano Machado",
+  "description": "O Sussurro — horror psicológico narrativo em Blackmoor, 1926",
+  "devDependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1",
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.8.2"
+  },
+  "license": "UNLICENSED",
+  "main": "packaging/electron-main.cjs",
+  "name": "o-sussurro",
+  "private": true,
+  "scripts": {
+    "android:debug": "npm run cap:sync && cd android && ./gradlew assembleDebug",
+    "android:release": "npm run cap:sync && cd android && ./gradlew bundleRelease assembleRelease",
+    "cap:sync": "npm run sync-web && npx cap sync",
+    "ios:sync": "npm run cap:sync && npx cap open ios",
+    "pack:linux": "npm run sync-web && npx electron-packager . \"O Sussurro\" --platform=linux --arch=x64 --out=dist --overwrite --icon=packaging/resources/icon.png --app-version=0.9.0 --ignore=\"^/(dist|android|ios|node_modules|\\.git|assets|js|index\\.html|style\\.css|manifest\\.webmanifest|sw\\.js|README\\.md|SCENE_SYSTEM\\.md|INSTRUCOES\\.txt|capacitor\\.config\\.json|bun\\.lock)\" --prune=true",
+    "pack:win": "npm run sync-web && npx electron-packager . \"O Sussurro\" --platform=win32 --arch=x64 --out=dist --overwrite --icon=packaging/resources/icon.ico --app-version=0.9.0 --build-version=0.9.0 --ignore=\"^/(dist|android|ios|node_modules|\\.git|assets|js|index\\.html|style\\.css|manifest\\.webmanifest|sw\\.js|README\\.md|SCENE_SYSTEM\\.md|INSTRUCOES\\.txt|capacitor\\.config\\.json|bun\\.lock)\" --prune=true",
+    "sync-web": "node packaging/sync-web.mjs"
+  },
+  "version": "0.9.0"
+}

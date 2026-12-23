@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">O Sussurro</string>
+    <string name="title_activity_main">O Sussurro</string>
+    <string name="package_name">com.rafacob.osussurro</string>
+    <string name="custom_url_scheme">com.rafacob.osussurro</string>
+</resources>
