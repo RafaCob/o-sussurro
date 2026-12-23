@@ -1,35 +1,125 @@
-:root{color-scheme:dark;--ink:#e9dfc9;--muted:#aa9d83;--brass:#b99a61;--panel:rgba(18,24,23,.96)}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101718;color:var(--ink);font-family:Georgia,"Times New Roman",serif;touch-action:none;overscroll-behavior:none}
-body{display:grid;place-items:center}#game-shell{width:100vw;height:100dvh;display:grid;place-items:center;background:#101718}
-#game-frame{position:relative;width:min(100vw,calc(100dvh * var(--ga,1.7778)));height:min(100dvh,calc(100vw / var(--ga,1.7778)));aspect-ratio:var(--ga,16/9);overflow:hidden;background:#1c2523;isolation:isolate;box-shadow:0 16px 70px #0009}
-#game-shell:fullscreen #game-frame{width:min(100vw,calc(100dvh * var(--ga,1.7778)));height:min(100dvh,calc(100vw / var(--ga,1.7778)));box-shadow:none}
+/* O Sussurro — UI/HUD.
+   A UI escala com o QUADRO do jogo (container query units, cqw/cqh), não com
+   a janela: em TV/wide não fica minúscula, no 4:3 letterbox não estoura.
+   Cada tamanho tem fallback em vw/vh para navegadores sem cqw; o bloco
+   @supports no fim aplica as versões proporcionais ao quadro.
+   Diálogo continua sem painel: só um véu radial suave atrás do texto. */
+:root{
+  color-scheme:dark;
+  --ink:#e9dfc9;--muted:#aa9d83;--brass:#b99a61;--brass-soft:#b99a6177;
+  --panel:rgba(18,24,23,.96);--panel-solid:#121817;
+  --sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);
+  --sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101718;color:var(--ink);font-family:Georgia,"Times New Roman",serif;touch-action:none;overscroll-behavior:none}
+body{display:grid;place-items:center}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid #e3c88f;outline-offset:2px}
+#game-shell{width:100vw;height:100dvh;display:grid;place-items:center;background:#101718}
+/* container-type:size faz do quadro a referência de cqw/cqh para toda a UI.
+   O quadro já tem largura/altura explícitas, então nada muda de tamanho. */
+#game-frame{position:relative;width:min(100vw,calc(100dvh * var(--ga,1.7778)));height:min(100dvh,calc(100vw / var(--ga,1.7778)));aspect-ratio:var(--ga,16/9);overflow:hidden;background:#1c2523;isolation:isolate;box-shadow:0 16px 70px #0009;container-type:size;container-name:game}
+#game-shell:fullscreen #game-frame{box-shadow:none}
 #game-canvas{display:block;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
-.film-grain,.vignette{position:absolute;inset:0;pointer-events:none;z-index:2}.film-grain{opacity:.12;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E");mix-blend-mode:soft-light}
+.film-grain,.vignette{position:absolute;inset:0;pointer-events:none;z-index:2}
+.film-grain{opacity:.12;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E");mix-blend-mode:soft-light}
 .vignette{background:radial-gradient(ellipse at 50% 48%,transparent 48%,#080d0dcc 100%)}
-.scene-heading{position:absolute;z-index:3;top:4.2%;left:4.3%;display:flex;flex-direction:column;gap:5px;text-shadow:0 2px 5px #000}.chapter-kicker{font:10px/1.2 Arial,sans-serif;letter-spacing:.24em;color:#c2a779}.scene-heading #location-label{font-size:clamp(11px,1.55vw,17px);letter-spacing:.13em;color:#f0e5d0}
-.game-controls{position:absolute;z-index:5;right:3.5%;top:4%;display:flex;gap:8px}
-.hud-button.wide{width:66px}
-.hud-button{width:54px;height:52px;border:1px solid #c1a87588;background:linear-gradient(145deg,#28312eeb,#111a19f2);color:#e8d9bb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:3px;box-shadow:0 4px 14px #0008;touch-action:manipulation}
-.hud-button:active{background:#66583f}.hud-button span{font-size:22px;line-height:22px}.hud-button small{font:7px Arial,sans-serif;letter-spacing:.1em;color:#c4b18d}
-.dialogue{position:absolute;z-index:7;left:50%;transform:translateX(-50%);bottom:2.5%;width:min(600px,86%);min-height:0;padding:0;background:transparent;border:0;box-shadow:none;text-align:center;text-shadow:0 2px 5px #000,0 0 12px #000}
-.dialogue-rule{display:none}.speaker{font:9px Arial,sans-serif;letter-spacing:.2em;color:#d1b57f;margin:0 0 5px;text-align:center;text-shadow:0 2px 5px #000}.dialogue p{display:inline;font-size:clamp(14px,1.65vw,18px);line-height:1.38;margin:0;color:#f2ead9;text-align:center}.text-button{display:inline-block;margin-left:10px;border:1px solid #d8bd8577;background:transparent;color:#ecd9a8;font:10px Arial,sans-serif;letter-spacing:.14em;padding:6px 14px;border-radius:3px;text-shadow:0 2px 4px #000;touch-action:manipulation;vertical-align:baseline}.text-button:active{background:#b99a6133}
-.panel{position:absolute;z-index:9;right:3.5%;top:calc(4% + 60px);width:min(330px,46%);max-height:65%;overflow:auto;padding:17px 19px 20px;background:var(--panel);border:1px solid #b99a6177;box-shadow:0 12px 35px #000b;backdrop-filter:blur(8px)}
-.panel-top{display:flex;justify-content:space-between;align-items:center}.panel-eyebrow{font:9px Arial,sans-serif;letter-spacing:.2em;color:#b99a61}.panel-top button{border:0;background:none;color:#e8dfcb;font-size:25px;padding:0 3px}.panel h2{font-size:23px;font-weight:normal;margin:9px 0 14px}.panel-entry{border-top:1px solid #b99a6133;padding:10px 0}.panel-entry strong{display:block;color:#d7c39e;font-size:14px;font-weight:normal;margin-bottom:4px}.panel-entry p,.panel-copy{margin:0;color:#c2b9a7;font-size:13px;line-height:1.45}
-.toast{position:absolute;z-index:8;top:15%;left:50%;transform:translate(-50%,-8px);padding:8px 14px;background:#121a19eF;border:1px solid #b99a6155;color:#e7d9bd;font:11px Arial,sans-serif;letter-spacing:.06em;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}.toast.visible{opacity:1;transform:translate(-50%,0)}
-.hidden{display:none!important}#rotate-screen{display:none}
-@media(orientation:portrait){#game-frame{display:none}#rotate-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:13px;width:100%;height:100%;padding:32px;background:radial-gradient(ellipse,#26312d,#101718 70%)}#rotate-screen p{font-size:20px;max-width:290px;line-height:1.35;margin:0}#rotate-screen span{font:11px Arial,sans-serif;letter-spacing:.08em;color:#b8aa8f}.rotate-mark{font:46px Arial,sans-serif;color:#b99a61}}
-@media(max-height:420px) and (orientation:landscape){.hud-button{width:47px;height:45px}.game-controls{top:3%}.dialogue{bottom:4%}.panel{top:calc(3% + 52px)}.scene-heading{top:3%}}
+.hidden{display:none!important}
 
-.panel-image{display:block;width:min(260px,80%);margin:8px auto;border:1px solid #b99a6155;border-radius:3px}
-.dialogue-image{display:block;width:min(280px,58vw);max-height:54vh;object-fit:contain;margin:0 auto 12px;border:1px solid #b99a6188;border-radius:3px;box-shadow:0 10px 34px #000c}
-.dialogue-image.hidden{display:none}
-.chapter-card{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:#020306}.chapter-card.hidden{display:none}.chapter-card span{font-size:clamp(26px,4.5vw,44px);letter-spacing:.34em;color:#e8dcc0;text-shadow:0 2px 14px #000}
-
+/* --- Heading e HUD -------------------------------------------------------
+   --scene-fade: quando o game.js expuser o fade de cena (0..1) nesta
+   variável no #game-frame, heading e HUD esmaecem junto com a cena em vez
+   de flutuar sobre o preto. Sem a variável, opacity fica 1 (como hoje). */
+.scene-heading{position:absolute;z-index:3;top:max(4.2%,calc(var(--sat) + 10px));left:max(4.3%,calc(var(--sal) + 14px));max-width:48%;display:flex;flex-direction:column;gap:5px;text-shadow:0 2px 5px #000;opacity:calc(1 - var(--scene-fade,0));pointer-events:none}
+.chapter-kicker{font:clamp(9px,1.05vw,11px)/1.25 Arial,sans-serif;letter-spacing:.22em;color:#c2a779;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scene-heading #location-label{font-size:clamp(11px,1.6vw,17px);letter-spacing:.13em;color:#f0e5d0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.game-controls{position:absolute;z-index:5;right:max(3.5%,calc(var(--sar) + 12px));top:max(4%,calc(var(--sat) + 10px));display:flex;gap:8px;opacity:calc(1 - var(--scene-fade,0))}
+.hud-button{width:clamp(48px,5.8vw,62px);height:clamp(48px,5.4vw,58px);min-width:44px;min-height:44px;border:1px solid #c1a87588;background:linear-gradient(145deg,#28312eeb,#111a19f2);color:#e8d9bb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:3px;box-shadow:0 4px 14px #0008;touch-action:manipulation;transition:border-color .18s,background .18s,color .18s}
+.hud-button.wide{width:clamp(62px,7.4vw,78px)}
+.hud-button svg{width:clamp(20px,2.4vw,26px);height:auto;display:block}
+.hud-button small{font:clamp(7px,.85vw,9px)/1 Arial,sans-serif;letter-spacing:.08em;color:#c4b18d;white-space:nowrap}
+.hud-button:active{background:#66583f}
 .hud-button.notebook-glow{border-color:#ffe2a0;color:#fff3d6;animation:notebookPulse 1.1s ease-in-out infinite}
 @keyframes notebookPulse{0%,100%{box-shadow:0 0 4px #ffcf7a55}50%{box-shadow:0 0 18px #ffcf7acc,0 0 34px #ffcf7a66}}
 
-/* Menu principal: detetive à escrivaninha mexendo nos papéis (4 quadros
-   desenhados em crossfade), lamparina tremulando, título no topo. */
+/* --- Diálogo (sem painel, CONTINUAR ghost em posição fixa) ---------------
+   Ancorado embaixo: o botão fica sempre no mesmo lugar, a fala cresce para
+   cima. Texto com teto de altura e rolagem própria em falas longas. */
+.dialogue{position:absolute;z-index:7;left:50%;transform:translate(-50%,0);bottom:max(2.2%,calc(var(--sab) + 8px));width:min(640px,88%);max-height:82%;display:flex;flex-direction:column;align-items:center;gap:4px;padding:20px 26px 6px;background:radial-gradient(ellipse 92% 105% at 50% 108%,rgba(5,8,8,.58),rgba(5,8,8,.28) 55%,transparent 78%);border:0;box-shadow:none;text-align:center;text-shadow:0 2px 5px #000,0 0 12px #000;transition:opacity .28s ease,transform .28s ease,visibility 0s}
+.dialogue-rule{display:none}
+.speaker{font:clamp(9px,1vw,11px)/1.2 Arial,sans-serif;letter-spacing:.2em;color:#d1b57f;margin:0;text-align:center;text-shadow:0 2px 5px #000}
+.dialogue p{display:block;min-height:0;max-width:64ch;max-height:30vh;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b99a6188 transparent;font-size:clamp(15px,1.9vw,20px);line-height:1.42;margin:0;color:#f2ead9;text-align:center;text-wrap:pretty}
+.dialogue p::-webkit-scrollbar{width:5px}
+.dialogue p::-webkit-scrollbar-thumb{background:#b99a6188;border-radius:3px}
+.text-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:1px solid #d8bd8577;background:transparent;color:#ecd9a8;font:11px/1.35 Arial,sans-serif;letter-spacing:.14em;padding:10px 18px;border-radius:3px;text-shadow:0 2px 4px #000;touch-action:manipulation;text-align:center;transition:border-color .18s,background .18s,color .18s}
+.text-button:active{background:#b99a6133}
+#dialogue-next{min-width:min(230px,64%);min-height:48px;margin-top:8px;padding:12px 24px;letter-spacing:.18em;flex:none}
+#dialogue-next span{font-size:15px;line-height:1}
+/* Imagem do desenho: teto de altura do quadro, sem estourar a tela. */
+.dialogue-image{display:block;min-height:0;width:auto;height:auto;max-width:min(300px,62%);max-height:36vh;object-fit:contain;margin:0 auto 8px;border:1px solid #b99a6188;border-radius:3px;box-shadow:0 10px 34px #000c;image-rendering:pixelated}
+.dialogue-image[src$=".jpg"],.dialogue-image[src$=".jpeg"]{image-rendering:auto}
+.dialogue-image.hidden{display:none}
+
+/* --- Painel (caderno / bolso / menu) ------------------------------------- */
+.panel{position:absolute;z-index:9;right:max(3.5%,calc(var(--sar) + 12px));top:calc(max(4%,calc(var(--sat) + 10px)) + clamp(54px,6vw,66px));width:min(350px,48%);max-height:calc(100% - clamp(120px,16vh,150px) - var(--sab));display:flex;flex-direction:column;overflow:hidden;padding:14px 18px 16px;background:var(--panel);border:1px solid var(--brass-soft);box-shadow:0 12px 35px #000b;backdrop-filter:blur(8px);transition:opacity .26s ease,transform .26s ease,visibility 0s}
+.panel-top{display:flex;justify-content:space-between;align-items:center;flex:none}
+.panel-eyebrow{font:9px Arial,sans-serif;letter-spacing:.2em;color:var(--brass)}
+#panel-close{width:44px;height:44px;flex:none;display:grid;place-items:center;border:1px solid transparent;background:none;color:#e8dfcb;font-size:27px;line-height:1;border-radius:3px;touch-action:manipulation;transition:border-color .18s,background .18s}
+#panel-close:active{background:#b99a6133}
+.panel h2{font-size:clamp(20px,2.4vw,25px);font-weight:normal;margin:2px 0 10px;flex:none}
+/* Rolagem só no conteúdo (título e × fixos), com barra visível e sombras
+   de borda que indicam que há mais entradas acima/abaixo. */
+#panel-content{overflow-y:auto;min-height:0;padding-right:8px;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b99a61aa transparent;
+  background:
+    linear-gradient(var(--panel-solid) 30%,transparent),
+    linear-gradient(transparent,var(--panel-solid) 70%) 0 100%,
+    radial-gradient(farthest-side at 50% 0,rgba(0,0,0,.6),transparent),
+    radial-gradient(farthest-side at 50% 100%,rgba(0,0,0,.6),transparent) 0 100%;
+  background-repeat:no-repeat;background-size:100% 30px,100% 30px,100% 14px,100% 14px;
+  background-attachment:local,local,scroll,scroll}
+#panel-content::-webkit-scrollbar{width:6px}
+#panel-content::-webkit-scrollbar-track{background:transparent}
+#panel-content::-webkit-scrollbar-thumb{background:#b99a61aa;border-radius:3px}
+.panel-entry{border-top:1px solid #b99a6133;padding:10px 0}
+.panel-entry strong{display:block;color:#d7c39e;font-size:clamp(13px,1.5vw,15px);font-weight:normal;margin-bottom:4px}
+.panel-entry p,.panel-copy{margin:0;color:#c2b9a7;font-size:clamp(12.5px,1.45vw,14px);line-height:1.5}
+#panel-content .text-button{width:100%;white-space:normal}
+/* Itens: teto de altura (dinamite não passa do painel), pixel-art nítida e
+   fundo claro suave para itens escuros não sumirem no painel quase preto. */
+#panel-content img{image-rendering:pixelated;filter:brightness(1.07) contrast(1.02) drop-shadow(0 0 7px rgba(233,223,201,.28))}
+#panel-content img[src$=".jpg"],#panel-content img[src$=".jpeg"]{image-rendering:auto}
+.panel-image{display:block;width:auto;height:auto;max-width:min(240px,84%);max-height:24vh;object-fit:contain;margin:8px auto;padding:10px;border:1px solid #b99a6155;border-radius:3px;background:radial-gradient(ellipse at 50% 45%,rgba(233,223,201,.20),rgba(233,223,201,.06) 65%,transparent)}
+/* Símbolo desenhado na capa (img solta no caderno, largura inline no JS). */
+#panel-content .panel-entry>img:not(.panel-image){max-height:16vh;object-fit:contain;padding:8px;border-radius:3px;background:radial-gradient(ellipse at 50% 50%,rgba(233,223,201,.18),transparent 70%)}
+
+/* --- Toast: acima do painel, quebra em várias linhas ---------------------- */
+.toast{position:absolute;z-index:13;top:max(15%,calc(var(--sat) + 70px));left:50%;transform:translate(-50%,-8px);width:max-content;max-width:min(580px,88%);padding:10px 16px;background:rgba(18,26,25,.95);border:1px solid #b99a6155;color:#e7d9bd;font:clamp(11px,1.25vw,13px)/1.5 Arial,sans-serif;letter-spacing:.06em;text-align:center;overflow-wrap:break-word;opacity:0;visibility:hidden;transition:opacity .35s ease,transform .35s ease,visibility 0s linear .35s;pointer-events:none}
+.toast.visible{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .3s ease,transform .3s ease,visibility 0s}
+
+/* --- Chapter-card: fonte proporcional ao quadro, sempre numa linha ------- */
+.chapter-card{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;padding:calc(var(--sat) + 16px) calc(var(--sar) + 4%) calc(var(--sab) + 16px) calc(var(--sal) + 4%);background:#020306;transition:opacity .5s ease,visibility 0s}
+.chapter-card span{font-size:clamp(14px,3.1vw,44px);letter-spacing:.18em;text-indent:.18em;line-height:1.3;text-align:center;white-space:nowrap;color:#e8dcc0;text-shadow:0 2px 14px #000}
+
+/* Fades de entrada/saída: .hidden destes overlays vira opacity/visibility
+   (em vez de display:none) para a transição rodar nos dois sentidos.
+   visibility:hidden também tira do foco e da árvore de acessibilidade. */
+#dialogue.hidden{display:flex!important;opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,8px);transition:opacity .28s ease,transform .28s ease,visibility 0s linear .28s}
+#panel.hidden{display:flex!important;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-8px);transition:opacity .26s ease,transform .26s ease,visibility 0s linear .26s}
+#chapter-card.hidden{display:flex!important;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s ease,visibility 0s linear .5s}
+
+/* --- Tela de girar (retrato) ---------------------------------------------- */
+#rotate-screen{display:none}
+@media(orientation:portrait){
+  #game-frame{display:none}
+  #rotate-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;width:100%;height:100%;padding:calc(var(--sat) + 32px) calc(var(--sar) + 32px) calc(var(--sab) + 32px) calc(var(--sal) + 32px);background:radial-gradient(ellipse,#26312d,#101718 70%)}
+  #rotate-screen p{font-size:clamp(18px,5vw,22px);max-width:320px;line-height:1.35;margin:0}
+  #rotate-screen span{font:11px/1.5 Arial,sans-serif;letter-spacing:.08em;color:#b8aa8f;max-width:320px}
+  .rotate-mark{color:#b99a61;line-height:0}
+  .rotate-mark svg{width:46px;height:46px}
+}
+
+/* --- Menu principal -------------------------------------------------------- */
 .main-menu{position:absolute;inset:0;z-index:11;overflow:hidden;background:#0d1210}
 .menu-frames img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%;opacity:0;animation:menuFrame 9.6s linear infinite}
 .menu-frames img:nth-child(1){opacity:1}
@@ -40,17 +130,99 @@ body{display:grid;place-items:center}#game-shell{width:100vw;height:100dvh;displ
 .menu-lamp{position:absolute;left:63%;top:34%;width:46%;height:64%;pointer-events:none;background:radial-gradient(ellipse at center,rgba(255,190,100,.20),rgba(255,170,80,.05) 45%,transparent 70%);mix-blend-mode:screen;animation:lampFlicker 3.7s ease-in-out infinite}
 @keyframes lampFlicker{0%,100%{opacity:.85}8%{opacity:.62}12%{opacity:.95}38%{opacity:.78}52%{opacity:1}57%{opacity:.66}61%{opacity:.92}83%{opacity:.8}}
 .menu-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(4,7,8,.62),transparent 34%,transparent 62%,rgba(4,7,8,.55)),radial-gradient(ellipse at 50% 46%,transparent 52%,rgba(3,6,7,.72) 100%)}
-.menu-title{position:absolute;top:5.5%;left:0;right:0;margin:0;text-align:center;font-weight:normal;font-size:clamp(30px,6.2vw,58px);letter-spacing:.34em;text-indent:.34em;color:#eadfc4;text-shadow:0 2px 6px #000,0 0 26px rgba(185,154,97,.35);animation:menuTitleIn 1.6s ease-out both}
+.menu-title{position:absolute;top:max(5.5%,calc(var(--sat) + 12px));left:0;right:0;margin:0;padding:0 calc(var(--sar) + 12px) 0 calc(var(--sal) + 12px);text-align:center;font-weight:normal;font-size:clamp(30px,6vw,60px);letter-spacing:.34em;text-indent:.34em;color:#eadfc4;text-shadow:0 2px 6px #000,0 0 26px rgba(185,154,97,.35);animation:menuTitleIn 1.6s ease-out both}
 @keyframes menuTitleIn{from{opacity:0;letter-spacing:.5em}to{opacity:1;letter-spacing:.34em}}
-.menu-options{position:absolute;right:6%;top:50%;transform:translateY(-42%);display:flex;flex-direction:column;gap:12px;width:min(270px,34%)}
-.menu-button{font-family:Georgia,"Times New Roman",serif;font-size:clamp(15px,2vw,20px);letter-spacing:.06em;color:#ecdfc2;background:linear-gradient(145deg,rgba(24,32,30,.88),rgba(10,15,14,.92));border:1px solid #b99a6177;border-radius:3px;padding:13px 18px;text-align:left;box-shadow:0 6px 20px #000a;cursor:pointer;touch-action:manipulation;transition:border-color .2s,background .2s,transform .15s}
-.menu-button:hover,.menu-button:focus-visible{border-color:#e3c88f;background:linear-gradient(145deg,rgba(52,46,32,.92),rgba(18,20,16,.94));outline:none}
+.menu-options{position:absolute;right:max(6%,calc(var(--sar) + 16px));top:50%;transform:translateY(-42%);display:flex;flex-direction:column;gap:12px;width:min(280px,36%)}
+.menu-button{font-family:Georgia,"Times New Roman",serif;font-size:clamp(15px,2vw,20px);letter-spacing:.06em;color:#ecdfc2;background:linear-gradient(145deg,rgba(24,32,30,.88),rgba(10,15,14,.92));border:1px solid var(--brass-soft);border-radius:3px;padding:13px 18px;min-height:48px;text-align:left;box-shadow:0 6px 20px #000a;touch-action:manipulation;transition:border-color .2s,background .2s,transform .15s}
 .menu-button:active{transform:translateX(-3px)}
 .menu-button:disabled{opacity:.42;cursor:default}
-.menu-button small{display:block;margin-top:4px;font:10px/1.35 Arial,sans-serif;letter-spacing:.05em;color:#b7a888}
-.menu-button.small{font-size:14px;padding:10px 14px;text-align:center}
-.menu-confirm{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);width:min(460px,88%);text-align:center;padding:16px 20px;background:rgba(12,17,16,.94);border:1px solid #b99a6188;box-shadow:0 14px 40px #000c}
-.menu-confirm p{margin:0 0 13px;font-size:15px;line-height:1.5;color:#e6d9bd}
-.menu-confirm div{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.menu-message{position:absolute;left:0;right:0;bottom:4%;margin:0;text-align:center;font:11px Arial,sans-serif;letter-spacing:.08em;color:#cbbd9c;text-shadow:0 2px 5px #000}
-@media(max-height:420px) and (orientation:landscape){.menu-title{top:3%;font-size:clamp(24px,5.4vw,40px)}.menu-options{gap:8px}.menu-button{padding:9px 14px;font-size:15px}}
+.menu-button small{display:block;margin-top:4px;font:clamp(10px,1.1vw,11px)/1.35 Arial,sans-serif;letter-spacing:.05em;color:#b7a888}
+.menu-button.small{font-size:clamp(13px,1.6vw,15px);padding:10px 14px;min-height:44px;text-align:center}
+.menu-confirm{position:absolute;z-index:2;left:50%;bottom:max(8%,calc(var(--sab) + 14px));transform:translate(-50%,0);width:min(480px,90%);display:flex;flex-direction:column;align-items:center;text-align:center;padding:16px 20px;background:rgba(12,17,16,.95);border:1px solid #b99a6188;box-shadow:0 14px 40px #000c;transition:opacity .26s ease,transform .26s ease,visibility 0s}
+.menu-confirm p{margin:0 0 13px;font-size:clamp(14px,1.7vw,16px);line-height:1.5;color:#e6d9bd}
+.menu-confirm>div{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#menu-confirm.hidden{display:flex!important;opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,8px);transition:opacity .26s ease,transform .26s ease,visibility 0s linear .26s}
+.menu-message{position:absolute;left:0;right:0;bottom:max(4%,calc(var(--sab) + 10px));margin:0;padding:0 calc(var(--sar) + 16px) 0 calc(var(--sal) + 16px);text-align:center;font:clamp(11px,1.2vw,12px)/1.5 Arial,sans-serif;letter-spacing:.08em;color:#cbbd9c;text-shadow:0 2px 5px #000}
+
+/* Hover só onde há mouse; foco de teclado visível em todos os botões. */
+@media(hover:hover){
+  .hud-button:hover{border-color:#e3c88f;background:linear-gradient(145deg,#3a443eeb,#18211ff2);color:#f4e8cb}
+  .text-button:hover{border-color:#e3c88f;background:#b99a6126;color:#f7ead0}
+  #panel-close:hover{border-color:var(--brass-soft);background:#b99a6126}
+  .menu-button:hover:not(:disabled),.menu-button:focus-visible{border-color:#e3c88f;background:linear-gradient(145deg,rgba(52,46,32,.92),rgba(18,20,16,.94))}
+}
+.menu-button:focus-visible{outline:2px solid #e3c88f;outline-offset:2px}
+
+/* Telas baixas (celular deitado): a confirmação vira faixa inferior de ponta
+   a ponta e as opções sobem — nada cobre o "Sair". */
+@media(max-height:480px) and (orientation:landscape){
+  .scene-heading{top:max(3%,calc(var(--sat) + 8px))}
+  .game-controls{top:max(3%,calc(var(--sat) + 8px))}
+  .dialogue{bottom:max(3%,calc(var(--sab) + 6px));padding-top:14px}
+  .dialogue p{max-height:26vh}
+  .dialogue-image{max-height:30vh}
+  .menu-title{top:max(3%,calc(var(--sat) + 8px));font-size:clamp(24px,5.2vw,42px)}
+  .menu-options{top:46%;gap:8px}
+  .menu-button{padding:9px 14px;min-height:44px;font-size:clamp(14px,1.9vw,17px)}
+  .menu-confirm{left:0;right:0;bottom:0;width:auto;transform:none;flex-direction:row;align-items:center;gap:16px;text-align:left;padding:10px calc(var(--sar) + 18px) calc(var(--sab) + 10px) calc(var(--sal) + 18px);border-left:0;border-right:0;border-bottom:0}
+  .menu-confirm p{flex:1;margin:0;font-size:14px;line-height:1.4}
+  .menu-confirm>div{flex:none;flex-wrap:nowrap}
+  #menu-confirm.hidden{transform:translateY(12px)}
+  .menu-message{bottom:max(3%,calc(var(--sab) + 8px))}
+}
+
+/* --- Escala proporcional ao quadro (container query units) ----------------
+   Substitui os tamanhos em vw/vh pelos equivalentes em cqw/cqh: a UI passa
+   a acompanhar o quadro em qualquer formato (wide, 16:9, 4:3, TV). */
+@supports(width:1cqw){
+  .chapter-kicker{font-size:clamp(9px,1.15cqw,12px)}
+  .scene-heading #location-label{font-size:clamp(11px,1.75cqw,19px)}
+  .game-controls{gap:clamp(6px,.85cqw,11px)}
+  .hud-button{width:clamp(48px,6cqw,64px);height:clamp(48px,5.6cqw,60px)}
+  .hud-button.wide{width:clamp(62px,7.6cqw,80px)}
+  .hud-button svg{width:clamp(20px,2.5cqw,27px)}
+  .hud-button small{font-size:clamp(7px,.9cqw,9.5px)}
+  .dialogue{width:min(680px,88cqw);max-height:84cqh}
+  .speaker{font-size:clamp(9px,1.05cqw,11px)}
+  .dialogue p{font-size:clamp(15px,2cqw,21px);max-height:30cqh}
+  .dialogue-image{max-width:min(320px,64cqw);max-height:36cqh}
+  .panel{width:min(370px,48cqw);top:calc(max(4cqh,calc(var(--sat) + 10px)) + clamp(56px,6.2cqw,68px));max-height:calc(100cqh - clamp(120px,17cqh,160px) - var(--sab))}
+  .panel h2{font-size:clamp(20px,2.5cqw,26px)}
+  .panel-entry strong{font-size:clamp(13px,1.55cqw,16px)}
+  .panel-entry p,.panel-copy{font-size:clamp(12.5px,1.5cqw,15px)}
+  .panel-image{max-width:min(250px,84%);max-height:25cqh}
+  #panel-content .panel-entry>img:not(.panel-image){max-height:17cqh}
+  .toast{max-width:min(600px,88cqw);font-size:clamp(11px,1.3cqw,13.5px)}
+  .chapter-card span{font-size:clamp(14px,3.1cqw,46px)}
+  .menu-title{font-size:clamp(30px,6.2cqw,64px)}
+  .menu-options{width:min(300px,37cqw);gap:clamp(8px,1.3cqw,14px)}
+  .menu-button{font-size:clamp(15px,2.05cqw,21px)}
+  .menu-button small{font-size:clamp(10px,1.15cqw,12px)}
+  .menu-button.small{font-size:clamp(13px,1.65cqw,16px)}
+  .menu-confirm{width:min(500px,90cqw)}
+  .menu-confirm p{font-size:clamp(14px,1.75cqw,17px)}
+  .menu-message{font-size:clamp(11px,1.25cqw,13px)}
+  @media(max-height:480px) and (orientation:landscape){
+    .dialogue p{max-height:26cqh}
+    .dialogue-image{max-height:30cqh}
+    .menu-title{font-size:clamp(24px,5.4cqw,44px)}
+    .menu-confirm{width:auto}
+  }
+}
+
+/* Mesma faixa inferior quando é o QUADRO que está baixo (letterbox 4:3
+   numa janela alta), não só a janela. */
+@container game (max-height:480px){
+  .menu-title{top:max(3%,calc(var(--sat) + 8px));font-size:clamp(24px,5.4cqw,44px)}
+  .menu-options{top:46%;gap:8px}
+  .menu-button{padding:9px 14px;min-height:44px}
+  .menu-confirm{left:0;right:0;bottom:0;width:auto;transform:none;flex-direction:row;align-items:center;gap:16px;text-align:left;padding:10px calc(var(--sar) + 18px) calc(var(--sab) + 10px) calc(var(--sal) + 18px);border-left:0;border-right:0;border-bottom:0}
+  .menu-confirm p{flex:1;margin:0;font-size:14px;line-height:1.4}
+  .menu-confirm>div{flex:none;flex-wrap:nowrap}
+  #menu-confirm.hidden{transform:translateY(12px)}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .dialogue,.panel,.chapter-card,.menu-confirm,.toast,.hud-button,.text-button,.menu-button{transition-duration:.01s}
+  .menu-lamp,.menu-title,.hud-button.notebook-glow{animation:none}
+}

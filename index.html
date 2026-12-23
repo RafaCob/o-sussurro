@@ -6,15 +6,15 @@
   <meta name="theme-color" content="#111a1b">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>O Sussurro — Blackmoor, 1926</title>
-  <link rel="stylesheet" href="style.css?v=20261223p48">
-  <script src="game.js?v=20261223p48" defer></script>
+  <link rel="stylesheet" href="style.css?v=20261223p49">
+  <script src="game.js?v=20261223p49" defer></script>
 </head>
 <body>
   <main id="game-shell" aria-label="O Sussurro">
     <section id="rotate-screen" aria-live="polite">
-      <div class="rotate-mark">↻</div>
+      <div class="rotate-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 3v4h-4"/></svg></div>
       <p>O Sussurro foi feito para ser vivido na horizontal.</p>
-      <span>Gire seu iPhone para continuar.</span>
+      <span>Gire o aparelho ou amplie a janela para continuar.</span>
     </section>
     <section id="game-frame">
       <canvas id="game-canvas" width="960" height="540" aria-label="Sala de estar da casa em Blackmoor. Toque no chão para caminhar e nos objetos para investigar."></canvas>
@@ -33,10 +33,10 @@
         <button id="dialogue-next" class="text-button">CONTINUAR <span>›</span></button>
       </section>
       <nav class="game-controls" aria-label="Menu do jogo">
-        <button class="hud-button" data-panel="journal" aria-label="Caderno" title="Caderno"><span>▤</span><small>CADERNO</small></button>
-        <button class="hud-button" data-panel="inventory" aria-label="Inventário" title="Inventário"><span>◇</span><small>BOLSO</small></button>
-        <button class="hud-button" data-panel="menu" aria-label="Menu" title="Menu"><span>Ⅱ</span><small>MENU</small></button>
-        <button class="hud-button wide" id="fullscreen-button" aria-label="Tela cheia" title="Tela cheia"><span>⛶</span><small>TELA CHEIA</small></button>
+        <button class="hud-button" data-panel="journal" aria-label="Caderno" title="Caderno"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h12.5v17H7z"/><path d="M10 3.5v17"/><path d="M13.2 8.5h3.6M13.2 12h3.6"/></svg><small>CADERNO</small></button>
+        <button class="hud-button" data-panel="inventory" aria-label="Inventário" title="Inventário"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 8h13l-1.1 12.5H6.6z"/><path d="M9 8V6.2a3 3 0 0 1 6 0V8"/></svg><small>BOLSO</small></button>
+        <button class="hud-button" data-panel="menu" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg><small>MENU</small></button>
+        <button class="hud-button wide" id="fullscreen-button" aria-label="Tela cheia" title="Tela cheia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><small>TELA CHEIA</small></button>
       </nav>
       <aside id="panel" class="panel hidden" aria-modal="true" role="dialog" aria-labelledby="panel-title">
         <div class="panel-top"><span class="panel-eyebrow">BLACKMOOR · 1926</span><button id="panel-close" aria-label="Fechar painel">×</button></div>
@@ -46,10 +46,10 @@
       <div class="vignette" aria-hidden="true"></div>
       <section id="main-menu" class="main-menu hidden" aria-label="Menu principal">
         <div class="menu-frames" aria-hidden="true">
-          <img src="assets/scenes/menu/menu-1.jpg?v=20261223p46" alt="">
-          <img src="assets/scenes/menu/menu-2.jpg?v=20261223p46" alt="">
-          <img src="assets/scenes/menu/menu-3.jpg?v=20261223p46" alt="">
-          <img src="assets/scenes/menu/menu-4.jpg?v=20261223p46" alt="">
+          <img src="assets/scenes/menu/menu-1.jpg?v=20261223p49" alt="">
+          <img src="assets/scenes/menu/menu-2.jpg?v=20261223p49" alt="">
+          <img src="assets/scenes/menu/menu-3.jpg?v=20261223p49" alt="">
+          <img src="assets/scenes/menu/menu-4.jpg?v=20261223p49" alt="">
         </div>
         <div class="menu-lamp" aria-hidden="true"></div>
         <div class="menu-shade" aria-hidden="true"></div>

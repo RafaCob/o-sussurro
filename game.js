@@ -2,7 +2,7 @@
 "use strict";
 
 const canvas=document.getElementById("game-canvas");
-const ctx=canvas.getContext("2d");
+let ctx=canvas.getContext("2d");
 const W=960,H=540,CELL=12,GRID_X0=-132,GRID_W=102,GRID_H=45;
 // Tela cheia em celular deitado: o jogo lógico continua 960×540 (16:9), mas o canvas
 // alarga até a proporção do aparelho (até ~20:9) e o fundo cobre a largura extra;
@@ -216,8 +216,8 @@ police:{name:"BLACKMOOR · DELEGACIA",walk:{x:0,y:486,w:960,h:39},walkablePolygo
 {id:"counter_footprint",ownerId:"attendant",type:"furniture",x:430,y:445,w:650,h:38,blocksMovement:true},
 {id:"bench_footprint",ownerId:"bench",type:"furniture",x:70,y:448,w:235,h:35,blocksMovement:true}
 ],objects:[
-{id:"attendant",type:"character",x:755,y:330,touchX:755,touchY:300,touchRect:{x:706,y:238,w:98,h:84},r:44,label:"Atendente da noite",hitRadius:76,touchRadius:60,hintX:755,hintY:500,approach:{mode:"floor_front",radius:70}},
-{id:"baton",type:"clue",x:625,y:322,touchX:625,touchY:322,touchRect:{x:580,y:295,w:90,h:52},touchPriority:2,r:26,label:"Bastão sobre o balcão",hitRadius:60,touchRadius:40,hintX:625,hintY:500,approach:{mode:"floor_front",radius:70}},
+{id:"attendant",type:"character",x:755,y:330,touchX:755,touchY:300,touchRect:{x:706,y:241,w:98,h:100},r:44,label:"Atendente da noite",hitRadius:76,touchRadius:60,hintX:755,hintY:500,approach:{mode:"floor_front",radius:70}},
+{id:"baton",type:"clue",x:625,y:322,touchX:625,touchY:322,touchRect:{x:596,y:302,w:58,h:40},touchPriority:2,r:26,label:"Bastão sobre o balcão",hitRadius:60,touchRadius:40,hintX:625,hintY:500,approach:{mode:"floor_front",radius:70}},
 {id:"notices",type:"wall_object",x:540,y:205,touchX:540,touchY:205,touchRect:{x:412,y:138,w:216,h:134},r:40,label:"Quadro de avisos",hitRadius:70,touchRadius:50,hintX:540,hintY:500,approach:{mode:"floor_front",radius:80}},
 {id:"officers",type:"character",x:315,y:380,touchX:315,touchY:380,touchRect:{x:214,y:260,w:206,h:245},touchPriority:1,r:60,label:"Dois policiais conversando",hitRadius:90,touchRadius:70,hintX:315,hintY:505,approach:{mode:"floor_front",radius:85}},
 {id:"bench",type:"furniture",x:185,y:400,touchX:185,touchY:400,touchRect:{x:62,y:322,w:242,h:140},touchPriority:-1,r:40,label:"Banco da recepção",hitRadius:70,touchRadius:50,hintX:185,hintY:505,approach:{mode:"floor_front",radius:70}}
@@ -227,7 +227,7 @@ lodgings:{name:"BLACKMOOR · LAST LIGHT LODGINGS",walk:{x:0,y:486,w:960,h:39},wa
 {id:"armchair_footprint",ownerId:"tea",type:"furniture",x:240,y:450,w:145,h:33,blocksMovement:true},
 {id:"tea_table_footprint",ownerId:"tea",type:"furniture",x:390,y:452,w:90,h:31,blocksMovement:true}
 ],objects:[
-{id:"owner",type:"character",x:800,y:330,touchX:800,touchY:290,touchRect:{x:750,y:238,w:100,h:82},r:44,label:"Dona da pensão",hitRadius:76,touchRadius:60,hintX:800,hintY:500,approach:{mode:"floor_front",radius:70}},
+{id:"owner",type:"character",x:800,y:330,touchX:800,touchY:290,touchRect:{x:750,y:227,w:100,h:112},r:44,label:"Dona da pensão",hitRadius:76,touchRadius:60,hintX:800,hintY:500,approach:{mode:"floor_front",radius:70}},
 {id:"register",type:"surface_object",x:765,y:330,touchX:765,touchY:330,touchRect:{x:700,y:310,w:140,h:42},touchPriority:3,r:26,label:"Livro de registro",hitRadius:56,touchRadius:40,hintX:770,hintY:500,approach:{mode:"floor_front",radius:70}},
 {id:"tea",type:"furniture",x:360,y:390,touchX:360,touchY:390,touchRect:{x:232,y:295,w:252,h:168},r:38,label:"Poltrona e chá",hitRadius:66,touchRadius:50,hintX:430,hintY:505,approach:{mode:"floor_front",radius:70}}
 ]},
@@ -235,16 +235,16 @@ bar:{name:"BLACKMOOR · THE ANCHOR",walk:{x:0,y:486,w:960,h:39},walkablePolygon:
 {id:"bar_counter_footprint",ownerId:"barOwner",type:"furniture",x:455,y:445,w:505,h:38,blocksMovement:true},
 {id:"bar_table_footprint",ownerId:"drunk",type:"furniture",x:160,y:448,w:200,h:35,blocksMovement:true}
 ],objects:[
-{id:"barOwner",type:"character",x:720,y:330,touchX:720,touchY:300,touchRect:{x:674,y:246,w:92,h:76},r:44,label:"Dono do bar",hitRadius:76,touchRadius:60,hintX:720,hintY:500,approach:{mode:"floor_front",radius:70}},
+{id:"barOwner",type:"character",x:720,y:330,touchX:720,touchY:300,touchRect:{x:674,y:229,w:92,h:108},r:44,label:"Dono do bar",hitRadius:76,touchRadius:60,hintX:720,hintY:500,approach:{mode:"floor_front",radius:70}},
 {id:"uvBar",type:"clue",x:560,y:500,touchX:560,touchY:500,touchRect:{x:525,y:465,w:70,h:70},r:26,label:"Rastros no chão do bar",hitRadius:60,touchRadius:40,hintX:560,hintY:500,approach:{mode:"floor_front",radius:55}},
-{id:"girl1",type:"character",x:838,y:400,touchX:838,touchY:400,touchRect:{x:800,y:285,w:76,h:225},r:40,label:"Garota do bar",hitRadius:70,touchRadius:55,hintX:838,hintY:505,approach:{mode:"floor_front",radius:60}},
-{id:"girl2",type:"character",x:912,y:405,touchX:912,touchY:405,touchRect:{x:876,y:290,w:72,h:225},r:40,label:"Garota do bar",hitRadius:70,touchRadius:55,hintX:912,hintY:510,approach:{mode:"floor_front",radius:60}}
+{id:"girl1",type:"character",x:760,y:400,touchX:760,touchY:400,touchRect:{x:724,y:290,w:72,h:218},r:40,label:"Garota do bar",hitRadius:70,touchRadius:55,hintX:760,hintY:505,approach:{mode:"floor_front",radius:60}},
+{id:"girl2",type:"character",x:824,y:405,touchX:824,touchY:405,touchRect:{x:788,y:294,w:72,h:218},r:40,label:"Garota do bar",hitRadius:70,touchRadius:55,hintX:824,hintY:510,approach:{mode:"floor_front",radius:60}}
 ]},
 chemist:{name:"BLACKMOOR · A FARMÁCIA",walk:{x:0,y:486,w:960,h:39},walkablePolygon:[{x:0,y:486},{x:960,y:486},{x:960,y:525},{x:0,y:525}],colliders:[
 {id:"chemist_counter_footprint",ownerId:"pharmacist",type:"furniture",x:300,y:445,w:660,h:38,blocksMovement:true},
 {id:"chemist_drawers_footprint",ownerId:"carboys",type:"furniture",x:120,y:445,w:260,h:38,blocksMovement:true}
 ],objects:[
-{id:"pharmacist",type:"character",x:530,y:330,touchX:530,touchY:280,touchRect:{x:478,y:218,w:104,h:102},r:44,label:"Atendente da farmácia",hitRadius:76,touchRadius:60,hintX:530,hintY:500,approach:{mode:"floor_front",radius:70}},
+{id:"pharmacist",type:"character",x:530,y:330,touchX:530,touchY:280,touchRect:{x:478,y:221,w:104,h:118},r:44,label:"Atendente da farmácia",hitRadius:76,touchRadius:60,hintX:530,hintY:500,approach:{mode:"floor_front",radius:70}},
 {id:"carboys",type:"wall_object",x:868,y:162,touchX:868,touchY:162,touchRect:{x:748,y:118,w:240,h:88},r:40,label:"Garrafões coloridos",hitRadius:66,touchRadius:50,hintX:868,hintY:500,approach:{mode:"floor_front",radius:80}}
 ]},
 garden:{name:"A CASA ABANDONADA · JARDIM",walk:{x:0,y:462,w:960,h:63},walkablePolygon:[{x:0,y:462},{x:960,y:462},{x:960,y:525},{x:0,y:525}],colliders:[],objects:[
@@ -291,7 +291,7 @@ basement:{name:"A CASA ABANDONADA · SUBSOLO",walk:{x:0,y:462,w:960,h:63},walkab
 {id:"ritualChain3",type:"environment",x:544,y:230,touchRect:{x:508,y:0,w:72,h:460},touchPriority:2,r:40,label:"Mulher nas correntes",hitRadius:70,hintX:544,hintY:505,approach:{mode:"floor_front",radius:90,x:544,y:510}},
 {id:"ritualChain4",type:"environment",x:616,y:230,touchRect:{x:580,y:0,w:72,h:460},touchPriority:2,r:40,label:"Mulher nas correntes",hitRadius:70,hintX:616,hintY:505,approach:{mode:"floor_front",radius:90,x:616,y:510}},
 {id:"ritualChain5",type:"environment",x:688,y:230,touchRect:{x:652,y:0,w:72,h:460},touchPriority:2,r:40,label:"Mulher nas correntes",hitRadius:70,hintX:688,hintY:505,approach:{mode:"floor_front",radius:90,x:688,y:510}},
-{id:"portalGlow",type:"environment",x:975,y:270,touchRect:{x:905,y:130,w:135,h:280},r:44,label:"Fenda roxa na parede",hitRadius:76,hintX:975,hintY:505,approach:{mode:"floor_front",radius:80,x:945,y:522}}
+{id:"portalGlow",type:"environment",x:950,y:270,touchRect:{x:882,y:130,w:110,h:280},r:44,label:"Fenda roxa na parede",hitRadius:76,hintX:950,hintY:505,approach:{mode:"floor_front",radius:80,x:930,y:522}}
 ]}
 
 };
@@ -437,7 +437,7 @@ function showToast(message){
  if(state.dialogue){state.pendingToast=message;return}
  const el=$("toast");el.textContent=message;el.classList.add("visible");
  clearTimeout(state.toastTimer);
- state.toastTimer=setTimeout(()=>el.classList.remove("visible"),2200);
+ state.toastTimer=setTimeout(()=>el.classList.remove("visible"),Math.min(5200,2200+message.length*45));
 }
 function stopPlayer(){const p=state.player;p.path=[];p.moving=false;p.cutsceneMoving=false;p.idleTime=0;state.pendingObject=null;state.pendingRoom=null;state.pendingRoomTarget=null}
 function say(speaker,text){
@@ -480,6 +480,7 @@ function closeDialogue(){
  if(!state.dialogue&&state.pendingToast){const toast=state.pendingToast;state.pendingToast=null;showToast(toast)}
 }
 $("dialogue-next").addEventListener("click",closeDialogue);
+$("dialogue").addEventListener("click",e=>{if(e.target.id!=="dialogue-next")closeDialogue()});
 
 function openPanel(name){
  // Painel nunca abre durante diálogo/cutscene (nem com cena pendente atrás).
@@ -522,6 +523,7 @@ function openPanel(name){
   const gateBtn=content.querySelector("#return-gate");if(gateBtn)gateBtn.onclick=()=>{closePanel();returnToGate()};
  }
  panel.classList.remove("hidden");
+ if(name==="journal"&&!content.querySelector("#use-symbol"))requestAnimationFrame(()=>{content.scrollTop=content.scrollHeight});
 }
 function entry(t,d,img){return '<div class="panel-entry"><strong>'+escapeHTML(t)+'</strong>'+(img?'<img class="panel-image" src="'+img+'" alt="">':'')+'<p>'+escapeHTML(d)+'</p></div>'}
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -611,9 +613,9 @@ function objectInScene(o){
 // (mais perto da câmera) ou ao lado — nunca uma barreira na faixa inteira.
 const NPC_FOOTPRINTS={
  police:()=>state.story.afterFaint?[[262,503],[368,503]]:[],
- bar:()=>[[302,482],[838,508,-8],[912,512,-8]], // bêbado sentado; garotas bloqueiam atrás, passagem na frente
+ bar:()=>[[332,470],[760,508,-8],[824,512,-8]], // bêbado sentado; garotas bloqueiam atrás, passagem na frente
  street1:()=>[[225,478,-2],[485,478,-2],[905,478,-2]], // postes da rua
- street2:()=>[[338,508,-2],[225,508,-2],[475,508,-2],[835,508,-2]] // fumante e postes: na rua a passagem é na frente, nunca atrás
+ street2:()=>[[198,508,-2],[225,508,-2],[475,508,-2],[835,508,-2]] // fumante e postes: na rua a passagem é na frente, nunca atrás
 };
 function blocked(x,y){
  // A esposa ocupa o próprio espaço na sala: dá para circundá-la, mas não atravessá-la.
@@ -2563,7 +2565,7 @@ function checkPrologueEnd(){
 const sceneFiles={living:"living-room-1926.jpg",hall:"hallway-1926.jpg",bedroomBefore:"bedroom-before-disappearance.jpg",bedroomAfter:"bedroom-after-disappearance.jpg",street1:"street-1-1926.jpg",street2:"street-2-1926.jpg",police:"police-1926.jpg",lodgings:"lodgings-1926.jpg",bar:"bar-1926.jpg",chemist:"chemist-1926.jpg",kitchen:"kitchen-1926.jpg",garden:"garden-1926.jpg",finalHall:"final-hall-1926.jpg",library:"library-1926.jpg",basement:"basement-1926.jpg"};
 const sceneBackgrounds={};
 Object.entries(sceneFiles).forEach(([key,file])=>{
- sceneBackgrounds[key]=lazyImage("assets/scenes/"+file+"?v="+(key==="basement"?"20261222p34":(["garden","finalHall","library"].includes(key)?"20261222p31":key==="kitchen"?"20261222p23":(key==="chemist"?"20261221p12":(key==="bar"?"20261221p7":(key==="lodgings"?"20261221p5":(key==="police"?"20261221p2":"20261220p1")))))),[key]);
+ sceneBackgrounds[key]=lazyImage("assets/scenes/"+file+"?v="+(key==="basement"?"20261222p34":(["garden","finalHall","library"].includes(key)?"20261222p31":key==="kitchen"?"20261222p23":(key==="chemist"?"20261221p12":(key==="bar"?"20261223p49":(key==="lodgings"?"20261221p5":(key==="police"?"20261221p2":"20261220p1")))))),[key]);
 });
 // Máscara do "C" do The Anchor, extraída dos pixels acesos da própria letra
 // no fundo: o escurecimento cai só sobre o glifo, sem bola nem quadrado.
@@ -2622,10 +2624,10 @@ function updateHusband(dt){
   else{
    // mesma cadência do detetive (0,12s/quadro) e velocidade casada ao passo,
    // para o pé não deslizar nem a animação travar em câmera lenta
-   hb.x+=hb.dir*38*dt;hb.frameT+=dt;
+   hb.x+=hb.dir*68*dt;hb.frameT+=dt; // velocidade casada à passada (~55px/ciclo), sem patinar
    if(hb.frameT>0.12){hb.frameT=0;hb.frame=(hb.frame+1)%6}
-   if(hb.x>=562){hb.x=562;hb.dir=-1;hb.pause=3.2;hb.idleT=0}
-   if(hb.x<=502){hb.x=502;hb.dir=1;hb.pause=3.2;hb.idleT=0}
+   if(hb.x>=576){hb.x=576;hb.dir=-1;hb.pause=2.6;hb.idleT=0}
+   if(hb.x<=488){hb.x=488;hb.dir=1;hb.pause=2.6;hb.idleT=0}
   }
  }
  if(obj){obj.x=hb.x;obj.touchX=hb.x;obj.hintX=hb.x;obj.touchRect={x:hb.x-24,y:372,w:48,h:110}}
@@ -2639,7 +2641,7 @@ for(const character of ["detective"]){
  for(const dir of CHARACTER_DIRECTIONS){
   CHARACTER_FRAMES[character][dir]=[];
   for(let frame=1;frame<=CHARACTER_FRAME_COUNTS[character][dir];frame++){
-   CHARACTER_FRAMES[character][dir].push(lazyImage("assets/source/character-frames/"+character+"/"+dir+"-"+String(frame).padStart(2,"0")+".png?v=20261210p1",["detective"]));
+   CHARACTER_FRAMES[character][dir].push(lazyImage("assets/source/character-frames/"+character+"/"+dir+"-"+String(frame).padStart(2,"0")+".png?v=20261223p49",["detective"]));
   }
  }
 }
@@ -2656,15 +2658,15 @@ function idleImage(){
  return IDLE_FRAMES[Math.floor(t/0.45)%4]||IDLE_FRAMES[0];
 }
 const WIFE_IDLE=[],WIFE_PAJAMA=[],CASUAL_IMAGES={};
-["idle","startled","walk-1","walk-2","walk-3","walk-4"].forEach(k=>{CASUAL_IMAGES[k]=lazyImage("assets/source/character-frames/detective/casual-"+k+".png?v=20261216p1",["casual"])});
-for(let i=1;i<=6;i++)WIFE_IDLE.push(lazyImage("assets/source/character-frames/wife/idle-0"+i+".png?v=20261216p1",["wifeIdle"]));
+["idle","startled","walk-1","walk-2","walk-3","walk-4","south-1","south-2","south-3","south-4","north-1","north-2","north-3","north-4"].forEach(k=>{CASUAL_IMAGES[k]=lazyImage("assets/source/character-frames/detective/casual-"+k+".png?v=20261223p49",["casual"])});
+for(let i=1;i<=6;i++)WIFE_IDLE.push(lazyImage("assets/source/character-frames/wife/idle-0"+i+".png?v=20261223p49",["wifeIdle"]));
 for(let i=1;i<=4;i++)WIFE_PAJAMA.push(lazyImage("assets/source/character-frames/wife/pajama-"+i+".png?v=20261216p2",["wifePajama"]));
 
 // Expressões: conjunto pequeno, só em cenas-chave, sem trocar o sprite base
 // andando. Luke de casaco (rua/bar/depois de vestido) e Helena na sala/quarto.
 const LUKE_EXPR={},HELENA_EXPR={};
 ["fear","grief","determined","exhausted"].forEach(k=>{LUKE_EXPR[k]=lazyImage("assets/source/character-frames/detective/expr-"+k+".png?v=20261221p19",["expressions"])});
-["warm","startled"].forEach(k=>{HELENA_EXPR[k]=lazyImage("assets/source/character-frames/wife/expr-"+k+".png?v=20261221p19",["wifeIdle","wifePajama"])});
+["warm","startled"].forEach(k=>{HELENA_EXPR[k]=lazyImage("assets/source/character-frames/wife/expr-"+k+".png?v=20261223p49",["wifeIdle","wifePajama"])});
 // Luke de joelhos em desespero (cutscenes rua/bar): registrado nos grupos
 // que rua/bar já carregam — sem isto o sprite nunca baixava e a referência
 // indefinida quebrava o render no meio da cena (congelava sem Luke/garotas).
@@ -2697,8 +2699,8 @@ const SCENE_PROPS={
  living:[
   {id:"living_rug",asset:"tapete",x:150,y:540,w:660,h:58,layer:"floor"},
   {id:"living_armchair",asset:"poltrona",x:30,y:520,w:118,h:142},
-  {id:"fire",asset:"lareira",x:210,y:492,w:245,h:205},
-  {id:"bookcase",asset:"cristaleira",x:455,y:492,w:155,h:215},
+  {id:"fire",asset:"lareira",x:230,y:492,w:205,h:205},
+  {id:"bookcase",asset:"cristaleira",x:472,y:492,w:120,h:215},
   {id:"dinner",asset:"mesa_jantar",x:620,y:512,w:280,h:165},
   {id:"photoFactory",asset:"foto_fabrica",x:385,y:254,w:70,h:89},
   ,{id:"livingDoorProp",asset:"porta",x:730,y:482,w:118,h:195,sortY:460},
@@ -2707,10 +2709,10 @@ const SCENE_PROPS={
  hall:[],
  bedroom:[
   {id:"bedroom_rug",asset:"tapete",assetAfter:"tapete_dobrado",x:190,y:540,w:580,h:58,layer:"floor"},
-  {id:"dresser",asset:"escrivaninha",assetAfter:"escrivaninha_pos",x:110,y:530,w:230,h:150},
-  {id:"bed",asset:"cama_casal",assetAfter:"cama_desarrumada",x:355,y:518,w:280,h:160},
+  {id:"dresser",asset:"escrivaninha",assetAfter:"escrivaninha_pos",x:130,y:530,w:190,h:150},
+  {id:"bed",asset:"cama_casal",assetAfter:"cama_desarrumada",x:375,y:518,w:240,h:160},
   {id:"bedsideTable",asset:"mesa_cabeceira",assetAfter:"mesa_cabeceira_lamparina_apagada",x:685,y:530,w:135,h:105},
-  {id:"wallSymbol",asset:"simbolo_parede",x:728,y:440,w:84,h:84},
+  {id:"wallSymbol",asset:"simbolo_parede",x:722,y:446,w:96,h:96},
   {id:"bedroomDoorProp",asset:"porta",x:-24,y:482,w:118,h:195,sortY:460},
   {id:"wardrobe",asset:"guarda_roupa",x:838,y:512,w:108,h:208}
  ]
@@ -2808,7 +2810,7 @@ function updatePlayer(dt){
 // Escala do detetive por cenário, medida contra as portas desenhadas:
 // casa porta ~195px e ele 174; rua trecho 1 portas ~111px, trecho 2 ~165px
 // (a câmera do trecho 2 é mais perto). Sem isso ele era maior que as portas.
-function detectiveScale(){return state.room==="street1"?.60:(state.room==="street2"?.85:(state.room==="police"?1.35:(state.room==="lodgings"||state.room==="bar"||state.room==="chemist"?1.28:(state.room==="kitchen"?1.15:(state.room==="finalHall"||state.room==="library"||state.room==="basement")?1.35:1))))}
+function detectiveScale(){return state.room==="street1"?.60:(state.room==="street2"?.85:(state.room==="garden"?.82:(state.room==="police"?1.35:(state.room==="lodgings"||state.room==="bar"||state.room==="chemist"?1.28:(state.room==="kitchen"?1.15:(state.room==="finalHall"||state.room==="library"||state.room==="basement")?1.35:1)))))} // jardim 0,82: ele cabe na porta desenhada
 function drawCharacterEntity(kind,dir,frame,x,y,depth){
  if(kind==="detective")depth*=detectiveScale();
  const h=(kind==="detective"?174:166)*depth;
@@ -2864,16 +2866,56 @@ function updateCutscene(dt){
    if(state.cutsceneQueue.length)runCutscene(state.cutsceneQueue.shift());
   }}
 }
+// Vida dos NPCs: crossfade curto entre quadros segurados (nada de corte
+// seco/troca de pose) + respiração visível de ~0,7% ancorada na base.
+const NPC_XFADE=new Map();
+function npcFrameBlend(key,frames,idx){
+ const now=performance.now();let st=NPC_XFADE.get(key);
+ if(!st){st={idx,prev:idx,start:0};NPC_XFADE.set(key,st)}
+ if(st.idx!==idx){st.prev=st.idx;st.idx=idx;st.start=now}
+ const p=st.start?Math.min(1,(now-st.start)/160):1;
+ if(p>=1||st.prev===idx||!frames[st.prev])return[{img:frames[idx],a:1}];
+ const e=p*p*(3-2*p);return[{img:frames[st.prev],a:1-e},{img:frames[idx],a:e}];
+}
+function drawNpcSprite(key,frames,idx,x,baseY,h,opts={}){
+ const breathe=1+Math.sin(performance.now()/1000*(opts.breathRate||1.25)+(opts.phase??x))*0.007;
+ const hh=h*breathe;
+ for(const {img,a} of npcFrameBlend(key,frames,idx)){
+  if(!img||!img.complete||!img.naturalWidth)continue;
+  const wd=hh*(img.naturalWidth/img.naturalHeight);
+  ctx.save();ctx.globalAlpha=(opts.alpha??1)*a;ctx.imageSmoothingEnabled=false;
+  if(opts.flip){ctx.translate(x,baseY);ctx.scale(-1,1);ctx.drawImage(img,-wd/2,-hh,wd,hh)}
+  else ctx.drawImage(img,x-wd/2,baseY-hh,wd,hh);
+  ctx.restore();
+ }
+}
+// Caixa e copo na frente do dono sem desenho duplo: só a parte acima
+// do tampo (y<319); a parte baixa já vem no recorte do balcão.
+function drawBarCounterObjects(){
+ ctx.save();ctx.beginPath();ctx.rect(470,290,490,29);ctx.clip();ctx.imageSmoothingEnabled=false;
+ if(BAR_BOX_IMG.complete&&BAR_BOX_IMG.naturalWidth)ctx.drawImage(BAR_BOX_IMG,725,300,65,40);
+ if(BAR_GLASS_IMG.complete&&BAR_GLASS_IMG.naturalWidth)ctx.drawImage(BAR_GLASS_IMG,691,301.5,18,33.5);
+ ctx.restore();
+}
 function drawSceneEntities(t){
  const p=state.player,floorTop=rooms[state.room].walk.y;
- const depth=.94+Math.max(0,Math.min(1,(p.y-floorTop)/Math.max(1,540-floorTop)))*.20;
+ const depth=.97+Math.max(0,Math.min(1,(p.y-floorTop)/Math.max(1,540-floorTop)))*.07; // amplitude contida: ele não cresce 19% na fileira inferior
  const entities=[];
  (SCENE_PROPS[state.room]||[]).forEach(prop=>{
   if(prop.id==="wallSymbol"&&!state.story.disappearanceSeen)return;
   entities.push({sortY:prop.layer==="floor"?0:(prop.sortY??((prop.y??0)-18)),draw:()=>{
   const assetId=(state.room==="bedroom"&&state.story.disappearanceSeen&&prop.assetAfter)?prop.assetAfter:prop.asset;
   const img=FURNITURE_IMAGES[assetId];if(!img||!img.complete||!img.naturalWidth)return;
-  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,prop.x,prop.y-prop.h,prop.w,prop.h);ctx.restore();
+  if(prop.id==="wallSymbol"){ // pista central legível: halo violeta contido atrás do símbolo, sem virar adesivo neon
+   const cx=prop.x+prop.w/2,cy=prop.y-prop.h/2,pulse=.16+.05*Math.sin(t/650);
+   const g=ctx.createRadialGradient(cx,cy,4,cx,cy,72);
+   g.addColorStop(0,"rgba(150,110,230,"+pulse+")");g.addColorStop(1,"rgba(150,110,230,0)");
+   ctx.save();ctx.globalCompositeOperation="lighter";ctx.fillStyle=g;
+   ctx.beginPath();ctx.arc(cx,cy,72,0,Math.PI*2);ctx.fill();ctx.restore();
+  }
+  ctx.save();ctx.imageSmoothingEnabled=false;
+  if(prop.id==="wallSymbol")ctx.filter="brightness(1.45) saturate(1.15)";
+  ctx.drawImage(img,prop.x,prop.y-prop.h,prop.w,prop.h);ctx.restore();
  }});});
  // A esposa está num cômodo só: sala antes do jantar, quarto depois dele,
  // e some do quarto só no momento em que ele sai para o corredor.
@@ -2882,20 +2924,18 @@ function drawSceneEntities(t){
  if(state.room==="police"){
   if(state.story.afterFaint){
    // 4h: a atendente sumiu; dois policiais conversam no canto, longe do balcão.
-   const drawOfficer=(frames,frame,x)=>{
-    const img=frames[frame];if(!img||!img.complete||!img.naturalWidth)return;
-    const breathe=1+Math.sin(t/1000*1.1+x)*0.003,h=240*breathe,wd=h*(img.naturalWidth/img.naturalHeight);
+   const drawOfficer=(key,frames,frame,x)=>{
     ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(x,503,20,6,0,0,Math.PI*2);ctx.fill();ctx.restore();
-    ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,x-wd/2,503-h,wd,h);ctx.restore();
+    drawNpcSprite(key,frames,frame,x,503,240);
    };
-   entities.push({sortY:502,draw:()=>drawOfficer(OFFICER2_TALK,officer2Frame(t/1000),262)});
-   entities.push({sortY:503,draw:()=>drawOfficer(OFFICER1_TALK,officer1Frame(t/1000),368)});
+   entities.push({sortY:502,draw:()=>drawOfficer("officer2",OFFICER2_TALK,officer2Frame(t/1000),262)});
+   entities.push({sortY:503,draw:()=>drawOfficer("officer1",OFFICER1_TALK,officer1Frame(t/1000),368)});
   }else{
   // Atendente atrás do balcão, mexendo em papéis; de vez em quando levanta o olhar, desdenhosa.
   entities.push({sortY:455,draw:()=>{
-   const img=ATTENDANT_PAPERS[attendantFrame(t/1000)]||ATTENDANT_IMG;if(!img.complete||!img.naturalWidth)return;
-   const breathe=1+Math.sin(t/1000*1.2)*0.003,h=238*breathe,wd=h*(img.naturalWidth/img.naturalHeight);
-   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,755-wd/2,478-h,wd,h);ctx.restore();
+   // -8% de escala e base erguida: papéis/mãos acima do tampo (y~335),
+   // cintura na linha do balcão, recorte com objetos na frente dela.
+   drawNpcSprite("attendant",ATTENDANT_PAPERS,attendantFrame(t/1000),755,460,219);
   }});
   }
   entities.push({sortY:456,draw:()=>{
@@ -2903,9 +2943,9 @@ function drawSceneEntities(t){
    ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,420,320,660,170);ctx.restore();
    if(!state.story.blackLight&&BATON_IMG.complete&&BATON_IMG.naturalWidth){ // o bastão esquecido sobre o balcão (asset próprio)
     const pulse=.35+.2*Math.sin(t/300);
-    ctx.save();ctx.fillStyle="rgba(150,110,255,"+pulse+")";ctx.beginPath();ctx.ellipse(592,322,16,9,0,0,Math.PI*2);ctx.fill();ctx.restore();
+    ctx.save();ctx.fillStyle="rgba(150,110,255,"+pulse+")";ctx.beginPath();ctx.ellipse(606,322,11,6,0,0,Math.PI*2);ctx.fill();ctx.restore();
     ctx.save();ctx.translate(625,324);ctx.rotate(-.05);ctx.imageSmoothingEnabled=false;
-    const bw=84,bh=bw*(BATON_IMG.naturalHeight/BATON_IMG.naturalWidth);
+    const bw=54,bh=bw*(BATON_IMG.naturalHeight/BATON_IMG.naturalWidth); // tamanho de bastão de mão, não de porrete
     ctx.drawImage(BATON_IMG,-bw/2,-bh/2,bw,bh);ctx.restore();
    }
   }});
@@ -2915,33 +2955,32 @@ function drawSceneEntities(t){
  if(state.room==="street1"&&!state.final.cityTaken&&!state.story.endingDone){
   const hb=state.husband;
   entities.push({sortY:hb.y,draw:()=>{
-   // nas pontas ele repousa: respira de cabeça baixa, mão na testa, olha em volta
-   const resting=hb.pause>0;
+   // Nas pontas, no diálogo e na visão da rua ele repousa (nada de
+   // congelar no meio da passada); na rua tomada a visão o apaga —
+   // ninguém fica calmo ao lado do Luke de joelhos.
+   const vision=state.setPiece&&state.setPiece.kind==="street";
+   const resting=hb.pause>0||!!state.dialogue||vision;
    const idleIdx=hb.idleT<1.1?0:(hb.idleT<1.9?1:(hb.idleT<2.7?2:3));
-   const img=resting?HUSBAND_IDLE[idleIdx]:HUSBAND_WALK[hb.frame];
-   if(!img||!img.complete||!img.naturalWidth)return;
-   const breathe=resting?1+Math.sin(hb.idleT*2.2)*0.006:1;
-   const h=104*breathe,wd=h*(img.naturalWidth/img.naturalHeight);
-   ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(hb.x,hb.y,13,4,0,0,Math.PI*2);ctx.fill();ctx.restore();
-   ctx.save();ctx.imageSmoothingEnabled=false;
-   if(!resting&&hb.dir<0){ctx.translate(hb.x,hb.y);ctx.scale(-1,1);ctx.drawImage(img,-wd/2,-h,wd,h)}
-   else ctx.drawImage(img,hb.x-wd/2,hb.y-h,wd,h);
-   ctx.restore();
+   const alpha=vision?Math.max(.06,1-(state.setPiece.grow||0)*.94):1;
+   ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(hb.x,hb.y,13,4,0,0,Math.PI*2);ctx.fill();ctx.restore();
+   drawNpcSprite("husband",resting?HUSBAND_IDLE:HUSBAND_WALK,resting?idleIdx:hb.frame,hb.x,hb.y,104,{flip:!resting&&hb.dir<0,alpha,breathRate:resting?2.2:1.25});
   }});
  }
  if(state.room==="street2"&&!state.final.meeting){
   // O fumante encostado na parede ao lado do bar: só ambiente, sem
   // interação — e some no encontro do amanhecer (finais A/B/C).
   entities.push({sortY:508,draw:()=>{
-   const img=SMOKER_IDLE[smokerFrame(t/1000)];if(!img||!img.complete||!img.naturalWidth)return;
-   const breathe=1+Math.sin(t/1000*1.15)*0.003,h=150*breathe,wd=h*(img.naturalWidth/img.naturalHeight);
-   ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(338,508,14,4,0,0,Math.PI*2);ctx.fill();ctx.restore();
-   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,338-wd/2,508-h,wd,h);ctx.restore();
-   // fio de fumaça subindo do cigarro
+   // Encostado junto ao bar (x198, entre a porta e o poste), não em
+   // frente à loja fechada. A fumaça nasce da ponta do cigarro de
+   // cada quadro — mão baixa, boca, mão baixa do outro lado.
+   const frame=smokerFrame(t/1000);
+   ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(198,508,14,4,0,0,Math.PI*2);ctx.fill();ctx.restore();
+   drawNpcSprite("smoker",SMOKER_IDLE,frame,198,508,150);
+   const tip=[[18,-62,.7],[8,-132,1],[-20,-58,.8],[4,-70,.35]][frame];
    const s=t/1000;ctx.save();
    for(let i=0;i<3;i++){const ph=(s*.35+i/3)%1;
-    ctx.fillStyle="rgba(200,205,215,"+(0.16*(1-ph))+")";
-    ctx.beginPath();ctx.arc(356+Math.sin(ph*7+i)*4,392-ph*34,2.5+ph*5,0,Math.PI*2);ctx.fill();}
+    ctx.fillStyle="rgba(200,205,215,"+(0.16*tip[2]*(1-ph))+")";
+    ctx.beginPath();ctx.arc(198+tip[0]+Math.sin(ph*7+i)*4,508+tip[1]-ph*34,2.5+ph*5,0,Math.PI*2);ctx.fill();}
    ctx.restore();
   }});
  }
@@ -2955,42 +2994,33 @@ function drawSceneEntities(t){
   }});
  }
  if(state.room==="bar"){
-  const drawNpc=(frames,frame,x,baseY,h,sortY,noShadow)=>entities.push({sortY:sortY??baseY,draw:()=>{
-   const img=frames[frame];if(!img||!img.complete||!img.naturalWidth)return;
-   const breathe=1+Math.sin(t/1000*1.2+x)*0.003,hh=h*breathe,wd=hh*(img.naturalWidth/img.naturalHeight);
+  const drawNpc=(key,frames,frame,x,baseY,h,sortY,noShadow)=>entities.push({sortY:sortY??baseY,draw:()=>{
    if(!noShadow){ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(x,baseY,16,5,0,0,Math.PI*2);ctx.fill();ctx.restore();}
-   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,x-wd/2,baseY-hh,wd,hh);ctx.restore();
+   drawNpcSprite(key,frames,frame,x,baseY,h);
   }});
-  drawNpc(DRUNK_IDLE,drunkFrame(t/1000),302,482,176,481); // sentado à mesa, sem interação
-  // Dono mais ao fundo e um pouco menor (224px, base y456, abaixado mais 4px
-  // pra alinhar com o balcão): o recorte do
-  // balcão inclui o tampo (desde y318), então a superfície, a caixa e o copo
-  // ficam na frente da barriga dele — ele lê atrás do balcão, não na frente.
-  drawNpc(BAROWNER_IDLE,barOwnerFrame(t/1000),720,460,232,455,true);
+  drawNpc("drunk",DRUNK_IDLE,drunkFrame(t/1000),332,470,160,469); // alinhado à cadeira da direita da mesa, sem cadeira dupla
+  // Dono -8% (213px) e erguido: copo/mãos acima do tampo (y~333),
+  // cintura na linha do balcão; recorte com tampo/objetos na frente.
+  drawNpc("barOwner",BAROWNER_IDLE,barOwnerFrame(t/1000),720,442,213,455,true);
   entities.push({sortY:456,draw:()=>{ // tampo + frente do balcão sobre o dono
    const img=BAR_COUNTER_IMG;if(!img.complete||!img.naturalWidth)return;
    ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,470,318,490,172);ctx.restore();
   }});
-  entities.push({sortY:457,draw:()=>{ // caixa sobre o balcão, na frente do dono
-   const img=BAR_BOX_IMG;if(!img.complete||!img.naturalWidth)return;
-   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,725,300,65,40);ctx.restore();
-  }});
-  entities.push({sortY:458,draw:()=>{ // copo sobre o balcão, na frente do dono
-   const img=BAR_GLASS_IMG;if(!img.complete||!img.naturalWidth)return;
-   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,691,301.5,18,33.5);ctx.restore();
-  }});
+  entities.push({sortY:457,draw:()=>drawBarCounterObjects()});
   // As duas juntas, à direita do dono, encostadas no balcão.
-  drawNpc(GIRL1_IDLE,girl1Frame(t/1000),838,508,218);
-  drawNpc(GIRL2_IDLE,girl2Frame(t/1000),912,512,218);
+  // À esquerda dos bancos (sem pernas cruzando assentos) e dentro do
+  // quadro 16:9 — a garota 2 não é mais cortada no computador.
+  drawNpc("girl1",GIRL1_IDLE,girl1Frame(t/1000),760,508,218);
+  drawNpc("girl2",GIRL2_IDLE,girl2Frame(t/1000),824,512,218);
  }
  if(state.room==="chemist"){
   // Atendente atrás do balcão mexendo nas coisas; o recorte do balcão inclui
   // o tampo inteiro (desde y318) e todos os objetos sobre ele — balança,
   // almofariz, frascos, lamparina — na frente do corpo dele, nos 4 quadros.
   entities.push({sortY:455,draw:()=>{
-   const img=PHARMACIST_IDLE[pharmacistFrame(t/1000)];if(!img||!img.complete||!img.naturalWidth)return;
-   const breathe=1+Math.sin(t/1000*1.15)*0.003,h=240*breathe,wd=h*(img.naturalWidth/img.naturalHeight);
-   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,530-wd/2,460-h,wd,h);ctx.restore();
+   // -8% e erguido: mãos/almofariz acima do tampo, cintura no balcão,
+   // recorte com balança/frascos/lamparina na frente dele.
+   drawNpcSprite("pharmacist",PHARMACIST_IDLE,pharmacistFrame(t/1000),530,442,221);
   }});
   entities.push({sortY:456,draw:()=>{
    const img=CHEMIST_COUNTER_IMG;if(!img.complete||!img.naturalWidth)return;
@@ -2999,9 +3029,9 @@ function drawSceneEntities(t){
  }
  if(state.room==="lodgings"){
   entities.push({sortY:455,draw:()=>{
-   const img=OWNER_IDLE[ownerFrame(t/1000)];if(!img||!img.complete||!img.naturalWidth)return;
-   const breathe=1+Math.sin(t/1000*1.1)*0.003,h=240*breathe,wd=h*(img.naturalWidth/img.naturalHeight);
-   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,800-wd/2,480-h,wd,h);ctx.restore();
+   // -8% e erguida: mãos juntas acima do tampo, cintura na linha do
+   // balcão, recorte com livro/objetos na frente dela.
+   drawNpcSprite("owner",OWNER_IDLE,ownerFrame(t/1000),800,448,221);
   }});
   entities.push({sortY:456,draw:()=>{
    const img=LODGINGS_DESK_IMG;if(!img.complete||!img.naturalWidth)return;
@@ -3016,22 +3046,34 @@ function drawSceneEntities(t){
   }
   entities.push({sortY:w.y,draw:()=>{
     const pajama=state.room==="bedroom"&&state.story.dinnerDone;
-    const exprImg=pajama?null:activeWifeExpression();const img=exprImg&&exprImg.complete&&exprImg.naturalWidth?exprImg:(pajama?WIFE_PAJAMA[wifePajamaFrame(w.t)]:WIFE_IDLE[wifeIdleFrame(w.t)]);
-    if(img&&img.complete&&img.naturalWidth){const breathe=1+Math.sin(w.t*1.5)*0.004;const h=166*breathe,wd=h*(img.naturalWidth/img.naturalHeight);
-     ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(w.x,w.y,15,5,0,0,Math.PI*2);ctx.fill();ctx.restore();
-     ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,w.x-wd/2,w.y-h,wd,h);ctx.restore();}
+    // Mesma profundidade contida do Luke, pela fileira dela no piso.
+    const wDepth=.97+Math.max(0,Math.min(1,(w.y-floorTop)/Math.max(1,540-floorTop)))*.07;
+    ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(w.x,w.y,15*wDepth,5*wDepth,0,0,Math.PI*2);ctx.fill();ctx.restore();
+    const exprImg=pajama?null:activeWifeExpression();
+    if(exprImg&&exprImg.complete&&exprImg.naturalWidth){
+     const h=166*wDepth,wd=h*(exprImg.naturalWidth/exprImg.naturalHeight);
+     ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(exprImg,w.x-wd/2,w.y-h,wd,h);ctx.restore();
+    }else if(pajama)drawNpcSprite("wifePajama",WIFE_PAJAMA,wifePajamaFrame(w.t),w.x,w.y,166*wDepth,{breathRate:1.5});
+    else drawNpcSprite("wife",WIFE_IDLE,wifeIdleFrame(w.t),w.x,w.y,166*wDepth,{breathRate:1.5});
    }});
  }
  if((state.casual||hasSlept())&&!state.story.dressed){
   entities.push({sortY:p.y,draw:()=>{
-   let img=CASUAL_IMAGES[state.startled&&!p.moving?"startled":"idle"],flip=false;
-   if(p.moving||p.cutsceneMoving){state.startled=false;img=CASUAL_IMAGES["walk-"+(p.animFrame%4+1)];flip=p.dir==="west"||p.dir==="north"}
+   // Pijama só tem ciclo lateral: sul usa o frontal com balanço de
+   // passo (bob+rock), norte os quadros estreitos de pernas juntas
+   // com bob — nunca deslizar de perfil cheio na vertical.
+   let img=CASUAL_IMAGES[state.startled&&!p.moving?"startled":"idle"],flip=false,bob=0,rock=0;
+   if(p.moving||p.cutsceneMoving){
+    state.startled=false;
+    if(p.dir==="south"){img=CASUAL_IMAGES["south-"+(p.animFrame%4+1)];bob=Math.abs(Math.sin(t/95))*1.6}
+    else if(p.dir==="north"){img=CASUAL_IMAGES["north-"+(p.animFrame%4+1)];bob=Math.abs(Math.sin(t/95))*1.6}
+    else{img=CASUAL_IMAGES["walk-"+(p.animFrame%4+1)];flip=p.dir==="west"}
+   }
    if(!img||!img.complete||!img.naturalWidth)return;
    const h=174*depth*detectiveScale(),wd=h*(img.naturalWidth/img.naturalHeight);
    ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(p.x,p.y,15*depth,5*depth,0,0,Math.PI*2);ctx.fill();ctx.restore();
-   ctx.save();ctx.imageSmoothingEnabled=false;
-   if(flip){ctx.translate(p.x,p.y);ctx.scale(-1,1);ctx.drawImage(img,-wd/2,-h,wd,h)}
-   else ctx.drawImage(img,p.x-wd/2,p.y-h,wd,h);
+   ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(p.x,p.y-bob);if(rock)ctx.rotate(rock);if(flip)ctx.scale(-1,1);
+   ctx.drawImage(img,-wd/2,-h,wd,h);
    ctx.restore();
   }});
  }
@@ -3069,7 +3111,7 @@ function drawSceneEntities(t){
     const esc=moving?ESCAPE_WOMEN[i][Math.floor(t/1000*(i<2?8:5.5)+i*1.7)%4]:null;
     const img=(esc&&esc.complete&&esc.naturalWidth)?esc:FREED_WOMEN[i];
     if(!img||!img.complete||!img.naturalWidth)return;
-    const h=(state.room==="garden"?174:140)+(i===0?2:0),wd=h*(img.naturalWidth/img.naturalHeight);
+    const h=(state.room==="garden"?143:140)+(i===0?2:0),wd=h*(img.naturalWidth/img.naturalHeight); // jardim: grupo a 0,82, cabendo na porta
     ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(pos.x,pos.y,17,5,0,0,Math.PI*2);ctx.fill();
     ctx.imageSmoothingEnabled=false;
     if(moving&&pos.dir==="east"){ctx.translate(pos.x,pos.y);ctx.scale(-1,1);ctx.drawImage(img,-wd/2,-h,wd,h)}
@@ -3078,15 +3120,12 @@ function drawSceneEntities(t){
    }});
   });
   if(state.room==="street2"&&fin.meeting){
-   const drawWait=(frames,x,h,off)=>entities.push({sortY:512,draw:()=>{
-    const img=frames[Math.floor(((t/1000+off)%14)/3.5)%4];
-    if(!img||!img.complete||!img.naturalWidth)return;
-    const wd=h*(img.naturalWidth/img.naturalHeight);
-    ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(x,512,15,5,0,0,Math.PI*2);ctx.fill();
-    ctx.imageSmoothingEnabled=false;ctx.drawImage(img,x-wd/2,512-h,wd,h);ctx.restore();
+   const drawWait=(key,frames,x,h,off)=>entities.push({sortY:512,draw:()=>{
+    ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(x,512,15,5,0,0,Math.PI*2);ctx.fill();ctx.restore();
+    drawNpcSprite(key,frames,Math.floor(((t/1000+off)%14)/3.5)%4,x,512,h);
    }});
-   drawWait(OWNER_IDLE,168,140,0);
-   drawWait(PHARMACIST_IDLE,244,146,5);
+   drawWait("ownerWait",OWNER_IDLE,168,140,0);
+   drawWait("pharmacistWait",PHARMACIST_IDLE,244,146,5);
   }
  }
  if(state.room==="basement")entities.push(...drawBasementTableau(t));
@@ -3101,7 +3140,7 @@ function drawSceneEntities(t){
 // Sprite de arrasto, sem pegadas e sem símbolo no chão (Rafael).
 function drawWetTrail(t){
  if(state.room!=="bedroom"||!state.story.disappearanceSeen)return;
- const a=.42+.05*Math.sin((t||0)/700);
+ const a=.33+.04*Math.sin((t||0)/700);
  drawPara("drag-trail",725,499,25,a,false,.045);
  drawPara("drag-trail",618,513,23,a*.9,true,-.03);
  drawPara("drag-trail",700,489,19,a*.55,true,-.02);
@@ -3133,16 +3172,20 @@ function signGlow(x,y,w,h,color,alpha){
 }
 function drawSignAnimations(t){
  const s=(t||0)/1000;
+ // Amanhecer: letreiros apagam com a luz do dia (glow some, sem flicker).
+ const dawnFade=1-Math.min(1,state.final.dawn||0);
  if(state.room==="street1"){
-  signGlow(282,94,156,34,"rgba(90,160,255,A)",.16+.02*Math.sin(s*1.3)); // POLICE, firme
-  // Cidade tomada: a última luz apagada — sem brilho quente na pensão.
-  if(!state.final.cityTaken)signGlow(482,262,248,40,"rgba(255,180,90,A)",.13+.02*Math.sin(s*1.1+2));
+  if(dawnFade>0.05){
+   signGlow(282,94,156,34,"rgba(90,160,255,A)",(.16+.02*Math.sin(s*1.3))*dawnFade); // POLICE, firme
+   // Cidade tomada: a última luz apagada — sem brilho quente na pensão.
+   if(!state.final.cityTaken)signGlow(482,262,248,40,"rgba(255,180,90,A)",(.13+.02*Math.sin(s*1.1+2))*dawnFade);
+  }
  }else if(state.room==="street2"){
   // Bar: pisca de forma irregular; a letra do meio fica quase sempre apagada.
   const bucket=Math.floor(s*11),rand=Math.abs(Math.sin(bucket*127.1)*43758.5453)%1;
   const flicker=rand<.16?.25:(rand<.3?.55:1);
-  signGlow(-100,232,270,52,"rgba(255,190,100,A)",.15*flicker);
-  const letterOn=rand<.07; // de vez em quando a letra tenta acender
+  if(dawnFade>0.05)signGlow(-100,232,270,52,"rgba(255,190,100,A)",.15*flicker*dawnFade);
+  const letterOn=dawnFade>0.05&&rand<.07; // de vez em quando a letra tenta acender (nunca ao amanhecer)
   // Só o glifo do "C" apaga: máscara extraída da própria letra acesa no
   // fundo (x47,5–62,5, y252,5–271 no espaço 960), centrada nela.
   const cImg=letterOn?ANCHOR_C_GLOW:ANCHOR_C_OFF;
@@ -3152,16 +3195,20 @@ function drawSignAnimations(t){
    ctx.drawImage(cImg,44,247.5,22,31.5);ctx.restore();
   }
   // Farmácia: a cor dos garrafões e do letreiro deriva devagar.
-  const hue=(s*14)%360;
-  signGlow(606,266,240,46,"hsla("+hue+",80%,65%,A)",.10+.04*Math.sin(s*2));
-  signGlow(620,344,128,48,"hsla("+((hue+140)%360)+",85%,60%,A)",.12+.05*Math.sin(s*2+1.5));
+  const hue=(s*14)%360; // deriva contida e dessaturada, de época — nada de arco-íris
+  if(dawnFade>0.05){
+   signGlow(606,266,240,46,"hsla("+hue+",38%,62%,A)",(.07+.025*Math.sin(s*2))*dawnFade);
+   signGlow(620,344,128,48,"hsla("+((hue+140)%360)+",42%,58%,A)",(.08+.03*Math.sin(s*2+1.5))*dawnFade);
+  }
   // Placa pendurada do pilão balançando de leve no vento frio: um arco fino
   // de brilho que oscila sobre a placa, sem mancha nem quadrado.
-  const sway=Math.sin(s*1.4)*5;
-  ctx.save();ctx.globalCompositeOperation="lighter";
-  ctx.strokeStyle="rgba(255,205,130,"+(.20+.08*Math.sin(s*2.2))+")";ctx.lineWidth=2;
-  ctx.beginPath();ctx.arc(818+sway,218,30,Math.PI*1.15,Math.PI*1.85);ctx.stroke();
-  ctx.restore();
+  if(dawnFade>0.05){ // arco colado na placa pendurada do pilão (x~911,y~196)
+   const sway=Math.sin(s*1.4)*3;
+   ctx.save();ctx.globalCompositeOperation="lighter";
+   ctx.strokeStyle="rgba(255,205,130,"+((.20+.08*Math.sin(s*2.2))*dawnFade)+")";ctx.lineWidth=2;
+   ctx.beginPath();ctx.arc(911+sway,196,26,Math.PI*1.12,Math.PI*1.88);ctx.stroke();
+   ctx.restore();
+  }
  }
 }
 
@@ -3190,9 +3237,7 @@ const FREED_WOMEN=[];for(let i=1;i<=5;i++)FREED_WOMEN.push(lazyImage("assets/sou
 // Caídos de verdade (Rafael: nada de sprite em pé virado no chão ainda
 // animando) e ciclos de fuga das libertadas: as de poucos meses correm,
 // as de mais meses andam rápido segurando a barriga.
-const FALLEN_CULTISTS=[],ESCAPE_WOMEN=[[],[],[],[],[]];
-for(let i=1;i<=3;i++)FALLEN_CULTISTS.push(lazyImage("assets/source/character-frames/fallen/cultist-fallen-"+i+".png?v=20261222p38",["ritual"]));
-const FALLEN_MONSTER=lazyImage("assets/source/character-frames/fallen/monster-fallen.png?v=20261222p38",["ritual"]);
+const ESCAPE_WOMEN=[[],[],[],[],[]]; // caídos estáticos não baixam: as quedas desenhadas são o quadro final
 for(let i=1;i<=5;i++)for(let j=1;j<=4;j++)ESCAPE_WOMEN[i-1].push(lazyImage("assets/source/character-frames/captive/escape-"+i+"-"+j+".png?v=20261222p39",["ritual"]));
 const SMOKE_CLOUD=lazyImage("assets/paranormal/smoke-cloud.png?v=20261222p37",["ritual"]);
 // Queda em quadros reais (Rafael: nada de encolher até deitar): recuo
@@ -3203,7 +3248,7 @@ for(let r=1;r<=3;r++)for(let j=1;j<=4;j++)CULTIST_FALL[r-1].push(lazyImage("asse
 for(let j=1;j<=4;j++)MONSTER_FALL.push(lazyImage("assets/source/character-frames/fallen/monster-fall-"+j+".png?v=20261222p41",["ritual"]));
 // Casa ruindo em estágios (fundo de cutscene, grupo em primeiro plano).
 const COLLAPSE_BG=[];
-for(let i=1;i<=4;i++)COLLAPSE_BG.push(lazyImage("assets/scenes/collapse-"+i+".jpg?v=20261222p40",["ritual","epilogue"]));
+for(let i=1;i<=4;i++)COLLAPSE_BG.push(lazyImage("assets/scenes/collapse-"+i+".jpg?v=20261223p49",["ritual","epilogue"]));
 const PLANTED_DYNAMITE=lazyImage("assets/items/dinamite.png?v=20261222p31",["ritual"]);
 function cultistFrame(t,offset){const seq=[0,1,2,1,3,1],c=Math.floor(((t+offset)%11.4)/1.9);return seq[c]}
 function monsterFrame(t){const seq=[0,0,1,2,2,1,3,1],c=Math.floor((t%12.8)/1.6);return seq[c]}
@@ -3288,20 +3333,41 @@ function drawBasementTableau(t){
  // suave aditivo, fiel ao roxo pixel-art do jogo.
  entities.push({sortY:453,draw:()=>{
   const collapsed=state.final.portal==="collapsed",complete=state.final.portal==="complete";
-  const breathe=collapsed?.018:(complete?.34:.20)+.045*Math.sin(s*1.7)+.025*Math.sin(s*2.9+1);
-  softGlowEllipse(975,268,150,190,"rgba(145,80,255,A)",breathe*.85);
-  softGlowEllipse(975,268,96,142,"rgba(185,120,255,A)",breathe);
-  softGlowEllipse(975,268,52,96,"rgba(225,190,255,A)",breathe*.75);
+  // Fechamento visível: máscara escura elíptica crescendo sobre o oval
+  // pintado (centro x950, legível também no 16:9), glow/agulhas
+  // apagando junto. Sem queda em andamento (save restaurado), já fechado.
+  const closeP=collapsed?(state.final.enemyFallStart?Math.min(1,Math.max(0,(performance.now()-state.final.enemyFallStart)/1800)):1):0;
+  const closeE=closeP*closeP*(3-2*closeP);
+  const breathe=((complete?.34:.20)+.045*Math.sin(s*1.7)+.025*Math.sin(s*2.9+1))*(1-closeE);
+  softGlowEllipse(950,268,150,190,"rgba(145,80,255,A)",breathe*.85);
+  softGlowEllipse(950,268,96,142,"rgba(185,120,255,A)",breathe);
+  softGlowEllipse(950,268,52,96,"rgba(225,190,255,A)",breathe*.75);
+  if(closeE>0.01){
+   const rx=18+62*closeE,ry=34+122*closeE;
+   ctx.save();ctx.translate(950,268);ctx.scale(1,ry/rx);
+   const mg=ctx.createRadialGradient(0,0,2,0,0,rx);
+   mg.addColorStop(0,"rgba(7,5,13,"+(.97*closeE)+")");
+   mg.addColorStop(.72,"rgba(9,7,16,"+(.94*closeE)+")");
+   mg.addColorStop(1,"rgba(9,7,16,0)");
+   ctx.fillStyle=mg;ctx.beginPath();ctx.arc(0,0,rx,0,Math.PI*2);ctx.fill();ctx.restore();
+   // reflexo roxo no piso morre junto
+   ctx.save();ctx.translate(950,482);ctx.scale(1,.24);
+   const fg=ctx.createRadialGradient(0,0,2,0,0,120*closeE+8);
+   fg.addColorStop(0,"rgba(8,6,14,"+(.62*closeE)+")");fg.addColorStop(1,"rgba(8,6,14,0)");
+   ctx.fillStyle=fg;ctx.beginPath();ctx.arc(0,0,120*closeE+8,0,Math.PI*2);ctx.fill();ctx.restore();
+   // resíduo mínimo: um fio de luz onde a fenda esteve
+   if(closeE>0.85)softGlowEllipse(950,268,10,64,"rgba(170,120,255,A)",.05*(closeE-.85)/.15);
+  }
   ctx.save();ctx.globalCompositeOperation="lighter";ctx.lineCap="round";
-  if(!collapsed){
+  if(closeE<0.55){
    // Rim de energia oscilando (raio varia com ângulo+tempo).
    for(const [scale,lw,alpha,ph] of [[1,3,.34,0],[.82,2,.22,2.4],[1.16,1.6,.14,4.1]]){
-    ctx.strokeStyle="rgba(214,170,255,"+alpha+")";ctx.lineWidth=lw;
+    ctx.strokeStyle="rgba(214,170,255,"+(alpha*(1-closeE))+")";ctx.lineWidth=lw;
     ctx.shadowColor="rgba(170,90,255,.95)";ctx.shadowBlur=12;
     ctx.beginPath();
     for(let i=0;i<=44;i++){
      const a=i/44*Math.PI*2,wob=1+.035*Math.sin(a*5+s*2.6+ph)+.02*Math.sin(a*9-s*3.4+ph);
-     const x=975+Math.cos(a)*58*scale*wob,y=268+Math.sin(a)*122*scale*wob;
+     const x=950+Math.cos(a)*58*scale*wob,y=268+Math.sin(a)*122*scale*wob;
      i?ctx.lineTo(x,y):ctx.moveTo(x,y);
     }
     ctx.closePath();ctx.stroke();
@@ -3311,7 +3377,7 @@ function drawBasementTableau(t){
     const seed=Math.abs(Math.sin(i*127.1)*43758.5453)%1,seed2=Math.abs(Math.sin(i*311.7)*12543.123)%1;
     const ph=(s*(.10+seed*.12)+seed2)%1; // 0 fora -> 1 centro
     const ang=seed*Math.PI*2+ph*4.4,dist=1-ph;
-    const x=975+Math.cos(ang)*62*dist,y=268+Math.sin(ang)*128*dist;
+    const x=950+Math.cos(ang)*62*dist,y=268+Math.sin(ang)*128*dist;
     ctx.fillStyle="rgba(226,195,255,"+(.16+.55*ph)+")";
     ctx.shadowColor="rgba(175,95,255,.95)";ctx.shadowBlur=7;
     ctx.beginPath();ctx.arc(x,y,.9+ph*1.8,0,Math.PI*2);ctx.fill();
@@ -3320,7 +3386,7 @@ function drawBasementTableau(t){
    for(let i=0;i<18;i++){
     const seed=Math.abs(Math.sin(i*157.3)*32145.67)%1,seed2=Math.abs(Math.sin(i*271.9)*9876.54)%1;
     const ph=(s*(.22+seed*.30)+seed2)%1,ang=seed*Math.PI*2,dist=20+ph*88;
-    const x=975+Math.cos(ang)*dist*.62,y=268+Math.sin(ang)*dist*1.22-ph*20;
+    const x=950+Math.cos(ang)*dist*.62,y=268+Math.sin(ang)*dist*1.22-ph*20;
     const len=6+seed*10,dx=Math.cos(ang)*len*.62,dy=Math.sin(ang)*len*1.22-3;
     ctx.strokeStyle="rgba(214,170,255,"+(.65*(1-ph)) +")";ctx.lineWidth=1.7;ctx.shadowBlur=8;
     ctx.beginPath();ctx.moveTo(x-dx*.45,y-dy*.45);ctx.lineTo(x+dx,y+dy);ctx.stroke();
@@ -3337,7 +3403,7 @@ function drawBasementTableau(t){
    const sway=Math.sin(s*.55+i*1.35)*0.014;
    // Corrente vazia continua pendurada depois da libertação.
    ctx.save();ctx.translate(chainX[i],0);ctx.rotate(sway);ctx.imageSmoothingEnabled=false;
-   if(RITUAL_CHAIN.complete&&RITUAL_CHAIN.naturalWidth)ctx.drawImage(RITUAL_CHAIN,-24,-16,48,238);
+   if(RITUAL_CHAIN.complete&&RITUAL_CHAIN.naturalWidth)ctx.drawImage(RITUAL_CHAIN,-18,-10,36,238); // algemas junto aos pulsos, não argolas ao lado das mãos
    ctx.restore();
    if(fin.freed[i]){
     if(fin.gone[i])return;
@@ -3377,6 +3443,12 @@ function drawBasementTableau(t){
    if(fin.phase==="paralyzed"){ctx.shadowColor="rgba(170,90,255,.9)";ctx.shadowBlur=16}
    ctx.drawImage(img,-wd/2,wristY,wd,h);
    ctx.restore();
+   // Argolas das algemas POR CIMA dos pulsos (recorte inferior da
+   // corrente), no mesmo pêndulo — presas nela, não flutuando ao lado.
+   ctx.save();ctx.translate(chainX[i]+shake,0);ctx.rotate(sway);ctx.imageSmoothingEnabled=false;
+   if(RITUAL_CHAIN.complete&&RITUAL_CHAIN.naturalWidth)
+    ctx.drawImage(RITUAL_CHAIN,0,600,269,160,-18,184,36,48);
+   ctx.restore();
   }});
  });
  // Monstro de guarda junto ao portal: 360px, 1,5x o Luke (235px aqui).
@@ -3404,7 +3476,7 @@ function drawBasementTableau(t){
  // desencontrados, mulheres visíveis atrás.
  const cultistDefs=[
   {frames:CULTIST_TURNED,x:365,baseY:520,h:235,off:0,flip:false,seq:null},
-  {frames:CULTIST_BACK,x:560,baseY:532,h:252,off:3.8,flip:false,seq:[0,1,2,1,0,1]},
+  {frames:CULTIST_BACK,x:588,baseY:532,h:240,off:3.8,flip:false,seq:[0,1,2,1,0,1]}, // fora da mulher 3 (x544), no vão do círculo
   {frames:CULTIST_SIDE,x:720,baseY:520,h:235,off:7.6,flip:true,seq:null}
  ];
  cultistDefs.forEach((d,i)=>{
@@ -3468,15 +3540,34 @@ function drawBasementTableau(t){
  // afinando e clareando até os contornos voltarem.
  if(state.final.phase==="smoke"||state.final.phase==="paralyzed"){
   const remain=state.final.phase==="paralyzed"?0:Math.max(0,(state.final.smokeEndsAt-performance.now())/state.final.smokeDuration);
-  const density=state.final.phase==="paralyzed"?.07:.10+.46*Math.min(1,remain*1.25);
+  // A nuvem é o relógio: engole o ritual inteiro (mulheres, monstro e
+  // portal) no início e afina/clareia conforme o tempo acaba.
+  const density=state.final.phase==="paralyzed"?.08:Math.pow(Math.min(1,remain*1.35),.75);
+  entities.push({sortY:454,draw:()=>{ // véu atrás do ritual, apagando o fundo
+   if(density<=0.01)return;
+   const g=ctx.createRadialGradient(620,300,30,620,300,380);
+   g.addColorStop(0,"rgba(148,150,158,"+(.40*density)+")");
+   g.addColorStop(.65,"rgba(132,134,144,"+(.26*density)+")");
+   g.addColorStop(1,"rgba(132,134,144,0)");
+   ctx.save();ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(620,300,380,225,0,0,Math.PI*2);ctx.fill();ctx.restore();
+  }});
   entities.push({sortY:900,draw:()=>{
-   if(!SMOKE_CLOUD.complete||!SMOKE_CLOUD.naturalWidth)return;
-   ctx.save();ctx.imageSmoothingEnabled=false;
-   for(let i=0;i<5;i++){
-    const drift=Math.sin(s*.35+i*1.9)*26,w=430-i*36,h=w*(SMOKE_CLOUD.naturalHeight/SMOKE_CLOUD.naturalWidth);
-    ctx.globalAlpha=density*(.55-i*.07);
-    ctx.drawImage(SMOKE_CLOUD,605-w/2+drift+(i-2)*95,478-h*.66+Math.cos(s*.5+i)*8,w,h);
-   }
+   if(!SMOKE_CLOUD.complete||!SMOKE_CLOUD.naturalWidth||density<=0.01)return;
+   ctx.save();ctx.imageSmoothingEnabled=true;
+   // Puffs altos e densos em duas fileiras: cintura e cabeça/portal.
+   const puffs=[[430,452,470],[590,462,520],[750,452,480],[865,430,380],[500,318,430],[665,300,470],[810,312,400],[605,205,420],[735,190,340]];
+   puffs.forEach(([x,y,w],i)=>{
+    const drift=Math.sin(s*.32+i*1.9)*24;
+    const h=w*(SMOKE_CLOUD.naturalHeight/SMOKE_CLOUD.naturalWidth)*1.30;
+    ctx.globalAlpha=Math.min(.55,density*(i<4?.46:.38));
+    ctx.drawImage(SMOKE_CLOUD,x-w/2+drift,y-h/2+Math.cos(s*.45+i)*7,w,h);
+   });
+   // véu frontal fino amarrando os puffs numa nuvem só
+   const vg=ctx.createRadialGradient(625,335,40,625,335,360);
+   vg.addColorStop(0,"rgba(160,162,170,"+(.30*density)+")");
+   vg.addColorStop(1,"rgba(160,162,170,0)");
+   ctx.globalAlpha=1;ctx.fillStyle=vg;
+   ctx.beginPath();ctx.ellipse(625,335,365,215,0,0,Math.PI*2);ctx.fill();
    ctx.restore();
   }});
  }
@@ -3497,7 +3588,7 @@ function drawBasementTableau(t){
 // dourado do caderno (tradição do Elder Sign, que protege — por isso ele
 // é do farmacêutico, nunca da criatura).
 const PARA={};
-["sign-eye","sign-spiral","sign-runes","sign-star","sign-coil","sign-branch","eye-single","eye-pair","eye-large","tentacle-curl","tentacle-pair","wisp"].forEach(k=>{
+["sign-eye","sign-spiral","sign-runes","sign-star","sign-coil","sign-branch","eye-single","eye-pair","eye-large","tentacle-curl","wisp"].forEach(k=>{
  PARA[k]=lazyImage("assets/paranormal/"+k+".png?v=20261221p21",["paranormal"]);
 });
 // Rastro arrastado do chão (Rafael: nada de pegadas nem símbolos no chão —
@@ -3523,7 +3614,7 @@ function tentacleWaveEnv(key,v){
  // v: 0 no topo do sprite, 1 na base. Amplitude máxima na ponta livre.
  if(key==="tentacle-rise"||key==="tentacle-cluster")return Math.pow(1-v,1.25); // ponta em cima
  if(key==="tentacle-descend"||key==="sky-mass")return Math.pow(v,1.25);        // ponta embaixo
- return Math.pow(Math.sin(Math.PI*v),.7);                                      // curl/pair: meio livre
+ return Math.pow(Math.sin(Math.PI*v),.7);                                      // curl: meio livre
 }
 function drawTentacleWave(img,key,x,y,h,alpha,flip,rot,phase){
  if(!img||!img.complete||!img.naturalWidth||alpha<=0.003)return;
@@ -3544,18 +3635,21 @@ function drawTentacleWave(img,key,x,y,h,alpha,flip,rot,phase){
  }
  ctx.restore();
 }
-function drawPara(key,x,y,h,alpha,flip,rot){
+function drawPara(key,x,y,h,alpha,flip,rot,filter){
  // Tentáculos ambientes e dos sorteios também ondulam como minhoca.
  if(key.startsWith("tentacle-")){drawTentacleWave(PARA[key],key,x,y,h,alpha,flip,rot,(x%97)/97);return}
- drawParaImg(PARA[key],x,y,h,alpha,flip,rot);
+ // Fenda e rastro dessaturados: resíduo úmido, não rio elétrico neon.
+ const f=filter||(key==="ground-rift"||key==="drag-trail"?"saturate(.5) brightness(.82)":null);
+ drawParaImg(PARA[key],x,y,h,alpha,flip,rot,f);
 }
 function drawParaAnim(key,x,y,h,alpha,flip,rot,phase){
  drawTentacleWave(PARA[key],key,x,y,h,alpha,flip,rot,phase);
 }
-function drawParaImg(img,x,y,h,alpha,flip,rot){
+function drawParaImg(img,x,y,h,alpha,flip,rot,filter){
  if(!img||!img.complete||!img.naturalWidth||alpha<=0.003)return;
  const w=h*(img.naturalWidth/img.naturalHeight);
  ctx.save();ctx.globalAlpha=Math.min(1,alpha);ctx.imageSmoothingEnabled=true;
+ if(filter)ctx.filter=filter;
  ctx.translate(x,y);if(rot)ctx.rotate(rot);if(flip)ctx.scale(-1,1);
  ctx.drawImage(img,-w/2,-h/2,w,h);ctx.restore();
 }
@@ -3567,7 +3661,7 @@ function drawUvPoints(t){
  rooms[state.room].objects.filter(o=>o.id.startsWith("uv")&&o.id!=="uvBedroom").forEach((o,oi)=>{
   const used=state.story.interacted?.[o.id];
   const breathe=.5+.5*Math.sin((t||0)/900+oi*1.7);
-  const a=used?.08:.16+.10*breathe;
+  const a=used?.06:.11+.07*breathe;
   drawPara("drag-trail",o.x,o.y+4,26,a,oi%2===1,oi%2?.02:-.02);
  });
 }
@@ -3583,13 +3677,13 @@ function drawTraces(t){
   const pulse=base*(.75+.25*Math.sin((t||0)/200));
   // Glifos variados acendendo um a um sob a luz negra; depois do desmaio
   // ficam fracos nas paredes, resíduo permanente da exposição.
-  const spots=[["sign-eye",110,130,74],["sign-spiral",250,95,62],["sign-runes",395,150,110],["sign-star",520,105,66],["sign-coil",552,222,72],["sign-eye",885,135,68],["sign-spiral",905,300,54],["sign-coil",130,335,64],["sign-star",315,325,58],["sign-runes",475,300,92],["sign-eye",575,340,52],["sign-spiral",335,238,48]];
+  const spots=[["sign-eye",110,130,62],["sign-spiral",250,95,52],["sign-runes",395,140,92],["sign-star",520,100,56],["sign-coil",548,215,60],["sign-eye",885,130,58],["sign-spiral",905,285,46],["sign-coil",130,320,54],["sign-star",315,312,48],["sign-runes",472,288,78],["sign-eye",575,328,44],["sign-spiral",335,232,42]];
   spots.forEach(([key,x,y,h],i)=>{
    const on=state.symbolsRevealed?Math.max(0,Math.min(1,(state.symbolsAlpha*1.25-i/spots.length)*4)):1;
-   const a=(state.symbolsRevealed?.88:.30)*on*(0.78+0.22*Math.sin((t||0)/340+i*1.3));
-   drawPara(key,x,y,h,Math.max(0,a),i%3===2,(i%5-2)*.04);
+   const a=(state.symbolsRevealed?.66:.20)*on*(0.78+0.22*Math.sin((t||0)/340+i*1.3));
+   drawPara(key,x,y,h,Math.max(0,a),i%3===2,(i%5-2)*.04,"saturate(.65) brightness(.9)");
   });
-  ctx.save();ctx.fillStyle="rgba(120,80,220,"+(.12*base)+")";ctx.fillRect(0,0,960,540);ctx.restore();
+  ctx.save();ctx.fillStyle="rgba(120,80,220,"+(.08*base)+")";ctx.fillRect(0,0,960,540);ctx.restore();
   if(state.batonLit){ // brilho violeta do bastão aceso na mão dele
    const px=state.player.x,py=state.player.y-95;
    const g=ctx.createRadialGradient(px,py,4,px,py,190);
@@ -3602,13 +3696,13 @@ function drawTraces(t){
  }
  const tr=state.traceReveal;
  if(!tr||tr.room!==state.room||now>tr.until)return;
- const fade=Math.min(1,(tr.until-now)/1500),pulse=(.34+.12*Math.sin((t||0)/520))*fade;
+ const fade=Math.min(1,(tr.until-now)/1500),pulse=(.24+.08*Math.sin((t||0)/520))*fade;
  const paths={street1:[[560,478],[620,474],[680,472],[745,470],[815,468]],street2:[[300,512],[370,508],[430,505],[540,506],[660,507],[790,508],[900,508]],bar:[[300,512],[400,508],[500,504],[600,502],[700,500],[800,502]]};
  // Só o rastro: segmentos sobrepostos da mancha arrastada, contínuos,
  // com brilho de água salgada sob a luz negra. Nenhum símbolo no chão.
  (paths[state.room]||[]).forEach(([x,y],i)=>{
-  drawPara("drag-trail",x,y+3,32,Math.min(.8,pulse*2.1),i%2===1,(i%3-1)*.025);
-  if(state.room==="bar")drawPara("drag-trail",x+34,y-9,24,Math.min(.55,pulse*1.5),i%2===0,-.03);
+  drawPara("drag-trail",x,y+3,30,Math.min(.45,pulse*1.7),i%2===1,(i%3-1)*.025);
+  if(state.room==="bar")drawPara("drag-trail",x+34,y-9,22,Math.min(.30,pulse*1.15),i%2===0,-.03);
  });
 }
 function hallucinationScene(){
@@ -3774,8 +3868,8 @@ function halCutscene(kind,def){
 // Composições por cômodo: [sprite,x,y,altura,alpha,flip,rotação]
 const HAL_SCENES={
  street1:[["sky-mass",480,92,290,.85],["tentacle-cluster",148,352,320,.9],["tentacle-rise",828,332,360,.92,1],["tentacle-descend",648,118,270,.8]],
- bar:[["eyes-cluster",468,168,175,.5],["tentacle-cluster",150,362,300,.88],["tentacle-descend",838,132,300,.88],["body-fallen-1",360,496,58,.85],["body-fallen-2",640,502,54,.8]],
- police:[["eyes-cluster",498,212,175,.6],["tentacle-rise",700,345,300,.88],["tentacle-rise",882,352,320,.9,1]],
+ bar:[["eyes-cluster",468,168,175,.5],["tentacle-cluster",150,362,300,.88],["tentacle-descend",824,132,300,.88],["body-fallen-1",360,496,58,.85],["body-fallen-2",640,502,54,.8]],
+ police:[["eyes-cluster",555,205,165,.55],["tentacle-descend",380,190,340,.88,false,-.45],["tentacle-descend",315,150,240,.7,true,-.2]], // desce da janela (x~300) e tateia o balcão
  kitchen:[["helena-absence",802,404,222,.92],["tentacle-rise",240,375,270,.85],["eyes-cluster",492,148,150,.45]]
 };
 function drawSetPiece(t){
@@ -3825,30 +3919,44 @@ function drawStreetVision(sp,base,now,vivid=false){
  const layout=sp.layout||streetVisionLayout(sp.lukeX??480);
  // véu da visão: a noite ganha um fundo roxo doente
  ctx.save();ctx.fillStyle=(vivid?"rgba(40,14,64,":"rgba(26,10,44,")+((vivid?.42:.34)*base*ease)+")";ctx.fillRect(-VIEW_OFF,0,VIEW_W,H);ctx.restore();
- // atrás dos prédios: só o que passa da linha do telhado aparece (bem
- // acima da cabeça dele — nunca tampa o Luke)
- ctx.save();ctx.beginPath();ctx.rect(-VIEW_OFF,0,VIEW_W,roofY+26);ctx.clip();
- drawParaAnim("sky-mass",480,(vivid?74:86)-(1-ease)*70,330*boost,Math.min(1,base*(vivid?1.05:.95))*ease,false,0,.13);
- drawParaAnim("tentacle-rise",150,300-(1-ease)*160,470*boost,Math.min(1,base*(vivid?1:.9))*ease,false,0,.31);
- drawParaAnim("tentacle-rise",822,300-(1-ease)*160,470*boost,Math.min(1,base*(vivid?1:.9))*ease,true,0,.57);
- drawParaAnim("tentacle-cluster",480,330-(1-ease)*150,430*boost,Math.min(1,base*(vivid?.92:.75))*ease,false,0,.83);
- ctx.restore();
+ // Atrás dos prédios com recorte SUAVE na linha dos telhados: camada
+ // fora de tela com máscara em gradiente — nada de fatia reta cortando
+ // massa/tentáculos atravessando as fachadas.
+ {
+  const off=drawStreetVision._off||(drawStreetVision._off=document.createElement("canvas"));
+  if(off.width!==VIEW_W)off.width=VIEW_W;if(off.height!==H)off.height=H;
+  const octx=off.getContext("2d");octx.clearRect(0,0,VIEW_W,H);
+  const mainCtx=ctx;ctx=octx;
+  try{
+   ctx.save();ctx.translate(VIEW_OFF,0);
+   drawParaAnim("sky-mass",480,(vivid?74:86)-(1-ease)*70,330*boost,Math.min(1,base*(vivid?1.05:.95))*ease,false,0,.13);
+   drawParaAnim("tentacle-rise",150,300-(1-ease)*160,470*boost,Math.min(1,base*(vivid?1:.9))*ease,false,0,.31);
+   drawParaAnim("tentacle-rise",822,300-(1-ease)*160,470*boost,Math.min(1,base*(vivid?1:.9))*ease,true,0,.57);
+   drawParaAnim("tentacle-cluster",480,330-(1-ease)*150,430*boost,Math.min(1,base*(vivid?.92:.75))*ease,false,0,.83);
+   ctx.restore();
+   ctx.save();ctx.globalCompositeOperation="destination-in";
+   const mg=ctx.createLinearGradient(0,roofY-46,0,roofY+62);
+   mg.addColorStop(0,"rgba(0,0,0,1)");mg.addColorStop(.55,"rgba(0,0,0,.55)");mg.addColorStop(1,"rgba(0,0,0,0)");
+   ctx.fillStyle=mg;ctx.fillRect(0,0,VIEW_W,H);ctx.restore();
+  }finally{ctx=mainCtx}
+  ctx.save();ctx.drawImage(off,-VIEW_OFF,0);ctx.restore();
+ }
  // agarrando as fachadas: descem do telhado e enrolam na frente, nos
  // slots longe dele — em volta do Luke, nunca sobre ele
  layout.grips.forEach((x,i)=>{
-  const h=[400,430,380][i%3]*boost;
+  const h=[470,500,450][i%3]*boost; // pontas descem até perto da calçada, sem cacho no meio da fachada
   drawParaAnim("tentacle-descend",x,(h/2-30)-(1-ease)*(h*.72),h,Math.min(1,base*(vivid?1:.94))*ease,i%2===1,0,.21+i*.26);
  });
  // subindo da rua, ondulando entre as pedras, fugindo da posição dele
  layout.rises.forEach((x,i)=>{
   const h=(i===0?270:300)*boost;
   // base plantada no pavimento, saindo de fenda roxa acesa (Final D)
-  if(vivid)drawPara("ground-rift",x,gy+2,46,Math.min(1,base)*ease,i%2===1,0);
+  if(vivid)drawPara("ground-rift",x,gy+2,42,Math.min(1,base)*.68*ease,i%2===1,0);
   drawParaAnim("tentacle-rise",x,gy-(h*ease)/2,h*Math.max(.05,ease),Math.min(1,base*(vivid?1:.92)),i%2===1,0,.37+i*.26);
  });
  (layout.clusters||[layout.cluster]).forEach((x,i)=>{
   const h=230*boost;
-  if(vivid)drawPara("ground-rift",x,gy+2,42,Math.min(1,base)*.9*ease,x>480,0);
+  if(vivid)drawPara("ground-rift",x,gy+2,38,Math.min(1,base)*.6*ease,x>480,0);
   drawParaAnim("tentacle-cluster",x,gy-(h*ease)/2,h*Math.max(.05,ease),Math.min(1,base*(vivid?.95:.85)),x>480,0,.91-i*.34);
  });
  // olhos na massa sobre os telhados
@@ -3885,7 +3993,7 @@ function drawBarVision(sp,base,now){
  // Dono ATRÁS do balcão: redesenhado sobre os tentáculos de fundo, com o
  // enrolamento dele, e então o recorte silhueta do balcão OPACO por cima
  // (tampo e objetos na frente, torso/braços atrás), mais caixa e copo.
- redrawNpc(BAROWNER_IDLE,barOwnerFrame(now/1000),720,460,232);
+ redrawNpc(BAROWNER_IDLE,barOwnerFrame(now/1000),720,442,213);
  const wrap=(x,y,len,rot,phase)=>drawParaAnim("tentacle-descend",x,y,len*Math.max(.05,ease),base*.95*ease,false,rot,phase);
  wrap(720,368,340,1.32,.17);   // o dono: a ponta de baixo some atrás do tampo
  if(BAR_COUNTER_IMG.complete&&BAR_COUNTER_IMG.naturalWidth){
@@ -3895,16 +4003,15 @@ function drawBarVision(sp,base,now){
   ctx.imageSmoothingEnabled=false;
   ctx.drawImage(BAR_COUNTER_IMG,470,318,490,172);ctx.restore();
  }
- if(BAR_BOX_IMG.complete&&BAR_BOX_IMG.naturalWidth){ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(BAR_BOX_IMG,725,300,65,40);ctx.restore();}
- if(BAR_GLASS_IMG.complete&&BAR_GLASS_IMG.naturalWidth){ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(BAR_GLASS_IMG,691,301.5,18,33.5);ctx.restore();}
+ drawBarCounterObjects();
  // Quem está na frente do balcão (bêbado e garotas) é redesenhado sobre
  // os tentáculos de fundo; os enrolamentos passam na frente deles.
- redrawNpc(DRUNK_IDLE,drunkFrame(now/1000),302,482,176);
- redrawNpc(GIRL1_IDLE,girl1Frame(now/1000),838,508,218);
- redrawNpc(GIRL2_IDLE,girl2Frame(now/1000),912,512,218);
- wrap(838,410,300,1.85,.43);   // garota 1: ponta de baixo chega ao assoalho
- wrap(912,414,290,-1.85,.67);  // garota 2: idem, encostada no balcão
- wrap(302,448,280,1.45,.89);   // o bêbado: ponta de baixo chega ao assoalho
+ redrawNpc(DRUNK_IDLE,drunkFrame(now/1000),332,470,160);
+ redrawNpc(GIRL1_IDLE,girl1Frame(now/1000),760,508,218);
+ redrawNpc(GIRL2_IDLE,girl2Frame(now/1000),824,512,218);
+ wrap(760,410,300,1.85,.43);   // garota 1: ponta de baixo chega ao assoalho
+ wrap(824,414,290,-1.85,.67);  // garota 2: idem, encostada no balcão
+ wrap(332,440,280,1.45,.89);   // o bêbado: ponta de baixo chega ao assoalho
  drawPara("eyes-cluster",468,168,175,base*.5*ease);
 }
 // Bordas da rua: um respiro de luz quente na calçada e uma setinha
@@ -3912,7 +4019,9 @@ function drawBarVision(sp,base,now){
 // qualquer horário). Sem label flutuante, sem anel: só o suficiente para
 // o jogador saber que a rua continua — e que casa é para lá.
 function drawEdgeHints(t){
- if(state.room!=="street1"&&state.room!=="street2")return;
+ const interiorExit=["police","lodgings","bar","chemist","kitchen","bedroom","library","basement"].includes(state.room);
+ if(state.room!=="street1"&&state.room!=="street2"&&!interiorExit)return;
+ if(interiorExit&&VIEW_OFF>=45)return; // no wide a porta aparece inteira: sem seta flutuando
  if(state.final.locked||state.final.cityTaken||state.final.meeting)return; // epílogo: sem setinha de saída
  const breathe=.5+.5*Math.sin((t||0)/1100);
  const hint=(x,y,dir,strong)=>{
@@ -3932,11 +4041,12 @@ function drawEdgeHints(t){
   // casa: mais forte quando ele tem o bastão e ainda não desmaiou
   hint(30,478,-1,state.story.blackLight&&!state.story.afterFaint);
   hint(930,478,1,false);
- }else hint(30,508,-1,false);
+ }else if(state.room==="street2")hint(30,508,-1,false);
+ else hint(28,505,-1,false); // saída do interior cortada no 16:9: setinha na borda
 }
 function drawHallucinationEye(t){
  if(!state.hallucinationEye)return;
- const pulse=.8+.2*Math.sin((t||0)/420),x=VIEW_OFF+690,y=215;
+ const pulse=.8+.2*Math.sin((t||0)/420),x=VIEW_OFF+(state.room==="street2"?430:805),y=state.room==="street2"?210:225; // no escuro entre postes, longe de letreiro/janela acesa
  ctx.save();
  const g=ctx.createRadialGradient(x,y,8,x,y,170);
  g.addColorStop(0,"rgba(8,6,18,"+(.78*pulse)+")");g.addColorStop(1,"rgba(8,6,18,0)");
@@ -3962,7 +4072,7 @@ function drawHallucinationEye(t){
 const ILLUSION_SPOTS={
  street1:[["eye-pair",150,175,52],["eye-single",905,150,64],["ground",150,488,125,0,1],["ground",815,488,0,1,0],["wisp",755,115,74]],
  street2:[["eye-pair",885,135,54],["eye-single",425,165,60],["ground",330,518,130,0,1],["ground",640,518,0,1,0],["wisp",175,105,70]],
- bar:[["eye-pair",115,145,50],["ground",205,523,120,0,1],["ground",560,523,0,1,0]],
+ bar:[["eye-pair",115,145,50],["ground",445,523,120,0,1],["ground",610,523,0,1,0]],
  // pensão e farmácia fora da lista de propósito: última luz e proteções
  // do farmacêutico são santuários — nem ilusão ambiente entra ali.
  police:[["eye-single",118,140,60],["ground",880,523,125,1,1],["ground",140,523,0,0,0]],
@@ -3973,8 +4083,8 @@ const ILLUSION_SPOTS={
  // Casa abandonada: o lugar mais exposto da cidade — ilusões ambientes
  // no jardim/hall/biblioteca; subsolo fora da lista (tudo real lá).
  garden:[["eye-pair",300,150,52],["ground",260,523,125,0,1],["ground",820,523,0,1,0],["wisp",560,110,70]],
- finalHall:[["eye-single",480,110,54],["ground",430,523,120,0,1],["wisp",150,130,64]],
- library:[["eye-pair",880,140,50],["ground",300,523,115,1,1],["ground",700,523,0,0,0]]
+ finalHall:[["eye-single",480,110,54],["ground",285,538,120,0,1],["wisp",150,130,64]],
+ library:[["eye-pair",880,140,50],["ground",520,538,115,1,1],["ground",700,538,0,0,0]]
 };
 function drawIllusions(t){
  if(!state.story.afterFaint||state.cutscene||state.dialogue||state.panel)return;
@@ -3996,7 +4106,7 @@ function drawIllusions(t){
   if(Math.abs(state.player.x-x)<110)x=960-x;
   const pulse=.75+.25*Math.sin((t||0)/380+seed);
   // fenda no piso: elipse larga e baixa, brilho respirando, fade suave
-  drawPara("ground-rift",x,baseY-4,34+5*pulse,env*strength*1.15*pulse,spot[4]);
+  drawPara("ground-rift",x,baseY-4,30+4*pulse,env*strength*.78*pulse,spot[4]);
   if(spot[5]===1&&spot[3]>0){
    // tentáculo subindo da fenda, base ancorada nela, ondulando
    const rise=Math.min(1,Math.max(0,(local-start-.5)/1.6));
@@ -4088,7 +4198,7 @@ function renderFrame(t){
  const tremor=Math.max(state.final.tremor||0,(state.final.shake||0)*.8);
  if(tremor>0.01)ctx.translate(Math.sin(t*.055)*7*tremor+Math.sin(t*.131)*3*tremor,Math.cos(t*.047)*5*tremor+Math.sin(t*.097)*2*tremor);
  drawRoom(t);
- ctx.save();ctx.translate(VIEW_OFF,0);drawSignAnimations(t);drawWetTrail(t);drawCityTaken(t);drawSceneEntities(t);drawTraces(t);drawUvPoints(t);drawGlows(t);drawEdgeHints(t);ctx.restore();
+ ctx.save();ctx.translate(VIEW_OFF,0);drawSignAnimations(t);drawWetTrail(t);drawCityTaken(t);drawTraces(t);drawUvPoints(t);drawSceneEntities(t);drawGlows(t);drawEdgeHints(t);ctx.restore(); // rastros/glifos atrás do Luke, nunca por cima dele
  ctx.restore();
  drawPostFaintDarkness();ctx.save();ctx.translate(VIEW_OFF,0);drawIllusions(t);drawSetPiece(t);ctx.restore();drawHallucinationEye(t);drawFinalEffects(t);
  // Pendências só disparam com a cena aberta (fade<0.05): nada acontece
@@ -4102,6 +4212,7 @@ function renderFrame(t){
   else if(startSetPiece(room))state.pendingSetPiece=null; // recusa não consome o evento
  }
  if(state.fade>0){ctx.save();ctx.fillStyle="rgba(2,3,6,"+state.fade+")";ctx.fillRect(0,0,VIEW_W,H);ctx.restore()}
+ const frameEl=$("game-frame");if(frameEl)frameEl.style.setProperty("--scene-fade",state.fade);
  state.lastTime=t;
 }
 const SAVE_VERSION=3;
