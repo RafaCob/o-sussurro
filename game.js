@@ -4420,6 +4420,7 @@ function showMainMenu(){
  $("main-menu").classList.remove("hidden");
 }
 function hideMainMenu(){
+ noteActivity();
  state.atMenu=false;
  $("main-menu").classList.add("hidden");
  $("menu-message").textContent="";
@@ -4438,6 +4439,35 @@ function returnToMainMenu(){
  if(state.preview)return;
  save();closePanel();showMainMenu();
 }
+// Inatividade (Rafael, 2026-12-23): 2 minutos sem interação ou em
+// segundo plano e o jogo volta ao menu principal — abrir uma vez não
+// pula o menu para sempre. O save estável fica no Carregar; o estado
+// transitório não salvo (cena/diálogo/fumaça no meio) se perde, e o
+// menu nunca grava por cima do save. Prévias são isentas.
+const INACTIVITY_LIMIT_MS=2*60*1000;
+let lastActivityAt=Date.now();
+function noteActivity(){lastActivityAt=Date.now()}
+function expireToMainMenu(){
+ if(state.preview||state.atMenu)return false;
+ state.dialogue=null;state.dialogueQueue=[];state.dialogueOnClose=null;state.pendingSequences=[];
+ state.cutscene=null;state.cutsceneQueue=[];state.pendingObject=null;state.pendingRoom=null;state.pendingRoomTarget=null;
+ state.pendingHooded=false;state.pendingHallucination=false;state.pendingSetPiece=null;state.pendingBedroomCutscene=false;
+ state.hooded=null;state.setPiece=null;state.hallucinationEye=false;state.fade=0;state.fadeTarget=0;fadeGeneration++;
+ stopPlayer();
+ $("dialogue").classList.add("hidden");$("dialogue-image").classList.add("hidden");
+ showMainMenu();
+ $("menu-message").textContent=peekSave()?"A NOITE FICOU EM SILÊNCIO POR 2 MINUTOS. CARREGUE PARA CONTINUAR.":"A NOITE FICOU EM SILÊNCIO POR 2 MINUTOS.";
+ noteActivity();
+ return true;
+}
+function checkInactivity(now){
+ if(state.preview||state.atMenu)return false;
+ if((now===undefined?Date.now():now)-lastActivityAt>=INACTIVITY_LIMIT_MS)return expireToMainMenu();
+ return false;
+}
+setInterval(()=>checkInactivity(),1000);
+document.addEventListener("pointerdown",noteActivity,true);
+document.addEventListener("keydown",noteActivity,true);
 $("menu-new").addEventListener("click",()=>{
  if(peekSave()){$("menu-confirm").classList.remove("hidden");$("menu-message").textContent=""}
  else startNewGame();
@@ -4481,11 +4511,11 @@ canvas.addEventListener("pointerdown",e=>{
  if(y>=room.walk.y-4)moveTo(x,y);
 });
 canvas.addEventListener("contextmenu",e=>e.preventDefault());
-document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)save();else checkInactivity()});
 window.addEventListener("pagehide",save);
 window.addEventListener("keydown",e=>{if(e.key==="Escape"){if(state.panel)closePanel();else if(state.dialogue)closeDialogue()}});
 // Gancho de teste (?test=1): expõe o sistema de alucinações para o
 // harness headless conferir chances, santuários e caderno intacto.
-if(new URLSearchParams(location.search).get("test")==="1")window.__osussurroTest={state,rollHallucination,hallucinationChance,startSetPiece,changeRoom,ILLUSION_SPOTS,HAL_CHANCE,fiveAmSetPieceDue,setPieceDue,isFiveAm,streetVisionLayout,hoodedScene,updateCutscene,closeDialogue,resetPrologue,startDinner,startNight,investigateNoise,bedroomBlackLightCutscene,talkBarOwner,transitionRoom,renderFrame,sequence,save,load,interact,rooms,walkable,findPath,drawBasementTableau,cultistFrame,monsterFrame,plantDynamite,useNotebookSymbol,throwSmokeBomb,freeWoman,completeFreeWoman,updateFinal,updatePlayer,endingB,endingC,endingD,endingAExit,returnToGate,setupPharmacyMeeting,pharmacyMeetingLines,gateCollapseSteps,stepGroupToGate,stepGroupArrival,stepCollapse,drawFallSequence,COLLAPSE_BG,CULTIST_FALL,MONSTER_FALL,drawBasementHairlineCracks,freedCount,inspectBasementStairs,inspectRitualChains,openPanel,startEndingCSequence,drawFinalEffects,lightFuse,drawStreetVision,drawCityTaken,CITY_TAKEN_LAYOUT,stepCityVisionGrow,stepLukeRunCityStreet,peekSave,saveInfoText,showMainMenu,startNewGame,loadGameFromMenu,returnToMainMenu,refreshMainMenu};
+if(new URLSearchParams(location.search).get("test")==="1")window.__osussurroTest={state,rollHallucination,hallucinationChance,startSetPiece,changeRoom,ILLUSION_SPOTS,HAL_CHANCE,fiveAmSetPieceDue,setPieceDue,isFiveAm,streetVisionLayout,hoodedScene,updateCutscene,closeDialogue,resetPrologue,startDinner,startNight,investigateNoise,bedroomBlackLightCutscene,talkBarOwner,transitionRoom,renderFrame,sequence,save,load,interact,rooms,walkable,findPath,drawBasementTableau,cultistFrame,monsterFrame,plantDynamite,useNotebookSymbol,throwSmokeBomb,freeWoman,completeFreeWoman,updateFinal,updatePlayer,endingB,endingC,endingD,endingAExit,returnToGate,setupPharmacyMeeting,pharmacyMeetingLines,gateCollapseSteps,stepGroupToGate,stepGroupArrival,stepCollapse,drawFallSequence,COLLAPSE_BG,CULTIST_FALL,MONSTER_FALL,drawBasementHairlineCracks,freedCount,inspectBasementStairs,inspectRitualChains,openPanel,startEndingCSequence,drawFinalEffects,lightFuse,drawStreetVision,drawCityTaken,CITY_TAKEN_LAYOUT,stepCityVisionGrow,stepLukeRunCityStreet,peekSave,saveInfoText,showMainMenu,startNewGame,loadGameFromMenu,returnToMainMenu,refreshMainMenu,checkInactivity,expireToMainMenu,noteActivity,INACTIVITY_LIMIT_MS,getLastActivityAt:()=>lastActivityAt,setLastActivityAt:v=>{lastActivityAt=v}};
 requestAnimationFrame(render);
 })();
