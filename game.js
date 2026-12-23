@@ -132,7 +132,7 @@ const state={
  player:{x:420,y:515,speed:112,dir:"south",moving:false,cutsceneMoving:false,path:[],animFrame:0,animElapsed:0,idleTime:0},
  panel:null,dialogue:null,dialogueQueue:[],dialogueOnClose:null,pendingSequences:[],pendingToast:null,
  journal:[],inventory:[],story:freshStory(),toastTimer:0,lastTime:0,
- pendingObject:null,pendingRoom:null,pendingRoomTarget:null,objectFlags:{},started:false,preview:false,previewKind:null,startled:false
+ pendingObject:null,pendingRoom:null,pendingRoomTarget:null,objectFlags:{},started:false,preview:false,previewKind:null,startled:false,atMenu:false
 };
 
 // Estado transitório do ato final (não vai para o save durante a fumaça):
@@ -502,15 +502,16 @@ function openPanel(name){
  }
  if(name==="menu"){
   const seenEndings=["A","B","C","D"].filter(k=>state.story["ending"+k+"Seen"]);
-  const endingBlock=(state.story.endingDone||seenEndings.length)?'<div class="panel-entry"><strong>A noite terminou</strong><p>Finais já vistos: '+(seenEndings.length?seenEndings.join(", "):"—")+'. Voltar ao portão restaura as 5h, antes de entrar na casa, para tentar outro caminho sem rejogar a noite inteira.</p><button id="return-gate" class="text-button" style="position:static;padding:8px 0">VOLTAR AO PORTÃO · 5H DA MANHÃ</button></div>':"";
+  const endingBlock=(state.story.endingDone||seenEndings.length)?'<div class="panel-entry"><strong>A noite terminou</strong><p>Finais já vistos: '+(seenEndings.length?seenEndings.join(", "):"—")+'.'+(state.story.endingDone?' Voltar ao portão restaura as 5h, antes de entrar na casa, para tentar outro caminho sem rejogar a noite inteira.</p><button id="return-gate" class="text-button" style="position:static;padding:8px 0">VOLTAR AO PORTÃO · 5H DA MANHÃ</button>':'</p>')+'</div>':"";
   if(state.preview){
    // Prévia: nada salva e o reset só reinicia a prévia em memória —
    // o save real fica intacto.
    content.innerHTML=endingBlock+'<p class="panel-copy">PRÉVIA — esta sessão não salva nada e não apaga o seu progresso salvo.</p><div class="panel-entry"><button id="reset-game" class="text-button" style="position:static;padding:8px 0;color:#c88f7d">REINICIAR A PRÉVIA</button></div>';
    content.querySelector("#reset-game").onclick=()=>{if(confirm("Reiniciar só a prévia? O progresso salvo não é apagado."))resetPrologue()};
   }else{
-   content.innerHTML=endingBlock+'<p class="panel-copy">O progresso e as descobertas são salvos neste aparelho.</p><div class="panel-entry"><button id="save-now" class="text-button" style="position:static;padding:8px 0">SALVAR AGORA</button></div><div class="panel-entry"><button id="reset-game" class="text-button" style="position:static;padding:8px 0;color:#c88f7d">RECOMEÇAR A NOITE</button></div>';
+   content.innerHTML=endingBlock+'<p class="panel-copy">O progresso e as descobertas são salvos neste aparelho.</p><div class="panel-entry"><button id="save-now" class="text-button" style="position:static;padding:8px 0">SALVAR AGORA</button></div><div class="panel-entry"><button id="main-menu-btn" class="text-button" style="position:static;padding:8px 0">MENU PRINCIPAL</button></div><div class="panel-entry"><button id="reset-game" class="text-button" style="position:static;padding:8px 0;color:#c88f7d">RECOMEÇAR A NOITE</button></div>';
    content.querySelector("#save-now").onclick=()=>{save();showToast("PROGRESSO SALVO")};
+   content.querySelector("#main-menu-btn").onclick=()=>returnToMainMenu();
    content.querySelector("#reset-game").onclick=()=>{if(confirm("Recomeçar a noite e apagar o progresso salvo?"))resetPrologue()};
   }
   const gateBtn=content.querySelector("#return-gate");if(gateBtn)gateBtn.onclick=()=>{closePanel();returnToGate()};
@@ -1627,6 +1628,7 @@ function applySnapshot(d){
 }
 function returnToGate(){
  if(state.preview){resetPrologue();return}
+ if(!state.story.endingDone&&!state.story.hasKey&&!state.story.gateOpened){showToast("O PORTÃO AINDA NÃO FOI ALCANÇADO");return}
  let data=readCheckpoint("osussurro-gate-checkpoint");
  if(!data){
   // Save antigo já dentro da casa: sintetiza o portão a partir do estado
@@ -1818,7 +1820,7 @@ function recordEnding(letter,data){
 }
 function finishEpilogue(letter){
  state.final.phase="epilogue";state.final.locked=true;state.final.ending=letter;state.final.dawn=1;
- save();
+ save(true); // epílogo grava mesmo dentro da cutscene final
  // O fade-out do epílogo volta revelando a cena final (rua tomada no D,
  // encontro no amanhecer em A/B/C) e só então o menu pós-final abre —
  // openPanel é bloqueado com fade alto, então sem isto o jogo terminava
@@ -4053,12 +4055,58 @@ function renderFrame(t){
  if(state.fade>0){ctx.save();ctx.fillStyle="rgba(2,3,6,"+state.fade+")";ctx.fillRect(0,0,VIEW_W,H);ctx.restore()}
  state.lastTime=t;
 }
-const SAVE_VERSION=2;
-function save(){
- if(state.preview)return; // prévia: nunca grava por cima do save real
- if(state.final.phase==="smoke"||state.final.phase==="paralyzed"||state.final.phase==="light")return; // sem save durante a fumaça: fechar a aba volta ao checkpoint do subsolo
- const data={version:SAVE_VERSION,room:state.room,player:{x:state.player.x,y:state.player.y},journal:state.journal,inventory:state.inventory,story:state.story,objectFlags:state.objectFlags,playerEntityFlags:state.player.entity.flags};
+const SAVE_VERSION=3;
+// Snapshot do ato final que pode ir para o save: só fases estáveis
+// (hidden/symbol/epilogue). Fumaça/paralisia/luz nunca gravam — fechar
+// a aba nelas volta ao checkpoint do subsolo.
+function finalSnapshot(){
+ const f=state.final;
+ return{phase:["symbol","epilogue"].includes(f.phase)?f.phase:"hidden",
+  freed:f.freed.map(Boolean),gone:f.gone.map(Boolean),
+  positions:f.positions.map(p=>p?{x:p.x,y:p.y}:null),
+  enemies:f.enemies,portal:f.portal,meeting:!!f.meeting,
+  helenaFollow:!!f.helenaFollow,dawn:f.dawn||0,ending:f.ending||null,
+  cityTaken:!!f.cityTaken};
+}
+function save(force){
+ if(state.preview||state.atMenu)return; // prévia/menu: nunca grava por cima do save real
+ if(state.final.phase==="smoke"||state.final.phase==="paralyzed"||state.final.phase==="light")return;
+ // Sem save no meio de cutscene (posição/flags transitórias): fechar a
+ // aba aí volta ao último estado estável e a cena repete. Diálogo pode:
+ // a recompensa é atômica no início dele e o estado já é consistente.
+ // Exceção: epílogo (force) e final já registrado.
+ if(!force&&state.cutscene&&!state.story.endingDone)return;
+ const data={version:SAVE_VERSION,savedAt:new Date().toISOString(),room:state.room,
+  player:{x:state.player.x,y:state.player.y,dir:state.player.dir},
+  journal:state.journal,inventory:state.inventory,story:state.story,
+  objectFlags:state.objectFlags,playerEntityFlags:state.player.entity.flags,
+  final:finalSnapshot()};
  try{localStorage.setItem("osussurro-save",JSON.stringify(data))}catch(e){showToast("NÃO FOI POSSÍVEL SALVAR NESTE NAVEGADOR")}
+}
+// Espia o save sem carregar (menu principal): só conta como noite salva
+// se houver progresso de verdade — um save vazio de chegada não habilita
+// "Carregar" nem pede confirmação para começar.
+function peekSave(){
+ try{
+  const raw=localStorage.getItem("osussurro-save");if(!raw)return null;
+  const d=JSON.parse(raw);
+  if(!isPlainObject(d)||!isPlainObject(d.story))return null;
+  const meaningful=(Array.isArray(d.journal)&&d.journal.length>0)||(d.story.clockRank||0)>0||
+   (typeof d.story.stage==="string"&&d.story.stage!=="arrival")||d.story.endingDone===true;
+  if(!meaningful)return null;
+  return d;
+ }catch(e){return null}
+}
+function saveInfoText(d){
+ if(!d)return"Nenhuma noite salva neste aparelho";
+ const clock=clockTextForRank(Math.max(0,Math.min(7,d.story.clockRank||0))).replace("BLACKMOOR · 1926 · ","");
+ const room=rooms[d.room]?rooms[d.room].name:d.room;
+ let when="";
+ if(typeof d.savedAt==="string"){
+  const t=new Date(d.savedAt);
+  if(!isNaN(t))when=" · "+t.toLocaleDateString("pt-BR")+" às "+t.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+ }
+ return clock+" · "+room+when;
 }
 const isPlainObject=v=>!!v&&typeof v==="object"&&!Array.isArray(v);
 const finiteOr=(v,fallback)=>typeof v==="number"&&Number.isFinite(v)?v:fallback;
@@ -4158,12 +4206,45 @@ function migrateStory(story,room){
 function clockTextForRank(rank){
  return["BLACKMOOR · 1926 · 8 DA NOITE","BLACKMOOR · 1926 · 10 DA NOITE","BLACKMOOR · 1926 · 2H DA MANHÃ","BLACKMOOR · 1926 · 2H30 DA MANHÃ","BLACKMOOR · 1926 · 3H DA MANHÃ","BLACKMOOR · 1926 · 4H DA MANHÃ","BLACKMOOR · 1926 · 5H DA MANHÃ","BLACKMOOR · 1926 · 7H DA MANHÃ"][rank]||"BLACKMOOR · 1926 · 8 DA NOITE";
 }
+// Restaura o ato final salvo (fases estáveis). Save antigo sem o campo:
+// deriva do que as flags provam — símbolo já usado no subsolo volta com
+// inimigos caídos e portal colapsado; mulheres libertadas pelas flags.
+function restoreFinalSnapshot(raw){
+ const f=state.final,st=state.story;
+ const bool5=v=>Array.isArray(v)?[0,1,2,3,4].map(i=>v[i]===true):[false,false,false,false,false];
+ if(isPlainObject(raw)){
+  if(["hidden","symbol","epilogue"].includes(raw.phase))f.phase=raw.phase;
+  f.freed=bool5(raw.freed);f.gone=bool5(raw.gone);
+  if(Array.isArray(raw.positions))f.positions=[0,1,2,3,4].map(i=>{
+   const p=raw.positions[i];
+   return isPlainObject(p)&&Number.isFinite(p.x)&&Number.isFinite(p.y)?{x:p.x,y:p.y,moving:false,dir:"west"}:null});
+  if(["ritual","falling","down"].includes(raw.enemies))f.enemies=raw.enemies==="falling"?"down":raw.enemies;
+  if(["open","collapsed"].includes(raw.portal))f.portal=raw.portal;
+  f.meeting=raw.meeting===true;f.helenaFollow=raw.helenaFollow===true;
+  f.dawn=Math.max(0,Math.min(1,finiteOr(raw.dawn,0)));
+  f.ending=["A","B","C","D"].includes(raw.ending)?raw.ending:null;
+  f.cityTaken=raw.cityTaken===true;f.cityVision=f.cityTaken?1:0;
+  f.locked=f.phase==="epilogue";
+ }
+ for(let i=0;i<5;i++)if(st["freedWoman"+(i+1)])f.freed[i]=true;
+ if(st.symbolUsed&&state.room==="basement"&&!st.endingDone&&f.phase==="hidden"){
+  f.phase="symbol";f.enemies="down";f.portal="collapsed";
+ }
+ if(f.freed[0]&&f.phase==="symbol")f.helenaFollow=true;
+}
 function load(){
  try{
   const raw=localStorage.getItem("osussurro-save");if(!raw)return false;
   const d=JSON.parse(raw);
   if(!isPlainObject(d)||!isPlainObject(d.story))return false;
-  if(d.version!==undefined&&d.version!==1&&d.version!==SAVE_VERSION)return false;
+  if(d.version!==undefined&&![1,2,SAVE_VERSION].includes(d.version))return false;
+  state.dialogue=null;state.dialogueQueue=[];state.dialogueOnClose=null;state.pendingSequences=[];
+  state.cutscene=null;state.cutsceneQueue=[];state.panel=null;state.final=freshFinal();
+  state.pendingObject=null;state.pendingRoom=null;state.pendingRoomTarget=null;
+  state.pendingHooded=false;state.pendingHallucination=false;state.pendingSetPiece=null;
+  state.pendingBedroomCutscene=false;state.hooded=null;state.setPiece=null;state.hallucinationEye=false;
+  state.fade=0;state.fadeTarget=0;fadeGeneration++;
+  $("dialogue").classList.add("hidden");$("panel").classList.add("hidden");
   state.room=typeof d.room==="string"&&rooms[d.room]?d.room:"living";
   state.story=sanitizeStory(d.story);
   state.journal=sanitizeJournal(d.journal);
@@ -4175,6 +4256,11 @@ function load(){
   migrateStory(state.story,state.room);
   const safe=clampToWalkable(finiteOr(d.player?.x,480),finiteOr(d.player?.y,515));
   state.player.x=safe.x;state.player.y=safe.y;
+  state.player.dir=["north","south","east","west"].includes(d.player?.dir)?d.player.dir:"south";
+  state.player.path=[];state.player.moving=false;state.player.cutsceneMoving=false;state.player.idleTime=0;
+  state.casual=!!(state.story.slept&&!state.story.dressed);
+  state.startled=false;state.expression=null;state.wifeExpression=null;
+  restoreFinalSnapshot(d.final);
   setClock(clockTextForRank(state.story.clockRank),true);
   setRoomLabel(state.room);
   state.started=state.journal.length>0;
@@ -4264,7 +4350,7 @@ function applyPreview(kind){
 // inventário e estados transitórios (startled, pendências, diálogo).
 // Em prévia, só a memória é zerada e a prévia reaplicada — o save real
 // não é apagado nem sobrescrito.
-function resetPrologue(){
+function resetPrologue(opts={}){
  const wasPreview=state.preview,previewKind=state.previewKind;
  state.dialogueOnClose=null;state.dialogue=null;state.dialogueQueue=[];state.pendingSequences=[];state.pendingToast=null;
  state.cutscene=null;state.cutsceneQueue=[];state.final=freshFinal();fadeGeneration++;state.hooded=null;state.pendingHooded=false;state.pendingHallucination=false;state.hallucinationEye=false;state.setPiece=null;state.pendingSetPiece=null;state.halNextRollAt={};state.traceReveal=null;state.symbolsRevealed=false;state.symbolsAlpha=0;state.batonLit=false;state.pendingBedroomCutscene=false;state.casual=false;state.startled=false;state.expression=null;state.wifeExpression=null;state.fade=0;state.fadeTarget=0;
@@ -4284,10 +4370,15 @@ function resetPrologue(){
   showToast("PRÉVIA REINICIADA · SAVE REAL INTACTO");
   return;
  }
- try{localStorage.removeItem("osussurro-save")}catch(e){console.warn("Não foi possível apagar o save:",e)}
+ try{
+  localStorage.removeItem("osussurro-save");
+  localStorage.removeItem("osussurro-gate-checkpoint");
+  localStorage.removeItem("osussurro-basement-checkpoint");
+ }catch(e){console.warn("Não foi possível apagar o save:",e)}
+ mergeEndingSeen(); // finais já vistos sobrevivem ao recomeço (registro p/ sequência)
  clearTimeout(state.toastTimer);$("toast").classList.remove("visible");
  openRoomWithFade("living");
- showToast("A NOITE RECOMEÇOU");
+ if(!opts.fresh)showToast("A NOITE RECOMEÇOU");
  startPrologue();
 }
 function startPrologue(){
@@ -4298,24 +4389,77 @@ function startPrologue(){
   ["DETETIVE","A luz está acesa. Ela ainda deve estar acordada."]
  ],()=>{state.started=true;showToast("EXPLORE A SALA E CONVERSE COM HELENA");addJournal("Blackmoor, 1926","Luke White voltou para casa depois de mais um dia de trabalho. A luz da sala estava acesa; Helena ainda estava acordada.",null,"blackmoor-1926")});
 }
+// Pendências de entrada (alucinação, encapuzado, cutscene do quarto) e
+// abertura da cena — roda depois de carregar ou começar, nunca no menu.
+function afterEnterGame(){
+ if(state.story.afterFaint&&!state.story.hallucinationSeen&&(state.room==="street1"||state.room==="street2"))state.pendingHallucination=true;
+ if(state.room==="bedroom"&&state.story.blackLight&&state.story.disappearanceSeen&&!state.story.afterFaint&&!state.preview)state.pendingBedroomCutscene=true;
+ if(state.story.hasKey&&!state.story.hoodedSeen&&state.room==="street2")state.pendingHooded=true;
+ if(!state.pendingHooded&&setPieceDue(state.room))state.pendingSetPiece=state.room;
+ else if(!state.preview&&!state.pendingHooded&&rollHallucination(state.room))state.pendingSetPiece=state.room;
+ if(!state.journal.length&&!state.preview)startPrologue();
+ setRoomLabel(state.room);
+ openRoomWithFade(state.room);
+}
+// ---- Menu principal (Rafael, 2026-12-23) ----
+// Título "O SUSSURRO" sobre o detetive à escrivaninha mexendo nos papéis.
+// Ouvir o sussurro = noite nova (confirma se já há save); Carregar =
+// progresso salvo, com relógio/cômodo/data; Sair = fecha a aba se o
+// navegador deixar, senão orienta. No menu, save() fica suprimido:
+// fechar a aba aqui nunca sobrescreve a noite salva.
+function refreshMainMenu(){
+ const d=peekSave();
+ const loadBtn=$("menu-load");
+ loadBtn.disabled=!d;
+ $("menu-save-info").textContent=saveInfoText(d);
+ $("menu-confirm").classList.add("hidden");
+}
+function showMainMenu(){
+ state.atMenu=true;closePanel();
+ refreshMainMenu();
+ $("main-menu").classList.remove("hidden");
+}
+function hideMainMenu(){
+ state.atMenu=false;
+ $("main-menu").classList.add("hidden");
+ $("menu-message").textContent="";
+}
+function startNewGame(){
+ hideMainMenu();
+ resetPrologue({fresh:true}); // apaga save/checkpoints e abre a noite
+}
+function loadGameFromMenu(){
+ if(!peekSave()){refreshMainMenu();return}
+ state.atMenu=false;
+ if(load()){hideMainMenu();afterEnterGame();showToast("NOITE CARREGADA")}
+ else{showMainMenu();$("menu-message").textContent="O SAVE NÃO PÔDE SER LIDO NESTE APARELHO."}
+}
+function returnToMainMenu(){
+ if(state.preview)return;
+ save();closePanel();showMainMenu();
+}
+$("menu-new").addEventListener("click",()=>{
+ if(peekSave()){$("menu-confirm").classList.remove("hidden");$("menu-message").textContent=""}
+ else startNewGame();
+});
+$("menu-confirm-yes").addEventListener("click",startNewGame);
+$("menu-confirm-no").addEventListener("click",()=>$("menu-confirm").classList.add("hidden"));
+$("menu-load").addEventListener("click",loadGameFromMenu);
+$("menu-exit").addEventListener("click",()=>{
+ // Navegador não deixa fechar aba que ele não abriu: tenta, e se
+ // continuar aqui, orienta sem apagar nada.
+ try{window.close()}catch(e){}
+ setTimeout(()=>{$("menu-message").textContent="FECHE A ABA PARA SAIR — A NOITE FICA SALVA NESTE APARELHO."},350);
+});
 fitScreen();
 // Em prévia o save real nem é carregado: a sessão é só em memória e
-// save()/reset não tocam no progresso salvo.
+// save()/reset não tocam no progresso salvo. Fora de prévia, o jogo
+// abre no menu principal — nada carrega nem salva antes da escolha.
 const previewParam=new URLSearchParams(location.search).get("preview");
-if(["officers","pharmacist","hallucination","street-hallucination","final-rooms","basement","ending-a","ending-b","ending-c","ending-d"].includes(previewParam))applyPreview(previewParam);
-else load();
-if(state.story.afterFaint&&!state.story.hallucinationSeen&&(state.room==="street1"||state.room==="street2"))state.pendingHallucination=true;
-if(state.room==="bedroom"&&state.story.blackLight&&state.story.disappearanceSeen&&!state.story.afterFaint&&!state.preview)state.pendingBedroomCutscene=true;
-if(state.story.hasKey&&!state.story.hoodedSeen&&state.room==="street2")state.pendingHooded=true;
-if(!state.pendingHooded&&setPieceDue(state.room))state.pendingSetPiece=state.room;
-else if(!state.preview&&!state.pendingHooded&&rollHallucination(state.room))state.pendingSetPiece=state.room;
-if(!state.journal.length&&!state.preview)startPrologue();
-// Abertura atrás de fade: a cena só aparece com os assets do cômodo
-// inicial prontos (save pode começar em qualquer cômodo/fase).
-setRoomLabel(state.room);
-openRoomWithFade(state.room);
+if(["officers","pharmacist","hallucination","street-hallucination","final-rooms","basement","ending-a","ending-b","ending-c","ending-d"].includes(previewParam)){applyPreview(previewParam);afterEnterGame()}
+else showMainMenu();
 canvas.addEventListener("pointerdown",e=>{
- if(state.panel||state.dialogue||state.cutscene||state.fade>0.05||state.final.locked)return;
+ if(state.atMenu||state.panel||state.dialogue||state.cutscene||state.fade>0.05||state.final.locked)return;
  const r=canvas.getBoundingClientRect();let x=(e.clientX-r.left)/r.width*VIEW_W-VIEW_OFF;const y=(e.clientY-r.top)/r.height*H;
  x=Math.max(-VIEW_OFF,Math.min(W+VIEW_OFF,x));
  const room=rooms[state.room];
@@ -4342,6 +4486,6 @@ window.addEventListener("pagehide",save);
 window.addEventListener("keydown",e=>{if(e.key==="Escape"){if(state.panel)closePanel();else if(state.dialogue)closeDialogue()}});
 // Gancho de teste (?test=1): expõe o sistema de alucinações para o
 // harness headless conferir chances, santuários e caderno intacto.
-if(new URLSearchParams(location.search).get("test")==="1")window.__osussurroTest={state,rollHallucination,hallucinationChance,startSetPiece,changeRoom,ILLUSION_SPOTS,HAL_CHANCE,fiveAmSetPieceDue,setPieceDue,isFiveAm,streetVisionLayout,hoodedScene,updateCutscene,closeDialogue,resetPrologue,startDinner,startNight,investigateNoise,bedroomBlackLightCutscene,talkBarOwner,transitionRoom,renderFrame,sequence,save,load,interact,rooms,walkable,findPath,drawBasementTableau,cultistFrame,monsterFrame,plantDynamite,useNotebookSymbol,throwSmokeBomb,freeWoman,completeFreeWoman,updateFinal,updatePlayer,endingB,endingC,endingD,endingAExit,returnToGate,setupPharmacyMeeting,pharmacyMeetingLines,gateCollapseSteps,stepGroupToGate,stepGroupArrival,stepCollapse,drawFallSequence,COLLAPSE_BG,CULTIST_FALL,MONSTER_FALL,drawBasementHairlineCracks,freedCount,inspectBasementStairs,inspectRitualChains,openPanel,startEndingCSequence,drawFinalEffects,lightFuse,drawStreetVision,drawCityTaken,CITY_TAKEN_LAYOUT,stepCityVisionGrow,stepLukeRunCityStreet};
+if(new URLSearchParams(location.search).get("test")==="1")window.__osussurroTest={state,rollHallucination,hallucinationChance,startSetPiece,changeRoom,ILLUSION_SPOTS,HAL_CHANCE,fiveAmSetPieceDue,setPieceDue,isFiveAm,streetVisionLayout,hoodedScene,updateCutscene,closeDialogue,resetPrologue,startDinner,startNight,investigateNoise,bedroomBlackLightCutscene,talkBarOwner,transitionRoom,renderFrame,sequence,save,load,interact,rooms,walkable,findPath,drawBasementTableau,cultistFrame,monsterFrame,plantDynamite,useNotebookSymbol,throwSmokeBomb,freeWoman,completeFreeWoman,updateFinal,updatePlayer,endingB,endingC,endingD,endingAExit,returnToGate,setupPharmacyMeeting,pharmacyMeetingLines,gateCollapseSteps,stepGroupToGate,stepGroupArrival,stepCollapse,drawFallSequence,COLLAPSE_BG,CULTIST_FALL,MONSTER_FALL,drawBasementHairlineCracks,freedCount,inspectBasementStairs,inspectRitualChains,openPanel,startEndingCSequence,drawFinalEffects,lightFuse,drawStreetVision,drawCityTaken,CITY_TAKEN_LAYOUT,stepCityVisionGrow,stepLukeRunCityStreet,peekSave,saveInfoText,showMainMenu,startNewGame,loadGameFromMenu,returnToMainMenu,refreshMainMenu};
 requestAnimationFrame(render);
 })();

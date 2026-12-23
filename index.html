@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#111a1b">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>O Sussurro — Blackmoor, 1926</title>
-  <link rel="stylesheet" href="style.css?v=20261222p37">
-  <script src="game.js?v=20261222p45" defer></script>
+  <link rel="stylesheet" href="style.css?v=20261223p46">
+  <script src="game.js?v=20261223p46" defer></script>
 </head>
 <body>
   <main id="game-shell" aria-label="O Sussurro">
@@ -44,6 +44,30 @@
         <div id="panel-content"></div>
       </aside>
       <div class="vignette" aria-hidden="true"></div>
+      <section id="main-menu" class="main-menu hidden" aria-label="Menu principal">
+        <div class="menu-frames" aria-hidden="true">
+          <img src="assets/scenes/menu/menu-1.jpg?v=20261223p46" alt="">
+          <img src="assets/scenes/menu/menu-2.jpg?v=20261223p46" alt="">
+          <img src="assets/scenes/menu/menu-3.jpg?v=20261223p46" alt="">
+          <img src="assets/scenes/menu/menu-4.jpg?v=20261223p46" alt="">
+        </div>
+        <div class="menu-lamp" aria-hidden="true"></div>
+        <div class="menu-shade" aria-hidden="true"></div>
+        <h1 class="menu-title">O SUSSURRO</h1>
+        <nav class="menu-options" aria-label="Opções">
+          <button id="menu-new" class="menu-button">Ouvir o sussurro</button>
+          <button id="menu-load" class="menu-button">Carregar<small id="menu-save-info"></small></button>
+          <button id="menu-exit" class="menu-button">Sair</button>
+        </nav>
+        <div id="menu-confirm" class="menu-confirm hidden" role="alertdialog" aria-label="Confirmar novo jogo">
+          <p>Já existe uma noite salva neste aparelho.<br>Ouvir o sussurro de novo apaga esse progresso.</p>
+          <div>
+            <button id="menu-confirm-yes" class="menu-button small">Começar mesmo assim</button>
+            <button id="menu-confirm-no" class="menu-button small">Voltar</button>
+          </div>
+        </div>
+        <p id="menu-message" class="menu-message" aria-live="polite"></p>
+      </section>
     </section>
   </main>
 </body>
