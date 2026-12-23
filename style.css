@@ -108,6 +108,14 @@ button:focus-visible{outline:2px solid #e3c88f;outline-offset:2px}
 #panel.hidden{display:flex!important;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-8px);transition:opacity .26s ease,transform .26s ease,visibility 0s linear .26s}
 #chapter-card.hidden{display:flex!important;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s ease,visibility 0s linear .5s}
 
+/* --- Fim de jogo (Rafael): fade out, a mensagem sobe no preto e o jogo
+   volta sozinho ao menu principal — sem o jogador selecionar nada. --- */
+.ending-whisper{position:absolute;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;padding:calc(var(--sat) + 16px) calc(var(--sar) + 4%) calc(var(--sab) + 16px) calc(var(--sal) + 4%);background:#020306;opacity:1;visibility:visible;transition:opacity .8s ease,visibility 0s;pointer-events:none}
+.ending-whisper span{font-size:clamp(15px,3vw,42px);letter-spacing:.22em;text-indent:.22em;line-height:1.35;text-align:center;color:#e8dcc0;text-shadow:0 2px 16px #000;animation:whisper-rise 2.6s ease both}
+@keyframes whisper-rise{from{opacity:0;transform:translateY(26px)}35%{opacity:1}to{opacity:1;transform:translateY(0)}}
+#ending-whisper.hidden{display:flex!important;opacity:0;visibility:hidden;transition:opacity .8s ease,visibility 0s linear .8s}
+#ending-whisper.hidden span{animation:none}
+
 /* --- Tela de girar (retrato) ---------------------------------------------- */
 #rotate-screen{display:none}
 @media(orientation:portrait){

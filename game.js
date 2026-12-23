@@ -1866,19 +1866,34 @@ function recordEnding(letter,data){
  addJournal(data.journalTitle,data.journalText,null,"final-"+letter.toLowerCase());
  return record;
 }
+let endingWhisperTimers=[];
+function clearEndingWhisper(){
+ endingWhisperTimers.forEach(clearTimeout);endingWhisperTimers=[];
+ const el=$("ending-whisper");if(el)el.classList.add("hidden");
+}
 function finishEpilogue(letter){
  state.final.phase="epilogue";state.final.locked=true;state.final.ending=letter;state.final.dawn=1;
  save(true); // epílogo grava mesmo dentro da cutscene final
- // O fade-out do epílogo volta revelando a cena final (rua tomada no D,
- // encontro no amanhecer em A/B/C) e só então o menu pós-final abre —
- // openPanel é bloqueado com fade alto, então sem isto o jogo terminava
- // numa tela preta sem menu.
- state.fadeTarget=0;
- const tryOpen=()=>{
-  if(state.dialogue||state.cutscene||state.fade>0.05){setTimeout(tryOpen,250);return}
-  openPanel("menu");
+ // Fim de jogo (Rafael, 2026-12-23): o jogador não seleciona menu.
+ // Depois do CONTINUA.../diálogo final, fade out, a mensagem
+ // "OS SUSSURROS CONTINUARÃO" sobe no preto e o jogo volta sozinho
+ // ao menu principal. VOLTAR AO PORTÃO continua acessível carregando
+ // o epílogo salvo (Carregar) e abrindo o painel MENU.
+ clearEndingWhisper();
+ const begin=()=>{
+  if(state.dialogue||state.cutscene){endingWhisperTimers.push(setTimeout(begin,250));return}
+  closePanel();
+  state.fadeTarget=1;
+  endingWhisperTimers.push(setTimeout(()=>{
+   $("ending-whisper").classList.remove("hidden");
+   endingWhisperTimers.push(setTimeout(()=>{
+    clearEndingWhisper();
+    state.fade=0;state.fadeTarget=0;fadeGeneration++;
+    showMainMenu();
+   },2900));
+  },1300));
  };
- setTimeout(tryOpen,900);
+ endingWhisperTimers.push(setTimeout(begin,700));
 }
 function explosionFx(){const f=state.final;f.shake=1.25;f.tremor=1;f.dust=1;f.flash=1;f.cracks=0}
 // Pavio aceso (Rafael): faísca visível na dinamite plantada, sinal claro
@@ -3132,14 +3147,16 @@ function drawSceneEntities(t){
    entities.push({sortY:pos.y,draw:()=>{
     const moving=i===0?(fin.meeting?pos.moving:fin.helenaMoving):pos.moving;
     const esc=moving?ESCAPE_WOMEN[i][Math.floor(t/1000*(i<2?8:5.5)+i*1.7)%4]:null;
-    const img=(esc&&esc.complete&&esc.naturalWidth)?esc:FREED_WOMEN[i];
+    const pose=!moving?SURVIVOR_POSES[i]:null;
+    const img=(esc&&esc.complete&&esc.naturalWidth)?esc:(pose&&pose.complete&&pose.naturalWidth)?pose:FREED_WOMEN[i];
     if(!img||!img.complete||!img.naturalWidth)return;
     const ds=survivorDepthScale(pos.y);
     const h=((state.room==="garden"?143:140)+(i===0?2:0))*ds,wd=h*(img.naturalWidth/img.naturalHeight); // jardim: grupo a 0,82, cabendo na porta; escala pela profundidade
-    ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(pos.x,pos.y,17*ds,5*ds,0,0,Math.PI*2);ctx.fill();
+    const breathe=moving?0:Math.sin(t/900+i*1.9)*.7*ds; // respiração sutil, desencontrada
+    ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(pos.x,pos.y,(i===4&&!moving?24:17)*ds,5*ds,0,0,Math.PI*2);ctx.fill();
     ctx.imageSmoothingEnabled=false;
-    if(pos.dir==="east"){ctx.translate(pos.x,pos.y);ctx.scale(-1,1);ctx.drawImage(img,-wd/2,-h,wd,h)}
-    else ctx.drawImage(img,pos.x-wd/2,pos.y-h,wd,h);
+    if(pos.dir==="east"&&moving){ctx.translate(pos.x,pos.y);ctx.scale(-1,1);ctx.drawImage(img,-wd/2,-h,wd,h)}
+    else ctx.drawImage(img,pos.x-wd/2,pos.y-h+breathe,wd,h);
     ctx.restore();
    }});
   });
@@ -3259,6 +3276,12 @@ for(let i=1;i<=3;i++)CULTIST_BACK.push(lazyImage("assets/source/character-frames
 // pulsos e balança com ela a partir da âncora no teto.
 const RITUAL_CHAIN=lazyImage("assets/source/character-frames/ritual-chain.png?v=20261222p33",["ritual"]);
 const FREED_WOMEN=[];for(let i=1;i<=5;i++)FREED_WOMEN.push(lazyImage("assets/source/character-frames/captive/freed-0"+i+".png?v=20261222p39",["ritual"]));
+// Poses paradas variadas no jardim/rua (Rafael, 2026-12-23): ninguém
+// em fila segurando a barriga olhando para baixo. Helena mão no peito
+// aliviada, 2 meses segurando a barriga, 4 meses mão na cabeça
+// assustada, 6 meses abraçando a si mesma, 8 meses sentada no chão
+// cansada. Canvas 520 com a sentada na proporção real (mais baixa).
+const SURVIVOR_POSES=[];for(let i=1;i<=5;i++)SURVIVOR_POSES.push(lazyImage("assets/source/character-frames/captive/survivor-pose-0"+i+".png?v=20261223p51",["ritual","epilogue"]));
 // Caídos de verdade (Rafael: nada de sprite em pé virado no chão ainda
 // animando) e ciclos de fuga das libertadas: as de poucos meses correm,
 // as de mais meses andam rápido segurando a barriga.
@@ -4622,6 +4645,7 @@ function showMainMenu(){
  $("main-menu").classList.remove("hidden");
 }
 function hideMainMenu(){
+ clearEndingWhisper();
  noteActivity();
  state.atMenu=false;
  $("main-menu").classList.add("hidden");
@@ -4742,6 +4766,6 @@ window.addEventListener("pagehide",save);
 window.addEventListener("keydown",e=>{if(e.key==="Escape"){if(state.panel)closePanel();else if(state.dialogue)closeDialogue()}});
 // Gancho de teste (?test=1): expõe o sistema de alucinações para o
 // harness headless conferir chances, santuários e caderno intacto.
-if(new URLSearchParams(location.search).get("test")==="1")window.__osussurroTest={state,rollHallucination,hallucinationChance,startSetPiece,changeRoom,ILLUSION_SPOTS,HAL_CHANCE,fiveAmSetPieceDue,setPieceDue,isFiveAm,streetVisionLayout,hoodedScene,updateCutscene,closeDialogue,resetPrologue,startDinner,startNight,investigateNoise,bedroomBlackLightCutscene,talkBarOwner,transitionRoom,renderFrame,sequence,save,load,interact,rooms,walkable,findPath,drawBasementTableau,cultistFrame,monsterFrame,plantDynamite,useNotebookSymbol,throwSmokeBomb,freeWoman,completeFreeWoman,updateFinal,updatePlayer,endingB,endingC,endingD,endingAExit,returnToGate,setupPharmacyMeeting,pharmacyMeetingLines,gateCollapseSteps,SURVIVOR_GARDEN,SURVIVOR_GATE,SURVIVOR_MEETING,survivorDepthScale,stepGroupToGate,stepGroupArrival,stepCollapse,drawFallSequence,COLLAPSE_BG,CULTIST_FALL,MONSTER_FALL,drawBasementHairlineCracks,freedCount,inspectBasementStairs,inspectRitualChains,openPanel,startEndingCSequence,drawFinalEffects,lightFuse,drawStreetVision,drawCityTaken,CITY_TAKEN_LAYOUT,stepCityVisionGrow,stepLukeRunCityStreet,peekSave,saveInfoText,showMainMenu,startNewGame,loadGameFromMenu,returnToMainMenu,refreshMainMenu,checkInactivity,expireToMainMenu,noteActivity,INACTIVITY_LIMIT_MS,getLastActivityAt:()=>lastActivityAt,setLastActivityAt:v=>{lastActivityAt=v},fitScreen,getView:()=>({VIEW_W,VIEW_OFF}),portalAt,moveTo,approachPoint,nearestObject,talkAttendant,overhearOfficers,talkHusband,inspectNamesList,inspectRitualCircle,inspectRitualChains,pharmacyMeetingLines,saveBasementCheckpoint,applySnapshot,inspectMembersRegister,inspectGestationRegister,barConfrontation,throwSmokeBomb,completeFreeWoman,freeWoman};
+if(new URLSearchParams(location.search).get("test")==="1")window.__osussurroTest={state,rollHallucination,hallucinationChance,startSetPiece,changeRoom,ILLUSION_SPOTS,HAL_CHANCE,fiveAmSetPieceDue,setPieceDue,isFiveAm,streetVisionLayout,hoodedScene,updateCutscene,closeDialogue,resetPrologue,startDinner,startNight,investigateNoise,bedroomBlackLightCutscene,talkBarOwner,transitionRoom,renderFrame,sequence,save,load,interact,rooms,walkable,findPath,drawBasementTableau,cultistFrame,monsterFrame,plantDynamite,useNotebookSymbol,throwSmokeBomb,freeWoman,completeFreeWoman,updateFinal,updatePlayer,endingB,endingC,endingD,endingAExit,returnToGate,setupPharmacyMeeting,pharmacyMeetingLines,gateCollapseSteps,SURVIVOR_GARDEN,SURVIVOR_GATE,SURVIVOR_MEETING,SURVIVOR_POSES,survivorDepthScale,finishEpilogue,stepGroupToGate,stepGroupArrival,stepCollapse,drawFallSequence,COLLAPSE_BG,CULTIST_FALL,MONSTER_FALL,drawBasementHairlineCracks,freedCount,inspectBasementStairs,inspectRitualChains,openPanel,startEndingCSequence,drawFinalEffects,lightFuse,drawStreetVision,drawCityTaken,CITY_TAKEN_LAYOUT,stepCityVisionGrow,stepLukeRunCityStreet,peekSave,saveInfoText,showMainMenu,startNewGame,loadGameFromMenu,returnToMainMenu,refreshMainMenu,checkInactivity,expireToMainMenu,noteActivity,INACTIVITY_LIMIT_MS,getLastActivityAt:()=>lastActivityAt,setLastActivityAt:v=>{lastActivityAt=v},fitScreen,getView:()=>({VIEW_W,VIEW_OFF}),portalAt,moveTo,approachPoint,nearestObject,talkAttendant,overhearOfficers,talkHusband,inspectNamesList,inspectRitualCircle,inspectRitualChains,pharmacyMeetingLines,saveBasementCheckpoint,applySnapshot,inspectMembersRegister,inspectGestationRegister,barConfrontation,throwSmokeBomb,completeFreeWoman,freeWoman};
 requestAnimationFrame(render);
 })();
