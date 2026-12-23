@@ -11,7 +11,11 @@ let VIEW_W=960,VIEW_OFF=0;
 function fitScreen(){
  const landscape=innerWidth>=innerHeight;
  const aspect=landscape?innerWidth/Math.max(1,innerHeight):16/9;
- VIEW_W=landscape?Math.min(1200,Math.round(540*aspect)):960;
+ // Abaixo de 16:9 (iPad 4:3) a cena NÃO encolhe nem corta as saídas:
+ // canvas lógico fica 960x540 e o CSS encaixa o quadro 16:9 na tela
+ // (letterbox). Acima de ~20:9 o quadro também para de alargar, para
+ // nunca esticar a arte em ultrawide/fullscreen.
+ VIEW_W=aspect>=16/9?Math.min(1200,Math.round(540*aspect)):960;
  VIEW_OFF=(VIEW_W-W)/2;
  const c=$("game-canvas");if(c&&c.width!==VIEW_W)c.width=VIEW_W;
  document.documentElement.style.setProperty("--ga",(VIEW_W/H).toFixed(4));
@@ -138,7 +142,7 @@ const state={
 // Estado transitório do ato final (não vai para o save durante a fumaça):
 // fase da cena, mulheres libertadas e suas posições, inimigos, portal,
 // fumaça/luz/rachaduras/amanhecer para o desenho.
-function freshFinal(){return{phase:"hidden",freed:[false,false,false,false,false],positions:[null,null,null,null,null],gone:[false,false,false,false,false],freeing:null,smokeEndsAt:0,smokeDuration:34000,enemies:"ritual",portal:"open",light:0,cracks:0,dawn:0,shake:0,tremor:0,dust:0,enemyFallStart:0,flash:0,fleeArmedUntil:0,endingCStarted:false,ending:null,cityTaken:false,cityVision:0,locked:false,collapse:0,meeting:false,meetingTargets:null,helenaFollow:false,helenaMoving:false,fuseLit:false,fuseLitAt:0}}
+function freshFinal(){return{phase:"hidden",freed:[false,false,false,false,false],positions:[null,null,null,null,null],gone:[false,false,false,false,false],freeing:null,smokeEndsAt:0,smokeDuration:34000,enemies:"ritual",portal:"open",light:0,cracks:0,dawn:0,shake:0,tremor:0,dust:0,enemyFallStart:0,flash:0,fleeArmedUntil:0,fleeArmed:false,circleSmokeArmed:false,endingCStarted:false,ending:null,cityTaken:false,cityVision:0,locked:false,collapse:0,meeting:false,meetingTargets:null,helenaFollow:false,helenaMoving:false,fuseLit:false,fuseLitAt:0}}
 state.final=freshFinal();
 state.player.entity={id:"detective",kind:"character",properties:{role:"protagonist",age:32,occupation:"detetive particular",movement:"tap-to-walk",collisionAnchor:"feet"},flags:{controlled:true,arrivedHome:false,slept:false,wifeGone:false,heardNoise:false,enteredBedroom:false}};
 
@@ -168,7 +172,7 @@ hall:{name:"A CASA · CORREDOR",walk:{x:20,y:500,w:920,h:40},walkablePolygon:[{x
 {id:"livingDoor",type:"door",x:132,y:380,touchX:132,touchY:485,touchRect:{x:68,y:270,w:128,h:220},r:48,label:"Porta da sala de estar",hitRadius:76,hintX:132,hintY:485,approach:{mode:"nearest_walkable",radius:35}},
 {id:"noise",type:"clue",x:480,y:345,touchRect:{x:418,y:270,w:124,h:220},r:48,label:"Porta do fundo do corredor · investigar o ruído",hitRadius:78,hintX:480,hintY:475,approach:{mode:"floor_front",radius:90}},
 {id:"bedroomDoor",type:"door",x:828,y:380,touchX:828,touchY:485,touchRect:{x:764,y:270,w:128,h:220},r:48,label:"Porta do quarto do casal",hitRadius:76,hintX:828,hintY:485,approach:{mode:"nearest_walkable",radius:35}}]},
-kitchen:{name:"A CASA · COZINHA",walk:{x:0,y:478,w:960,h:47},walkablePolygon:[{x:0,y:478},{x:960,y:478},{x:960,y:525},{x:0,y:525}],colliders:[
+kitchen:{name:"A CASA · COZINHA",walk:{x:0,y:486,w:960,h:39},walkablePolygon:[{x:0,y:486},{x:960,y:486},{x:960,y:525},{x:0,y:525}],colliders:[
 {id:"kitchen_stove_footprint",ownerId:"kitchenStove",type:"furniture",x:110,y:448,w:170,h:38,blocksMovement:true},
 {id:"kitchen_table_footprint",ownerId:"kitchenTable",type:"furniture",x:400,y:452,w:165,h:34,blocksMovement:true},
 {id:"kitchen_sink_footprint",ownerId:"kitchenSink",type:"furniture",x:700,y:448,w:230,h:38,blocksMovement:true}
@@ -208,7 +212,7 @@ street2:{name:"BLACKMOOR · A RUA, MAIS ESCURA",walk:{x:0,y:494,w:960,h:26},walk
 {id:"uvStreet2",type:"clue",x:430,y:505,touchX:430,touchY:505,touchRect:{x:395,y:470,w:70,h:70},r:26,label:"Rastros na rua escura",hitRadius:60,touchRadius:40,hintX:430,hintY:505,approach:{mode:"nearest_walkable",radius:45}},
 {id:"ironGate",type:"place",x:955,y:420,touchX:955,touchY:508,touchRect:{x:893,y:372,w:128,h:108},r:38,label:"Portão de ferro",hitRadius:66,touchRadius:40,hintX:955,hintY:508,approach:{mode:"nearest_walkable",radius:40}}
 ]},
-police:{name:"BLACKMOOR · DELEGACIA",walk:{x:0,y:478,w:960,h:47},walkablePolygon:[{x:0,y:478},{x:960,y:478},{x:960,y:525},{x:0,y:525}],colliders:[
+police:{name:"BLACKMOOR · DELEGACIA",walk:{x:0,y:486,w:960,h:39},walkablePolygon:[{x:0,y:486},{x:960,y:486},{x:960,y:525},{x:0,y:525}],colliders:[
 {id:"counter_footprint",ownerId:"attendant",type:"furniture",x:430,y:445,w:650,h:38,blocksMovement:true},
 {id:"bench_footprint",ownerId:"bench",type:"furniture",x:70,y:448,w:235,h:35,blocksMovement:true}
 ],objects:[
@@ -218,7 +222,7 @@ police:{name:"BLACKMOOR · DELEGACIA",walk:{x:0,y:478,w:960,h:47},walkablePolygo
 {id:"officers",type:"character",x:315,y:380,touchX:315,touchY:380,touchRect:{x:214,y:260,w:206,h:245},touchPriority:1,r:60,label:"Dois policiais conversando",hitRadius:90,touchRadius:70,hintX:315,hintY:505,approach:{mode:"floor_front",radius:85}},
 {id:"bench",type:"furniture",x:185,y:400,touchX:185,touchY:400,touchRect:{x:62,y:322,w:242,h:140},touchPriority:-1,r:40,label:"Banco da recepção",hitRadius:70,touchRadius:50,hintX:185,hintY:505,approach:{mode:"floor_front",radius:70}}
 ]},
-lodgings:{name:"BLACKMOOR · LAST LIGHT LODGINGS",walk:{x:0,y:478,w:960,h:47},walkablePolygon:[{x:0,y:478},{x:960,y:478},{x:960,y:525},{x:0,y:525}],colliders:[
+lodgings:{name:"BLACKMOOR · LAST LIGHT LODGINGS",walk:{x:0,y:486,w:960,h:39},walkablePolygon:[{x:0,y:486},{x:960,y:486},{x:960,y:525},{x:0,y:525}],colliders:[
 {id:"desk_footprint",ownerId:"owner",type:"furniture",x:570,y:445,w:510,h:38,blocksMovement:true},
 {id:"armchair_footprint",ownerId:"tea",type:"furniture",x:240,y:450,w:145,h:33,blocksMovement:true},
 {id:"tea_table_footprint",ownerId:"tea",type:"furniture",x:390,y:452,w:90,h:31,blocksMovement:true}
@@ -227,7 +231,7 @@ lodgings:{name:"BLACKMOOR · LAST LIGHT LODGINGS",walk:{x:0,y:478,w:960,h:47},wa
 {id:"register",type:"surface_object",x:765,y:330,touchX:765,touchY:330,touchRect:{x:700,y:310,w:140,h:42},touchPriority:3,r:26,label:"Livro de registro",hitRadius:56,touchRadius:40,hintX:770,hintY:500,approach:{mode:"floor_front",radius:70}},
 {id:"tea",type:"furniture",x:360,y:390,touchX:360,touchY:390,touchRect:{x:232,y:295,w:252,h:168},r:38,label:"Poltrona e chá",hitRadius:66,touchRadius:50,hintX:430,hintY:505,approach:{mode:"floor_front",radius:70}}
 ]},
-bar:{name:"BLACKMOOR · THE ANCHOR",walk:{x:0,y:478,w:960,h:47},walkablePolygon:[{x:0,y:478},{x:960,y:478},{x:960,y:525},{x:0,y:525}],colliders:[
+bar:{name:"BLACKMOOR · THE ANCHOR",walk:{x:0,y:486,w:960,h:39},walkablePolygon:[{x:0,y:486},{x:960,y:486},{x:960,y:525},{x:0,y:525}],colliders:[
 {id:"bar_counter_footprint",ownerId:"barOwner",type:"furniture",x:455,y:445,w:505,h:38,blocksMovement:true},
 {id:"bar_table_footprint",ownerId:"drunk",type:"furniture",x:160,y:448,w:200,h:35,blocksMovement:true}
 ],objects:[
@@ -236,7 +240,7 @@ bar:{name:"BLACKMOOR · THE ANCHOR",walk:{x:0,y:478,w:960,h:47},walkablePolygon:
 {id:"girl1",type:"character",x:838,y:400,touchX:838,touchY:400,touchRect:{x:800,y:285,w:76,h:225},r:40,label:"Garota do bar",hitRadius:70,touchRadius:55,hintX:838,hintY:505,approach:{mode:"floor_front",radius:60}},
 {id:"girl2",type:"character",x:912,y:405,touchX:912,touchY:405,touchRect:{x:876,y:290,w:72,h:225},r:40,label:"Garota do bar",hitRadius:70,touchRadius:55,hintX:912,hintY:510,approach:{mode:"floor_front",radius:60}}
 ]},
-chemist:{name:"BLACKMOOR · A FARMÁCIA",walk:{x:0,y:478,w:960,h:47},walkablePolygon:[{x:0,y:478},{x:960,y:478},{x:960,y:525},{x:0,y:525}],colliders:[
+chemist:{name:"BLACKMOOR · A FARMÁCIA",walk:{x:0,y:486,w:960,h:39},walkablePolygon:[{x:0,y:486},{x:960,y:486},{x:960,y:525},{x:0,y:525}],colliders:[
 {id:"chemist_counter_footprint",ownerId:"pharmacist",type:"furniture",x:300,y:445,w:660,h:38,blocksMovement:true},
 {id:"chemist_drawers_footprint",ownerId:"carboys",type:"furniture",x:120,y:445,w:260,h:38,blocksMovement:true}
 ],objects:[
@@ -305,24 +309,24 @@ const ROOM_PORTALS={
   {id:"hall_to_kitchen",x:418,y:270,w:124,h:270,to:"kitchen",doorX:480,doorY:520},
   {id:"hall_to_bedroom",x:764,y:270,w:128,h:270,to:"bedroom",doorX:828,doorY:520}
  ],
- kitchen:[{id:"kitchen_to_hall",x:-75,y:280,w:145,h:260,to:"hall",doorX:20,doorY:505}],
+ kitchen:[{id:"kitchen_to_hall",x:0,y:280,w:72,h:260,to:"hall",doorX:20,doorY:505}],
  bedroom:[{id:"bedroom_to_hall",x:-24,y:287,w:118,h:253,to:"hall",doorX:35,doorY:520}],
  street1:[
   {id:"street1_home",x:0,y:200,w:104,h:340,to:"living",doorX:40,doorY:478,edge:"left"},
   {id:"street1_to_street2",x:856,y:200,w:104,h:340,to:"street2",doorX:920,doorY:478,edge:"right"}
  ],
  street2:[{id:"street2_to_street1",x:0,y:200,w:104,h:340,to:"street1",doorX:40,doorY:508,edge:"left"}],
- police:[{id:"police_to_street1",x:-95,y:85,w:160,h:455,to:"street1",doorX:25,doorY:505}],
- lodgings:[{id:"lodgings_to_street1",x:-95,y:85,w:160,h:455,to:"street1",doorX:25,doorY:505}],
- bar:[{id:"bar_to_street2",x:-95,y:85,w:160,h:455,to:"street2",doorX:25,doorY:505}],
- chemist:[{id:"chemist_to_street2",x:-95,y:85,w:160,h:455,to:"street2",doorX:25,doorY:505}],
+ police:[{id:"police_to_street1",x:0,y:85,w:72,h:455,to:"street1",doorX:25,doorY:505}],
+ lodgings:[{id:"lodgings_to_street1",x:0,y:85,w:72,h:455,to:"street1",doorX:25,doorY:505}],
+ bar:[{id:"bar_to_street2",x:0,y:85,w:72,h:455,to:"street2",doorX:25,doorY:505}],
+ chemist:[{id:"chemist_to_street2",x:0,y:85,w:72,h:455,to:"street2",doorX:25,doorY:505}],
  garden:[{id:"garden_to_finalHall",x:640,y:265,w:72,h:240,to:"finalHall",doorX:675,doorY:500}],
  finalHall:[
   {id:"finalHall_to_library",x:750,y:195,w:125,h:330,to:"library",doorX:812,doorY:505},
-  {id:"finalHall_to_basement",x:880,y:195,w:135,h:340,to:"basement",doorX:930,doorY:505}
+  {id:"finalHall_to_basement",x:888,y:195,w:72,h:340,to:"basement",doorX:930,doorY:505}
  ],
- library:[{id:"library_to_finalHall",x:-90,y:170,w:135,h:355,to:"finalHall",doorX:20,doorY:505}],
- basement:[{id:"basement_to_finalHall",x:-20,y:60,w:115,h:465,to:"finalHall",doorX:35,doorY:505}]
+ library:[{id:"library_to_finalHall",x:0,y:170,w:72,h:355,to:"finalHall",doorX:20,doorY:505}],
+ basement:[{id:"basement_to_finalHall",x:0,y:60,w:72,h:465,to:"finalHall",doorX:35,doorY:505}]
 };
 function portalAt(x,y){
  return (ROOM_PORTALS[state.room]||[]).filter(p=>!(p.id==="hall_to_kitchen"&&hasSlept()&&!state.story.soundChecked)).find(p=>{
@@ -331,8 +335,8 @@ function portalAt(x,y){
   // em qualquer largura de tela e incluindo a calçada — tocar à esquerda
   // na calçada ou nos prédios da esquina sempre volta. Objetos são
   // checados antes do portal, então porta nenhuma é roubada por ele.
-  const x0=p.edge==="left"?-VIEW_OFF:(p.edge==="right"?W-104:p.x);
-  const x1=p.edge==="left"?104:(p.edge==="right"?W+VIEW_OFF:p.x+p.w);
+  const x0=p.edge==="left"?-VIEW_OFF:(p.edge==="right"?W-72:p.x);
+  const x1=p.edge==="left"?72:(p.edge==="right"?W+VIEW_OFF:p.x+p.w);
   return x>=x0&&x<=x1&&y>=p.y&&y<=p.y+p.h;
  })||null;
 }
@@ -461,6 +465,7 @@ function sequence(lines,onComplete=null,opts={}){
 }
 function showDialogueImage(src){const img=$("dialogue-image");img.src=src;img.classList.remove("hidden")}
 function closeDialogue(){
+ if(typeof noteActivity==="function")noteActivity();
  if(state.dialogueQueue.length){const line=state.dialogueQueue.shift();say(line[0],line[1]);return}
  state.dialogue=null;$("dialogue").classList.add("hidden");$("dialogue-image").classList.add("hidden");
  const done=state.dialogueOnClose;state.dialogueOnClose=null;
@@ -487,7 +492,7 @@ function openPanel(name){
   // O símbolo do atendente fica desenhado na capa: aparece no painel do
   // caderno (não é o manual da estante, que é um livro impresso).
   const symbolMark=state.story.symbolDrawn?'<div class="panel-entry" style="text-align:center"><img src="assets/paranormal/sign-branch.png?v=20261221p21" alt="Símbolo desenhado na capa do caderno" style="width:64px;height:auto;filter:drop-shadow(0 0 6px rgba(220,180,90,.45))"><p style="margin:2px 0 0">Desenhado na capa, com tinta escura.</p></div>':"";
-  const symbolOption=(state.room==="basement"&&state.story.symbolDrawn&&state.final.phase==="hidden")?'<div class="panel-entry" style="text-align:center"><p style="margin:0 0 8px">O símbolo na capa está quente sob os dedos. Ele sabe o que fazer.</p><button id="use-symbol" class="text-button" style="position:static;padding:10px 16px">USAR O SÍMBOLO PARA PARAR O RITUAL</button></div>':"";
+  const symbolOption=(state.room==="basement"&&state.story.symbolDrawn&&state.final.phase==="hidden")?'<div class="panel-entry" style="text-align:center"><p style="margin:0 0 8px">O símbolo na capa está quente sob os dedos.</p><button id="use-symbol" class="text-button" style="position:static;padding:10px 16px">USAR O SÍMBOLO PARA PARAR O RITUAL</button></div>':"";
   content.innerHTML=symbolMark+symbolOption+(state.journal.length?state.journal.map(e=>entry(e.title,e.text,e.image)).join(""):'<p class="panel-copy">O caderno ainda está vazio. Observe a casa e registre o que considerar importante.</p>');
   const useBtn=content.querySelector("#use-symbol");if(useBtn)useBtn.onclick=()=>{closePanel();useNotebookSymbol()};
  }
@@ -510,7 +515,7 @@ function openPanel(name){
    content.querySelector("#reset-game").onclick=()=>{if(confirm("Reiniciar só a prévia? O progresso salvo não é apagado."))resetPrologue()};
   }else{
    content.innerHTML=endingBlock+'<p class="panel-copy">O progresso e as descobertas são salvos neste aparelho.</p><div class="panel-entry"><button id="save-now" class="text-button" style="position:static;padding:8px 0">SALVAR AGORA</button></div><div class="panel-entry"><button id="main-menu-btn" class="text-button" style="position:static;padding:8px 0">MENU PRINCIPAL</button></div><div class="panel-entry"><button id="reset-game" class="text-button" style="position:static;padding:8px 0;color:#c88f7d">RECOMEÇAR A NOITE</button></div>';
-   content.querySelector("#save-now").onclick=()=>{save();showToast("PROGRESSO SALVO")};
+   content.querySelector("#save-now").onclick=()=>showToast(save()?"PROGRESSO SALVO":"NÃO DÁ PARA SALVAR AGORA — TERMINE A CENA PRIMEIRO");
    content.querySelector("#main-menu-btn").onclick=()=>returnToMainMenu();
    content.querySelector("#reset-game").onclick=()=>{if(confirm("Recomeçar a noite e apagar o progresso salvo?"))resetPrologue()};
   }
@@ -684,7 +689,7 @@ function approachPoint(o){
  // a âncora é o topo do piso, não a altura do objeto na parede.
  const floor=rooms[state.room].walk;
  const radius=o.approach?.radius??Math.max(64,o.r+30);
- const anchorY=Math.max(floor.y+12,o.y);
+ const anchorY=Math.max(floor.y+floor.h-14,o.y);
  const candidates=[];
  for(let i=0;i<32;i++){
   const a=i*Math.PI/16;
@@ -694,7 +699,7 @@ function approachPoint(o){
   const route=findPath(state.player.x,state.player.y,x,y);
   const distance=Math.hypot(x-state.player.x,y-state.player.y);
   if(!route.length&&distance>34)continue;
-  candidates.push({x,y,route,cost:route.length+distance/100});
+  candidates.push({x,y,route,cost:route.length+distance/100+Math.abs(x-o.x)/28+(y<floor.y+floor.h-18?2.5:0)});
  }
  candidates.sort((a,b)=>a.cost-b.cost);
  if(candidates.length)return candidates[0];
@@ -716,8 +721,19 @@ function moveTo(x,y,pending=null,pendingRoom=null){
  const room=rooms[state.room],floor=room.walk;
  // Toques na parede não viram caminhadas forçadas até o rodapé: o jogador precisa tocar no piso.
  if(y<floor.y-16)return;
- const tx=Math.max(floor.x+5-VIEW_OFF,Math.min(floor.x+floor.w-5+VIEW_OFF,x));
- const ty=Math.max(floor.y+5,Math.min(floor.y+floor.h-5,y));
+ let tx=Math.max(floor.x+5-VIEW_OFF,Math.min(floor.x+floor.w-5+VIEW_OFF,x));
+ let ty=Math.max(floor.y+5,Math.min(floor.y+floor.h-5,y));
+ if(!walkable(tx,ty)){
+  // Toque em móvel/parede não aterrissa longe nem do outro lado do
+  // colisor: só aceita ponto caminhável bem perto do toque.
+  let best=null,bestD=1e9;
+  for(let dy=-36;dy<=36;dy+=6)for(let dx=-36;dx<=36;dx+=6){
+   const nx=tx+dx,ny=ty+dy,d=Math.hypot(dx,dy);
+   if(d<bestD&&walkable(nx,ny)){best={x:nx,y:ny};bestD=d}
+  }
+  if(!best){if(!pending&&!pendingRoom)showToast("CAMINHO BLOQUEADO");return}
+  tx=best.x;ty=best.y;
+ }
  const p=state.player;let route=findPath(p.x,p.y,tx,ty);
  if(!route.length&&Math.hypot(p.x-tx,p.y-ty)>18){
   // Rota direta falhou (bloqueio dinâmico, ex.: marido no caminho):
@@ -728,7 +744,8 @@ function moveTo(x,y,pending=null,pendingRoom=null){
   if(legA.length&&legB.length)route=legA.concat(legB);
  }
  if(!route.length&&Math.hypot(p.x-tx,p.y-ty)>18){
-  if(pendingRoom){state.pendingObject=null;state.pendingRoom=null;transitionRoom(pendingRoom);return}
+  // Porta sem rota NÃO teleporta: ele precisa caminhar até ela.
+  state.pendingObject=null;state.pendingRoom=null;state.pendingRoomTarget=null;
   showToast("CAMINHO BLOQUEADO");return}
  p.path=route;p.moving=p.path.length>0;state.pendingObject=pending;state.pendingRoom=pendingRoom;
  state.pendingRoomTarget=pendingRoom?{x:tx,y:ty}:null;
@@ -800,8 +817,8 @@ function changeRoom(to){
  // pós-encapuzado das 5h; bar na primeira entrada pós-desmaio) — nunca
  // de novo. Delegacia/cozinha sorteio; pensão/farmácia, nunca.
  if(!state.story.endingDone&&!state.final.locked){
-  if(setPieceDue(to))state.pendingSetPiece=to;
-  else if(state.story.afterFaint&&!state.story.hallucinationSeen&&(to==="street1"||to==="street2"))state.pendingHallucination=true;
+  if(state.story.afterFaint&&!state.story.hallucinationSeen&&(to==="street1"||to==="street2"))state.pendingHallucination=true;
+  else if(setPieceDue(to))state.pendingSetPiece=to;
   else if(rollHallucination(to))state.pendingSetPiece=to;
  }
  const safe=clampToWalkable(spawn.x,spawn.y);p.x=safe.x;p.y=safe.y;
@@ -822,13 +839,20 @@ function changeRoom(to){
   ["DETETIVE","Velas recentes. Móveis cobertos, mas o chão varrido. Esta casa não está abandonada — está ocupada."],
   ["DETETIVE","E esse cheiro... maré. Sal. Numa casa no interior, longe do mar. O cheiro sobe de baixo."]]),450)}
  if(to==="library"&&!state.story.enteredLibrary){state.story.enteredLibrary=true;setTimeout(()=>say("DETETIVE","Uma biblioteca acesa no meio da noite. Mapas, diários... Se esta casa tem um cérebro, é aqui."),450)}
- if(to==="basement"&&!state.story.endingDone&&state.final.phase==="hidden")saveBasementCheckpoint();
- if(to==="basement"&&!state.story.enteredBasement){state.story.enteredBasement=true;setExpression("fear",25);setTimeout(()=>sequence([
+ if(to==="basement"){
+  const firstBasement=!state.story.enteredBasement;
+  state.story.enteredBasement=true;
+  // O caderno registra o real: a entrada no subsolo entra no diário
+  // sempre, não só se ele tocar no círculo.
+  addJournal("O subsolo","Sob a casa abandonada: três cultistas encapuzados em volta de um círculo de ritual, cinco mulheres penduradas pelos pulsos em ordem de gestação — Helena a primeira —, uma criatura de guarda junto a uma fenda roxa que solta agulhas de luz. É aqui que eles abrem a porta.",null,"subsolo-ritual",{silent:true});
+  if(!state.story.endingDone&&state.final.phase==="hidden")saveBasementCheckpoint();
+  if(firstBasement){setExpression("fear",25);setTimeout(()=>sequence([
   ["NARRAÇÃO","Ele desce os últimos degraus e para atrás da pilastra. O subsolo inteiro se abre diante dele — e ninguém olha para trás."],
-  ["DETETIVE","(Helena. Pendurada pelos pulsos, a primeira da fila. E mais quatro... em ordem, como o registro dizia.)"],
-  ["DETETIVE","(Três encapuzados em volta do círculo. E aquilo, junto ao portal, de guarda. O desenho da criança não exagerou nada.)"],
-  ["DETETIVE","(Aqui embaixo, nada é imaginação. O que eu vir aqui, eu anoto. É real. Preciso pensar antes de me mexer.)"],
-  ...(state.story.symbolDrawn?[["DETETIVE","(O caderno... está quente. O símbolo na capa está brilhando fraco. Ele sabe.)"]]:[])]),450)}
+  ["DETETIVE",state.story.pregnancyKnown?"(Helena. Pendurada pelos pulsos, a primeira da fila. E mais quatro... em ordem, como o registro dizia.)":"(Helena. Pendurada pelos pulsos, a primeira da fila. E mais quatro mulheres, todas grávidas, em ordem.)"],
+  ["DETETIVE",state.story.drawingSeen?"(Três encapuzados em volta do círculo. E aquilo, junto ao portal, de guarda. O desenho da criança não exagerou nada.)":"(Três encapuzados em volta do círculo. E aquilo, junto ao portal, de guarda. Aquilo não é gente.)"],
+  ["DETETIVE","(Meu Deus. É aqui. Preciso pensar antes de me mexer.)"],
+  ...(state.story.symbolDrawn?[["DETETIVE","(O caderno... está quente. O símbolo na capa está brilhando fraco.)"]]:[])]),450)}
+ }
  if(to==="bedroom"){
   state.player.entity.flags.enteredBedroom=true;save();
   if(state.story.soundChecked&&!state.story.disappearanceSeen)revealDisappearance();
@@ -1147,8 +1171,8 @@ function inspectPoliceDoor(){
  ()=>transitionRoom("police"),{defer:true});}
 function talkAttendant(){
  if(state.story.policeTalked){
-  if(state.story.blackLight)say("ATENDENTE DA DELEGACIA","Já registrei o seu caso, senhor. E devolva o bastão que pegou do balcão quando terminar, ouviu?");
-  else say("ATENDENTE DA DELEGACIA","O senhor de novo. O registro já foi feito. Volte de manhã, como todo mundo.");
+  if(state.story.blackLight)say("ATENDENTE DA DELEGACIA","O senhor de novo. De manhã a gente vê se registra essa história. E devolva o bastão que pegou do balcão quando terminar, ouviu?");
+  else say("ATENDENTE DA DELEGACIA","O senhor de novo. Volte de manhã, como todo mundo. Aí a gente vê se registra.");
   return;
  }
  state.story.policeTalked=true;
@@ -1160,10 +1184,10 @@ function talkAttendant(){
   ["DETETIVE","Não bebi nada. Estou dizendo que levaram minha esposa."],
   ["ATENDENTE DA DELEGACIA","Todo mundo que entra aqui de madrugada tem uma história. De manhã a gente verifica a sua."],
   ["DETETIVE","De manhã pode ser tarde demais."],
-  ["ATENDENTE DA DELEGACIA","Então o senhor que procure. Eu registro. É o que eu faço aqui."]
+  ["ATENDENTE DA DELEGACIA","Então o senhor que procure. De manhã, se o senhor voltar sóbrio, a gente registra."]
  ];
  if(state.story.blackLight)lines.push(["ATENDENTE DA DELEGACIA","E devolva o que pegou do balcão quando terminar, ouviu?"]);
- sequence(lines,()=>{addJournal("A delegacia, por dentro","A atendente da noite não deu atenção ao relato: disse que registrava, sem acreditar em uma palavra. Ninguém vai ajudar oficialmente.");save()});
+ sequence(lines,()=>{addJournal("A delegacia, por dentro","A atendente da noite não deu atenção ao relato e não registrou nada: mandou voltar de manhã, como se ele estivesse bêbado. Ninguém vai ajudar oficialmente.");save()});
 }
 function takeBaton(){
  if(state.story.blackLight)return;
@@ -1180,24 +1204,24 @@ function overhearOfficers(){
  if(state.story.officersHeard){
   sequence([
    ["POLICIAL","...e nada de falar disso lá fora, ouviu?"],
-   ["SARGENTO","Ouvi. Cinco casos nas noites passadas, todos iguais. Isso não é coincidência."],
-   ["DETETIVE","(Cinco mulheres, nas noites anteriores. Todas grávidas. E a minha... a minha não estava. Não estava.)"]
+   ["SARGENTO","Ouvi. Três casos nas noites passadas, todos iguais. Isso não é coincidência."],
+   ["DETETIVE","(Três mulheres, nas noites anteriores. Todas grávidas. E a minha... a minha não estava. Não estava.)"]
   ]);return;
  }
  state.story.officersHeard=true;
  const lines=[
   ["DETETIVE","(A atendente sumiu. E aqueles dois, no canto... estão falando baixo demais para ser conversa de plantão.)"],
-  ["POLICIAL","Eu juntei os registros das noites passadas, sargento. Antes desta noite, foram cinco maridos. Cinco mulheres sumidas da cama, janela aberta, a mesma história."],
+  ["POLICIAL","Eu juntei os registros das noites passadas, sargento. Antes desta noite, foram três maridos. Três mulheres sumidas da cama, janela aberta, a mesma história."],
   ["SARGENTO","E você acreditou dessa vez?"],
-  ["POLICIAL","Sargento... eu fui conferir caso por caso. As cinco estavam grávidas. Todas as cinco."],
+  ["POLICIAL","Sargento... eu fui conferir caso por caso. As três estavam grávidas. Todas as três."],
   ["SARGENTO","Grávidas?"],
   ["POLICIAL","Uma morava perto da estação, outra do outro lado da cidade. Idades diferentes, ruas diferentes. Só uma coisa em comum: só levaram mulheres grávidas, sargento. Só elas."],
   ["SARGENTO","Isso não sai desta sala. Se a cidade souber, vira pânico — e o inspetor arranca a nossa pele."]
  ];
- if(state.story.policeTalked)lines.push(["DETETIVE","(Cinco maridos, nas noites passadas. E esta noite a atendente me tratou como um bêbado qualquer — o meu caso nem entrou nesses registros.)"]);
- else lines.push(["DETETIVE","(Cinco maridos, nas noites passadas. Então o que aconteceu esta noite não começou esta noite.)"]);
+ if(state.story.policeTalked)lines.push(["DETETIVE","(Três maridos, nas noites passadas. E esta noite a atendente me tratou como um bêbado qualquer — o meu caso nem entrou nesses registros.)"]);
+ else lines.push(["DETETIVE","(Três maridos, nas noites passadas. Então o que aconteceu esta noite não começou esta noite.)"]);
  lines.push(["DETETIVE","(Só mulheres grávidas... Então a minha esposa não era o alvo. Não pode ter sido. A minha não estava grávida. Eu saberia. Eu... saberia, não saberia?)"]);
- sequence(lines,()=>{addJournal("Só mulheres grávidas","Ouvindo dois policiais no canto da delegacia: nos registros das noites anteriores a esta, cinco maridos relataram mulheres sumidas da cama — e as cinco estavam grávidas. O caso dele, dispensado pela atendente, nem entrou nesses registros. A esposa dele, que ele saiba, não estava grávida — e é isso que não fecha.",null,"so-mulheres-gravidas");save()});
+ sequence(lines,()=>{addJournal("Só mulheres grávidas","Ouvindo dois policiais no canto da delegacia: nos registros das noites anteriores a esta, três maridos relataram mulheres sumidas da cama — e as três estavam grávidas."+(state.story.policeTalked?" O caso dele, dispensado pela atendente sem registro, nem entrou nesses registros.":"")+" A esposa dele, que ele saiba, não estava grávida — e é isso que não fecha.",null,"so-mulheres-gravidas");save()});
 }
 function inspectNotices(){sequence([
  ["DETETIVE","Avisos, um cartaz de procurado, coisas perdidas. Nada que ajude esta noite."],
@@ -1236,19 +1260,19 @@ function talkHusband(){
  if(late)lines.push(late);
  lines.push(
   ["DETETIVE","O senhor está bem? Está andando de um lado para o outro na calçada há um tempo."],
-  ["MARIDO","Bem? Não. Não estou bem. Minha esposa... ela sumiu esta noite. Do quarto da pensão. Eu acordei e ela não estava lá. Ela está grávida de sete meses, senhor. Sete meses."],
+  ["MARIDO","Bem? Não. Não estou bem. Minha esposa... ela sumiu esta noite. Do quarto da pensão. Eu acordei e ela não estava lá. Ela está grávida de oito meses, senhor. Oito meses."],
   ["DETETIVE","Sumiu como? A porta estava trancada?"],
   ["MARIDO","Trancada por dentro. A janela, aberta. E havia água no chão. Água salgada, eu juro. Nesta cidade, longe do mar."],
   equal,
   ["MARIDO","Fui à delegacia. A moça do balcão olhou para mim como se eu estivesse bêbado. Disse para voltar de manhã."],
-  ["DETETIVE","Eu sei. Ela me tratou do mesmo jeito. Luke White. Minha esposa, Helena, também foi levada esta noite."],
+  state.story.policeTalked?["DETETIVE","Eu sei. Ela me tratou do mesmo jeito — nem registrou. Luke White. Minha esposa, Helena, também foi levada esta noite."]:["DETETIVE","Luke White. Minha esposa, Helena, também foi levada esta noite. Ainda não fui à delegacia — pelo visto, não vai adiantar."],
   ["MARIDO","O senhor também? Então não é só comigo... Graças a Deus, não é só comigo. Quer dizer — desculpe. Não é isso que eu quis dizer."],
   ["DETETIVE","Eu entendi. O senhor mora aqui em Blackmoor?"],
   ["MARIDO","Não. Estamos só de passagem. Não conheço ninguém nesta cidade. Não sei nem por onde começar a procurar."],
   ["DETETIVE","Comece ficando aqui, perto da pensão. Se ela voltar, ou se alguém aparecer, o senhor vai ver. Eu vou procurar pela rua."],
   ["MARIDO","Voltar... O senhor acha que ela pode voltar?"],
   ["DETETIVE","Acho que a gente não pode parar de procurar. É o que eu posso prometer."]);
- sequence(lines,()=>{addJournal("O marido da pensão","Um hóspede de passagem da Last Light Lodgings acordou e a esposa, grávida de sete meses, tinha sumido do quarto: porta trancada por dentro, janela aberta, água salgada no chão. A delegacia o tratou como bêbado. Ele não conhece ninguém em Blackmoor e anda de um lado para o outro na calçada, esperando.");save()});
+ sequence(lines,()=>{addJournal("O marido da pensão","Um hóspede de passagem da Last Light Lodgings acordou e a esposa, grávida de oito meses, tinha sumido do quarto: porta trancada por dentro, janela aberta, água salgada no chão. A delegacia o tratou como bêbado. Ele não conhece ninguém em Blackmoor e anda de um lado para o outro na calçada, esperando.");save()});
 }
 function talkOwner(){
  const st=state.story;
@@ -1376,7 +1400,7 @@ function talkGirl2(){
  const late2=state.story.afterFaint?["A OUTRA GAROTA",clockHour().replace(/^./,c=>c.toUpperCase())+" e esse rosto pálido... Você não veio pelo que os outros vêm, veio?"]:state.story.blackLight?["A OUTRA GAROTA","Três da manhã, casaco bom, cheiro de homem decente. Isso aqui estraga rápido."]:null;
  sequence([...(late2?[late2]:[]),
   ["A OUTRA GAROTA","Você não é daqui, é? Tem cheiro de homem decente. Isso aqui estraga rápido."],
-  ["DETETIVE","Moro a duas ruas daqui. Estou procurando minha esposa, ela foi levada esta noite."],
+  ["DETETIVE","Moro nesta rua, a poucos passos daqui. Estou procurando minha esposa, ela foi levada esta noite."],
   ["A OUTRA GAROTA","Levada... E você veio procurar num bar? Pobrezinho. Quer companhia pra esquecer um pouco? Eu cobro barato pra homem triste."],
   ["DETETIVE","Não posso. Não quero esquecer. Quero encontrar ela."],
   ["A OUTRA GAROTA","Então escuta um conselho de graça: quem bebe aqui não conta o que viu. Nem pra polícia, nem pra marido desesperado."],
@@ -1401,7 +1425,7 @@ function talkPharmacist(){
   if(st.symbolDrawn){sequence([
    ["ATENDENTE DA FARMÁCIA","O caderno continua com o senhor? E a capa, como está?"],
    ["DETETIVE","O desenho continua lá. A tinta não desbotou."],
-   ["ATENDENTE DA FARMÁCIA","Então continue escrevendo nele, do seu jeito. Não confie só na memória quando a noite apertar."]]);return;}
+   ["ATENDENTE DA FARMÁCIA","Então guarde ele perto do peito. E não durma de janela aberta."]]);return;}
   if(!st.pharmacistTalkedBeforeFaint){sequence([
    ["DETETIVE","Preciso falar com o senhor. Aconteceu uma coisa comigo esta noite, eu vi—"],
    ["ATENDENTE DA FARMÁCIA","Não. O senhor não veio aqui antes, e eu não converso com quem chega assim, do nada, com essa cara. Volte de manhã."],
@@ -1415,10 +1439,10 @@ function talkPharmacist(){
    ["ATENDENTE DA FARMÁCIA","Eu cresci numa cidadezinha da costa e trabalhei anos com circo, meu amigo. Passei anos ouvindo o que contavam nas estradas, nas cidades pequenas. A maioria ria. Eu aprendi a não rir."],
    ["ATENDENTE DA FARMÁCIA","Me dá o seu caderno."],
    ["NARRAÇÃO","Ele pega uma pena, molha num frasco escuro e desenha na capa do caderno um símbolo de traços firmes, sem hesitar. Como quem já fez isso antes."],
-   ["ATENDENTE DA FARMÁCIA","Pronto. Não perca esse caderno, e continue escrevendo nele o que o senhor vir. Do seu jeito, com as suas palavras."],
+   ["ATENDENTE DA FARMÁCIA","Pronto. Não perca esse caderno, senhor White. Guarde ele com o senhor, aconteça o que acontecer."],
    ["DETETIVE","Por quê? O que o senhor desenhou aí?"],
    ["ATENDENTE DA FARMÁCIA","Uma coisa velha, que aprendi na estrada. Se eu explicar, o senhor não acredita. Se o senhor precisar, vai entender sozinho."]],
-   ()=>{st.symbolDrawn=true;addJournal("O símbolo na capa do caderno","O atendente da farmácia desenhou, com tinta escura e traços firmes, um símbolo na capa do caderno dele. Não quis explicar o que era. Só pediu que ele não perdesse o caderno e continuasse escrevendo nele o que visse.",null,"simbolo-caderno");showToast("SÍMBOLO DESENHADO NO CADERNO");save()});
+   ()=>{st.symbolDrawn=true;addJournal("O símbolo na capa do caderno","O atendente da farmácia desenhou, com tinta escura e traços firmes, um símbolo na capa do caderno dele. Não quis explicar o que era. Só pediu que ele não perdesse o caderno e o guardasse consigo.",null,"simbolo-caderno");showToast("SÍMBOLO DESENHADO NO CADERNO");save()});
   return;
  }
  if(st.pharmacistTalkedBeforeFaint){
@@ -1446,7 +1470,7 @@ function talkPharmacist(){
   st.pharmacistTalked3h=true;
   sequence([
    ["DETETIVE","Boa noite. Desculpe a hora. Estou procurando minha esposa — ela foi levada de casa esta noite, e eu não sei nem por onde começar."],
-   ["ATENDENTE DA FARMÁCIA","Levada. Hm. E o senhor entrou aqui com um bastão da delegacia na mão e essa cara de quem viu o que não devia. A noite está rendendo, pelo visto."],
+   ["ATENDENTE DA FARMÁCIA","Levada. Hm. E o senhor entrou aqui com um bastão de luz negra na mão e essa cara de quem viu o que não devia. A noite está rendendo, pelo visto."],
    ["DETETIVE","O senhor já ouviu essa palavra antes? Levada?"],
    ["ATENDENTE DA FARMÁCIA","Ouvi muita coisa, trabalhando de madrugada. Coisas estranhas acontecem nesta cidade à noite, meu amigo. Eu já vi vultos na rua que não eram de gente voltando para casa."],
    ["DETETIVE","Vultos. O senhor está falando sério?"],
@@ -1480,42 +1504,42 @@ function inspectGardenGate(){say("DETETIVE","Trancado atrás de mim. A chave gir
 function inspectLitWindow(){sequence([
  ["DETETIVE","Uma janela acesa lá em cima. Cortina entreaberta... vultos, talvez. Não dá para ver quem está lá dentro."],
  ["DETETIVE","Mas alguém está. A casa inteira escura, e um quarto acordado às cinco da manhã."]])}
-function inspectGardenTrail(){const st=state.story;sequence([
+function inspectGardenTrail(){const st=state.story;const seen=[st.wetTrailChecked||st.traceChecked?"o do meu quarto":null,st.tracesStreet1||st.tracesStreet2?"o da calçada":null,st.tracesBar?"o do bar":null].filter(Boolean);sequence([
  ["DETETIVE","O rastro outra vez. Arrastado, úmido, brilhando fraco nas pedras — da rua até a porta da casa."],
- ["DETETIVE","Todos os rastros da noite terminam aqui. O do meu quarto, o da calçada, o do bar. Todos."]],
+ ["DETETIVE",seen.length?"Todos os rastros da noite terminam aqui: "+seen.join(", ")+". Todos.":"Ele termina aqui, na porta desta casa. É aqui que a noite estava escondida."]],
  ()=>addJournal("O jardim","O portão fechou atrás dele. No caminho de pedra, o rastro arrastado de água salgada leva até a porta da casa abandonada, e uma única janela está acesa no andar de cima.",null,"jardim-casa"))}
 function inspectGardenDoorLocked(){say("DETETIVE","A porta para o jardim. Não. Não saio daqui sem ela — e o portão, lá fora, já decidiu isso por mim.")}
 function inspectNamesList(){const st=state.story;const first=!st.namesListSeen;st.namesListSeen=true;const lines=[
- ["NARRAÇÃO","Uma lista, escrita à mão, com nomes de mulheres e datas. Cinco nomes, cinco noites. E um sexto, por último, sem data."],
+ ["NARRAÇÃO","Uma lista, escrita à mão, com nomes de mulheres e datas. Quatro nomes, quatro noites. E um quinto, por último, sem data."],
  ["DETETIVE","Helena White. Sem data de conclusão. (Ainda dá tempo. Meu Deus, ainda dá tempo.)"]];
- if(st.officersHeard)lines.push(["DETETIVE","(Os cinco casos dos policiais. Estavam todos aqui, escritos, enquanto a delegacia fingia que não. E o meu caso nem entrou no registro deles — entrou no deles.)"]);
- sequence(lines,()=>addJournal("A lista de nomes","No hall da casa abandonada, uma lista manuscrita: cinco mulheres, cinco noites — e Helena White por último, sem data de conclusão. Ainda dá tempo.",null,"lista-nomes"))}
+ if(st.officersHeard)lines.push(["DETETIVE","(Os três casos dos policiais, mais a esposa do marido da pensão. Estavam todos aqui, escritos, enquanto a delegacia fingia que não. E o meu caso nem entrou no registro deles — entrou no deles.)"]);
+ sequence(lines,()=>addJournal("A lista de nomes","No hall da casa abandonada, uma lista manuscrita: quatro mulheres com datas — e Helena White por último, a quinta, sem data de conclusão. Ainda dá tempo.",null,"lista-nomes"))}
 function inspectBlockedStairs(){say("DETETIVE","A escada para cima, lacrada com tábuas. O que quer que aconteça nesta casa, acontece embaixo.")}
 function inspectCoveredFurniture(){sequence([
  ["DETETIVE","Móveis cobertos com lençóis, como numa casa de mortos. Mas as velas são de hoje — a cera ainda está mole."],
  ["DETETIVE","Alguém mantém esta casa. Alguém espera aqui dentro."]])}
-function inspectTownMap(){const st=state.story;st.mapSeen=true;sequence([
+function inspectTownMap(){const st=state.story;if(st.mapSeen){say("DETETIVE","O mapa continua lá: Blackmoor é só um ponto entre cidadezinhas do interior.");return}st.mapSeen=true;sequence([
  ["NARRAÇÃO","Um mapa grande, com alfinetes e linhas vermelhas ligando cidadezinhas do interior. Blackmoor é só um dos pontos."],
  ["DETETIVE","Começar pequeno. Cidades onde ninguém repara quando uma mulher some da cama. E depois... as grandes."],
  ["DETETIVE","(Não é um culto de esquina. É uma rede. E Blackmoor é onde ela está nascendo.)"]],
  ()=>addJournal("O mapa","Na biblioteca, um mapa liga Blackmoor a outras cidadezinhas do interior com linhas vermelhas. A seita começa pequena, onde ninguém repara — para depois crescer.",null,"mapa-seita"))}
-function inspectSectDiary(){const st=state.story;st.diarySeen=true;sequence([
+function inspectSectDiary(){const st=state.story;if(st.diarySeen){say("DETETIVE","Os diários continuam sobre a mesa. Rituais, datas — e o Anchor como ponto de encontro.");return}st.diarySeen=true;sequence([
  ["NARRAÇÃO","Diários com a mesma caligrafia da lista. Rituais, datas, nomes de lugares — e uma anotação sobre o The Anchor: \"ponto de encontro, como sempre\"."],
- ["DETETIVE","O grupo estranho do bar. Os capuzes. Bebiam a duas ruas daqui enquanto ela estava..."],
+ ["DETETIVE",(st.barOwnerTalked||st.girl1Talked||st.girl2Talked||st.tracesBar)?"O grupo estranho do bar. Os capuzes. Bebiam a poucos passos daqui enquanto ela estava...":"O bar da rua era o ponto de encontro deles. A poucos passos daqui, enquanto ela estava..."],
  ["DETETIVE","Eles escrevem sobre \"abrir a porta\" como quem fala de uma visita. Como se o que vem do outro lado fosse um hóspede."]],
  ()=>addJournal("Os diários da seita","Diários na biblioteca registram rituais e datas. O The Anchor era ponto de encontro deles. Falam de \"abrir a porta\" para o que vem do outro lado.",null,"diarios-seita"))}
-function inspectGestationRegister(){const st=state.story;const first=!st.pregnancyKnown;st.pregnancyKnown=true;setExpression("grief",30);sequence([
+function inspectGestationRegister(){const st=state.story;if(st.pregnancyKnown){say("DETETIVE","Um mês. Dois. Quatro. Seis. Oito. Helena é a primeira da fila — e ainda dá tempo.");return}st.pregnancyKnown=true;setExpression("grief",30);sequence([
  ["NARRAÇÃO","Um registro, em colunas: nome, idade... e meses de gestação. Um mês. Dois. Quatro. Seis. Oito."],
  ["DETETIVE","Helena White. Um mês."],
  ["DETETIVE","Um mês. Ela não sabia. Eu não sabia. (Um filho. Nós íamos ter um filho — e eles sabiam antes de nós.)"],
  ["DETETIVE","É por isso. Só mulheres grávidas. Duas vidas numa só — é isso que eles estão drenando."]],
  ()=>addJournal("Um mês","O registro da seita lista as cinco com os meses de gestação: 1, 2, 4, 6 e 8. Helena está de um mês. Nenhum dos dois sabia. É por isso que só levam mulheres grávidas.",null,"gravidez-helena"))}
-function inspectMembersRegister(){const st=state.story;st.membersSeen=true;const lines=[
+function inspectMembersRegister(){const st=state.story;if(st.membersSeen){say("DETETIVE","Nomes, endereços, ocupações. Vizinhos. A seita mora na cidade, disfarçada de gente.");return}st.membersSeen=true;const lines=[
  ["NARRAÇÃO","Nas estantes, um registro de membros: nomes, endereços, ocupações. Gente comum de Blackmoor."],
- ["DETETIVE","Um sobrenome que eu conheço. Da rua da escola. Pai de uma criança da turma da Helena."]];
+ ["DETETIVE",st.drawingSeen?"Um sobrenome que eu conheço. Da rua da escola. Pai de uma criança da turma da Helena.":"Gente que eu cruzo na rua. Que compra pão, que cumprimenta."]];
  if(st.drawingSeen)lines.push(["DETETIVE","(A criança que desenhou o monstro viu o próprio pai falando com ele. E desenhou, porque era o único jeito de contar.)"]);
  lines.push(["DETETIVE","Não são só encapuzados. São vizinhos. Pais. A seita mora na cidade, disfarçada de gente."]);
- sequence(lines,()=>addJournal("O registro de membros","A seita tem membros comuns de Blackmoor, com nome e endereço. Um deles é pai de uma criança da turma de Helena"+(st.drawingSeen?" — a criança do desenho viu o pai falando com a criatura.":"."),null,"registro-membros"))}
+ sequence(lines,()=>addJournal("O registro de membros","A seita tem membros comuns de Blackmoor, com nome e endereço."+(st.drawingSeen?" Um deles é pai de uma criança da turma de Helena — a criança do desenho viu o pai falando com a criatura.":""),null,"registro-membros"))}
 function openSectChest(){const st=state.story;
  if(st.chestOpened){say("DETETIVE","O baú, já vazio do que importava. Dinamite e fumaça — ferramentas de quem não tem arma nem treino.");return}
  st.chestOpened=true;st.hasDynamite=true;st.hasSmokeBomb=true;
@@ -1528,7 +1552,16 @@ function openSectChest(){const st=state.story;
        addJournal("O baú","No baú da biblioteca: dinamite com pavio e uma bomba de fumaça. Sem arma e sem treino, é o que ele tem.",null,"bau-biblioteca");save()})}
 function inspectRitualPillar(){plantDynamite()}
 function inspectRitualCircle(){
- if(state.final.phase==="hidden"&&state.story.hasSmokeBomb){throwSmokeBomb();return}
+ if(state.final.phase==="hidden"&&state.story.hasSmokeBomb&&state.story.symbolDrawn&&!state.final.circleSmokeArmed){
+  // Tocar no círculo com o símbolo pronto não queima a escolha do
+  // Final A sem confirmação: primeiro toque avisa, segundo joga.
+  state.final.circleSmokeArmed=true;
+  sequence([
+   ["DETETIVE","(O caderno está quente no meu bolso. O símbolo quer ser usado.)"],
+   ["DETETIVE","(Se eu jogar a fumaça, é a nuvem contra o relógio — e o símbolo fica para trás. Tocar no círculo de novo é escolher a fumaça.)"]]);
+  return;
+ }
+ if(state.final.phase==="hidden"&&state.story.hasSmokeBomb){state.final.circleSmokeArmed=false;throwSmokeBomb();return}
  sequence([
   ["DETETIVE","O círculo desenhado no chão de pedra. O mesmo olho, os mesmos cinco tentáculos — em volta de um vazio que pulsa."],
   ["DETETIVE",state.story.symbolDrawn?"É aqui que eles abrem a porta. E o caderno está quente na minha mão...":"É aqui que eles abrem a porta. Sem fumaça e sem outra janela, eu não saio de trás da pilastra vivo."]],
@@ -1540,11 +1573,11 @@ function inspectRitualChains(o){
  if(f.phase==="symbol"||f.phase==="smoke"){freeWoman(i);return}
  setExpression("grief",20);
  sequence([
-  ["DETETIVE",i===0?"Helena. Pendurada pelos pulsos, respirando devagar. Um mês de gestação e ela nem sabia.":("A "+(i+1)+"ª da fila: "+WOMAN_MONTHS[i]+" meses de gestação, pendurada pelos pulsos, respirando devagar. Nenhuma acordada. Nenhuma morta.")],
-  ["DETETIVE","(O ritual está drenando as cinco ao mesmo tempo. Começando pelo que elas carregam. Preciso de uma janela: o símbolo... ou a fumaça.)"]])}
+  ["DETETIVE",i===0?(state.story.pregnancyKnown?"Helena. Pendurada pelos pulsos, respirando devagar. Um mês de gestação e ela nem sabia.":"Helena. Pendurada pelos pulsos, respirando devagar. Viva. Graças a Deus, viva."):("A "+(i+1)+"ª da fila: "+(state.story.pregnancyKnown?WOMAN_MONTHS[i]+" meses de gestação, ":"grávida, ")+"pendurada pelos pulsos, respirando devagar. Nenhuma acordada. Nenhuma morta.")],
+  ["DETETIVE",state.story.pregnancyKnown?"(O ritual está drenando as cinco ao mesmo tempo. Começando pelo que elas carregam. Preciso de uma janela: o símbolo... ou a fumaça.)":"(Preciso de uma janela para soltar as correntes: o símbolo... ou a fumaça.)"]])}
 function inspectPortalGlow(){sequence([
- ["DETETIVE","A fenda na parede respira. Roxa, molhada, com cheiro de maré — a mesma das fendas que eu via na rua, só que esta é de verdade."],
- ["DETETIVE","(As da rua eram a minha cabeça. Esta... esta está esperando para abrir.)"]])}
+ ["DETETIVE","A fenda na parede respira. Roxa, molhada, com cheiro de maré."],
+ ["DETETIVE","(Ela está esperando para abrir. E o que está do outro lado está esperando junto.)"]])}
 function inspectBasementStairs(){
  const f=state.final;
  if(f.locked||f.phase==="paralyzed"||f.phase==="epilogue")return;
@@ -1555,8 +1588,8 @@ function inspectBasementStairs(){
  if(f.phase==="smoke"){
   if(freedCount()===5){startEndingCSequence();return}
   if(f.freed[0]&&freedCount()===1){
-   if(performance.now()<f.fleeArmedUntil){f.fleeArmedUntil=0;endingB();return}
-   f.fleeArmedUntil=performance.now()+9000;
+   if(f.fleeArmed){f.fleeArmed=false;endingB();return}
+   f.fleeArmed=true;
    sequence([
     ["DETETIVE","Só a Helena está solta. Se eu subir agora e acender o pavio, a casa cai — com as outras quatro ainda nas correntes."],
     ["DETETIVE","(Tocar na escada de novo é escolher isso. Só ela. Meu Deus, só ela.)"]]);
@@ -1634,10 +1667,12 @@ function returnToGate(){
   // Save antigo já dentro da casa: sintetiza o portão a partir do estado
   // atual, limpando só o que pertence ao ato final.
   const story={...state.story,enteredGarden:false,enteredFinalHall:false,enteredLibrary:false,enteredBasement:false,
-   chestOpened:false,hasDynamite:false,hasSmokeBomb:false,dynamitePlanted:false,symbolUsed:false,smokeUsed:false,endingDone:false,
+   namesListSeen:false,mapSeen:false,diarySeen:false,membersSeen:false,pregnancyKnown:false,
+   chestOpened:false,hasDynamite:false,hasSmokeBomb:false,dynamitePlanted:false,symbolUsed:false,smokeUsed:false,endingDone:false,finalCheckpoint:false,
    freedWoman1:false,freedWoman2:false,freedWoman3:false,freedWoman4:false,freedWoman5:false,clockRank:6};
   data=captureSnapshot("garden",120,500,story);
   data.inventory=data.inventory.filter(x=>!x.name.startsWith("Dinamite")&&!x.name.startsWith("Bomba de fumaça"));
+  data.journal=data.journal.filter(e=>!["lista-nomes","mapa-seita","diarios-seita","registro-membros","gravidez-helena","bau-biblioteca","dinamite-plantada","fumaca-ritual","luz-caderno","subsolo-ritual","jardim-casa"].includes(e.id)&&!/^final-[abcd]$/.test(e.id||""));
  }
  const seenBefore=["A","B","C","D"].filter(k=>state.story["ending"+k+"Seen"]);
  applySnapshot(data);
@@ -1669,7 +1704,7 @@ function useNotebookSymbol(){
  runCutscene([
   stepDialogue([
    ["DETETIVE","O caderno está quente. O símbolo na capa... ele está brilhando."],
-   ["DETETIVE","(Tudo que eu anotei esta noite era verdade. Tudo que não anotei, era a minha cabeça. E isto aqui — isto é verdade.)"],
+   ["DETETIVE","(É isto. Tem que ser isto. Olha para cá, todos vocês.)"],
    ["DETETIVE","Então olha para isto."]]),
   stepWait(1.15),
   stepDo(()=>{state.final.enemies="falling";state.final.enemyFallStart=performance.now();state.final.portal="collapsed"}),
@@ -1690,7 +1725,7 @@ function throwSmokeBomb(){
   ["DETETIVE","(Primeiro a pilastra. Se eu jogar a fumaça sem a dinamite plantada, compro segundos e não mudo nada.)"],
   ["DETETIVE","A dinamite na base da pedra. Depois, a nuvem."]]);return}
  st.hasSmokeBomb=false;st.smokeUsed=true;removeItem("Bomba de fumaça");
- state.final.phase="smoke";state.final.smokeDuration=state.previewKind==="ending-d"?12000:34000;
+ state.final.phase="smoke";state.final.fleeArmed=false;state.final.smokeDuration=state.previewKind==="ending-d"?12000:34000;
  state.final.smokeEndsAt=performance.now()+state.final.smokeDuration;
  setExpression("determined",40);
  sequence([
@@ -1700,24 +1735,27 @@ function throwSmokeBomb(){
  showToast("A NUVEM ESTÁ AFINANDO · LIBERTE AS MULHERES");
 }
 function freeWoman(i){
- const f=state.final;
+ const f=state.final;f.fleeArmed=false;
  if(f.freed[i]||f.freeing)return;
  if(f.phase!=="symbol"&&f.phase!=="smoke")return;
  f.freeing={i,until:performance.now()+(f.phase==="symbol"?1600:2400)};
  state.player.dir="north";setExpression("determined",10);
 }
 function completeFreeWoman(i){
- const f=state.final;f.freed[i]=true;state.story["freedWoman"+(i+1)]=true;
+ const f=state.final;
+ if(f.phase!=="symbol"&&f.phase!=="smoke")return; // libertação não vaza para dentro de B/D
+ f.freed[i]=true;state.story["freedWoman"+(i+1)]=true;
  f.positions[i]={x:WOMAN_X[i],y:512,moving:false};
  if(i===0){f.helenaFollow=true;
-  if(f.phase==="symbol")sequence([
+  if(f.phase==="symbol"){sequence([
    ["ESPOSA","Luke...? Luke, é você? Eu sonhei com água. Com um cheiro de maré e mãos..."],
    ["DETETIVE","Sou eu. Acabou a parte pior. Consegue ficar de pé? Fica atrás de mim, eu solto as outras."],
    ["ESPOSA","Um mês, Luke. Eles disseram um mês. Nós íamos..."],
-   ["DETETIVE","Eu sei. Eu sei. A gente conversa lá fora, no amanhecer."]]);
+   ["DETETIVE",state.story.pregnancyKnown?"Eu sei. Eu sei. A gente conversa lá fora, no amanhecer.":"Um mês...? Meu Deus. A gente conversa lá fora, no amanhecer."]]);
+  state.story.pregnancyKnown=true;}
   else showToast("HELENA SOLTA · ELA SEGUE VOCÊ");
  }else if(f.phase==="symbol"){
-  const lines=["Obrigada... obrigada. Meu marido está na pensão, ele não sabe de nada...","Eu ouvia eles cantando. O tempo todo, cantando.","Não deixem eles pegarem meu bebê. Por favor.","Eu sabia que alguém vinha. Eu sabia."];
+  const lines=["Eu ouvia eles cantando. O tempo todo, cantando.","Não deixem eles pegarem meu bebê. Por favor.","Eu sabia que alguém vinha. Eu sabia.","Obrigada... obrigada. Meu marido está na pensão, ele não sabe de nada..."];
   sequence([["MULHER",lines[i-1]||"Obrigada."]]);
  }else showToast("UMA A MENOS NAS CORRENTES · "+freedCount()+" DE 5");
  if(f.phase==="symbol"){
@@ -1774,7 +1812,8 @@ function updateFinal(dt){
  if(f.flash>0)f.flash=Math.max(0,f.flash-dt*1.8);
  if(f.phase==="light")f.light=Math.min(1,f.light+dt/2.4);
  else if(f.light>0&&f.phase!=="epilogue")f.light=Math.max(0,f.light-dt*.25);
- if(f.freeing&&now>=f.freeing.until){const i=f.freeing.i;f.freeing=null;completeFreeWoman(i)}
+ if(f.freeing&&now>=f.freeing.until){const i=f.freeing.i;f.freeing=null;
+  if(f.phase==="symbol"||f.phase==="smoke")completeFreeWoman(i)}
  // Helena segue o Luke (tracking) até o fim; as outras fogem para a
  // escada — poucos meses correndo, muitos meses andando rápido.
  f.helenaMoving=false;
@@ -1798,7 +1837,14 @@ function updateFinal(dt){
  // Com as cinco soltas quem manda é startEndingCSequence (a última sai,
  // a fumaça acaba, Luke sai com a Helena e aí ela paralisa) — o relógio
  // da fumaça nunca dispara o D nem o C por conta própria nesse estado.
- if(f.phase==="smoke"&&now>=f.smokeEndsAt&&freedCount()<5&&!state.cutscene&&!state.dialogue){
+ // O relógio da fumaça pausa fora do jogo jogável: menu, painel
+ // (caderno/bolso), diálogo e segundo plano não disparam o Final D
+ // atrás da tela nem gravam final sem jogar. A nuvem espera.
+ if(f.phase==="smoke"&&(state.atMenu||state.panel||state.dialogue||document.hidden)){
+  f.smokeEndsAt+=dt*1000;
+  if(f.freeing)f.freeing.until+=dt*1000;
+ }
+ if(f.phase==="smoke"&&now>=f.smokeEndsAt&&freedCount()<5&&!state.cutscene&&!state.dialogue&&!state.panel&&!state.atMenu&&!document.hidden){
   // A fumaça acabou: paralisia e medo (Final D), mesmo com Helena solta
   // se ele não fugiu a tempo.
   endingD();
@@ -1918,12 +1964,15 @@ function setupPharmacyMeeting(letter){
  f.gone=letter==="B"?[false,true,true,true,true]:letter==="C"?[true,false,false,false,false]:[false,false,false,false,false];
 }
 function pharmacyMeetingLines(letter){
- const owner=letter==="A"?["DONA DA PENSÃO","Meu Deus... cinco. As cinco. A lamparina ficou acesa a noite inteira, e olha só — todas voltaram para a luz."]
+ const st=state.story;
+ const owner=!st.ownerTalked?["DONA DA PENSÃO",letter==="A"?"Meu Deus... cinco mulheres saindo daquela casa. Eu sou a dona da pensão aqui da rua — a lamparina ficou acesa a noite inteira, e olha só: todas voltaram para a luz.":letter==="B"?"Ela voltou... Eu sou a dona da pensão aqui da rua. O marido que está hospedado comigo ainda espera a esposa dele, senhor.":"Quatro voltaram. Eu sou a dona da pensão aqui da rua — a de oito meses já está a caminho de lá, o marido dela vai chorar de alívio. A sua esposa, senhor... eu sinto muito."]
+  :letter==="A"?["DONA DA PENSÃO","Meu Deus... cinco. As cinco. A lamparina ficou acesa a noite inteira, e olha só — todas voltaram para a luz."]
   :letter==="B"?["DONA DA PENSÃO","Ela voltou... Graças a Deus, ela voltou. E as outras, senhor White? O marido da pensão ainda está esperando a dele."]
   :["DONA DA PENSÃO","Quatro voltaram. A de oito meses já está a caminho da pensão, o marido dela vai chorar de alívio. Mas a sua esposa, senhor White... eu sinto muito. A lamparina vai ficar acesa por ela."];
- const pharm=letter==="A"?["FARMACÊUTICO","O símbolo segurou, então. Eu senti a luz daqui, como um amanhecer fora de hora. O caderno, senhor White — guarde ele. O que está escrito aí é verdade, e verdade assim não se apaga."]
+ const pharm=letter==="A"?["FARMACÊUTICO","O símbolo segurou, então. Eu senti a luz daqui, como um amanhecer fora de hora. Guarde o caderno, senhor White — e não durma de janela aberta."]
+  :!st.pharmacistTalkedBeforeFaint&&!st.symbolDrawn?["FARMACÊUTICO","Eu trabalho na farmácia aqui da rua. A casa caiu, mas o cheiro continua no ar... Isto não terminou, senhor. Não durma de janela aberta."]
   :letter==="B"?["FARMACÊUTICO","A casa caiu, mas o cheiro continua no ar. Eles escaparam, não foi? Então isto não terminou. Guarde o caderno — e não durma de janela aberta."]
-  :["FARMACÊUTICO","O portal fechou. Dá para sentir o ar voltando ao normal. Ela fez o que tinha que fazer, senhor White. Agora o senhor faz a sua parte: continua vivo. E anota tudo. É assim que a gente não esquece o que eles são."];
+  :["FARMACÊUTICO","O portal fechou. Dá para sentir o ar voltando ao normal. Ela fez o que tinha que fazer, senhor White. Agora o senhor faz a sua parte: continua vivo."];
  const helena=letter==="C"?[]:[["ESPOSA",letter==="A"?"Luke... eu quero ir para casa. E quero que você me conte tudo. Sem esconder nada.":"A gente deixou elas lá, Luke. Eu vou ouvir as correntes toda noite."]];
  return [owner,pharm,...helena,
   ["DETETIVE",letter==="C"?"Eu salvei a cidade. Eu salvei todo mundo. Menos a única pessoa que eu saí de casa para salvar.":"Acabou por esta noite. Só por esta noite."],
@@ -1960,7 +2009,7 @@ function endingAExit(){
   stepDialogue([
    ["NARRAÇÃO","O céu clareia sobre Blackmoor. Cinco mulheres vivas no jardim, respirando o ar frio. Atrás delas, a casa treme e solta poeira de todas as juntas."],
    ["ESPOSA","Luke... o que era aquilo? O que aconteceu comigo?"],
-   ["DETETIVE","Uma noite muito longa. Eu anotei tudo. Quando você quiser, eu conto — e o que eu não anotei, a gente esquece junto. Para o portão, todas. Agora."],
+   ["DETETIVE","Uma noite muito longa. Quando você quiser, eu conto tudo. Sem esconder nada. Para o portão, todas. Agora."],
    ["NARRAÇÃO","Ninguém sabe se os encapuzados e a criatura escaparam dos escombros. Ele e Helena saíram marcados, a cabeça cheia de olhos que piscam nos cantos. Mas saíram. E a criança, um mês de vida escondida, sai com eles para o amanhecer."]]),
   ...gateCollapseSteps("A"),
   stepDo(()=>{recordEnding("A",{helenaAlive:true,childAlive:true,othersAlive:4,cultAlive:null,monsterAlive:null,cityTaken:false,sanity:"muito baixa",
@@ -1969,7 +2018,7 @@ function endingAExit(){
  ]);
 }
 function endingB(){
- const f=state.final;f.phase="epilogue";f.locked=true;f.enemies="escaped";f.portal="collapsed";
+ const f=state.final;f.freeing=null;f.phase="epilogue";f.locked=true;f.enemies="escaped";f.portal="collapsed";
  setExpression("grief",40);
  runCutscene([
   stepDialogue([
@@ -1989,10 +2038,10 @@ function endingB(){
    ["NARRAÇÃO","O pavio encontra a dinamite e a pilastra cede. A casa começa a ruir sobre o círculo, sobre as correntes, sobre quatro mulheres que nunca acordaram."],
    ["NARRAÇÃO","No meio da poeira, figuras encapuzadas escapam pelos fundos — e algo grande demais se arrasta para a escuridão dos campos. O culto continua vivo. O ritual foi só interrompido."],
    ["DETETIVE","Para o portão, Helena. Não olha para trás."],
-   ["NARRAÇÃO","Luke, Helena e a criança que ela carrega saem vivos. É o final mais inteiro para ele — e é justamente o que abandonou as outras."]]),
+   ["NARRAÇÃO",state.story.pregnancyKnown?"Luke, Helena e a criança que ela carrega saem vivos. É o final mais inteiro para ele — e é justamente o que abandonou as outras.":"Luke e Helena saem vivos. É o final mais inteiro para ele — e é justamente o que abandonou as outras."]]),
   ...gateCollapseSteps("B"),
   stepDo(()=>{recordEnding("B",{helenaAlive:true,childAlive:true,othersAlive:0,cultAlive:true,monsterAlive:true,cityTaken:false,sanity:"culpa",
-   journalTitle:"Amanhecer — só ela",journalText:"Ele libertou só Helena e fugiu; a dinamite ruiu a casa sobre as outras quatro. Cultistas e criatura escaparam e o culto continua vivo. Luke, Helena e a criança vivem."});
+   journalTitle:"Amanhecer — só ela",journalText:"Ele libertou só Helena e fugiu; a dinamite ruiu a casa sobre as outras quatro. Cultistas e criatura escaparam e o culto continua vivo. Luke e Helena"+(state.story.pregnancyKnown?" e a criança":"")+" vivem."});
    finishEpilogue("B")})
  ]);
 }
@@ -2023,7 +2072,7 @@ function endingC(){
    ["NARRAÇÃO","Blackmoor acorda sem saber do que escapou. Luke White acorda todos os dias sabendo exatamente o que perdeu — e vendo olhos piscarem nos cantos escuros, para sempre."]]),
   ...gateCollapseSteps("C"),
   stepDo(()=>{recordEnding("C",{helenaAlive:false,childAlive:false,othersAlive:4,cultAlive:false,monsterAlive:false,cityTaken:false,sanity:"culpa e visões",
-   journalTitle:"Amanhecer — a cidade",journalText:"Ele libertou as cinco na fumaça, mas Helena foi paralisada pela criatura e mandou ele tirar as outras. A dinamite matou culto e monstro — e Helena, com a criança. Quatro mulheres vivem; a cidade está salva."});
+   journalTitle:"Amanhecer — a cidade",journalText:"Ele libertou as cinco na fumaça, mas Helena foi paralisada pela criatura e mandou ele tirar as outras. A dinamite matou culto e monstro — e Helena"+(state.story.pregnancyKnown?", com a criança":"")+". Quatro mulheres vivem; a cidade está salva."});
    finishEpilogue("C")})
  ]);
 }
@@ -2051,7 +2100,7 @@ function stepLukeRunCityStreet(){
 }
 function endingD(){
  const f=state.final;if(f.phase!=="smoke")return;
- f.phase="paralyzed";f.locked=true;stopPlayer();setExpression("fear",60);
+ f.freeing=null;f.phase="paralyzed";f.locked=true;stopPlayer();setExpression("fear",60);
  const freed=freedCount();
  runCutscene([
   stepDialogue([
@@ -2078,8 +2127,8 @@ function endingD(){
   stepCityVisionGrow(2.8),
   stepDialogue([
    ["NARRAÇÃO","Ele corre. Não acende o pavio, não volta, não olha. Atrás dele, a casa continua de pé — e o portal termina de abrir."],
-   ["NARRAÇÃO","Na rua principal, a visão das cinco da manhã está esperando por ele. Só que desta vez apertar o caderno não desfaz nada: a massa sobre os telhados respira, os tentáculos agarram as fachadas e sobem entre as pedras. Era uma alucinação. Agora é a rua."],
-   ["NARRAÇÃO","As cinco morrem drenadas, Helena entre elas, começando pelo que carregavam. E o que sai do portal encontra uma cidade inteira dormindo."],
+   ["NARRAÇÃO",state.story.halStreet5hSeen?"Na rua principal, a visão das cinco da manhã está esperando por ele. Só que desta vez ela não desfaz: a massa sobre os telhados respira, os tentáculos agarram as fachadas e sobem entre as pedras. Era uma alucinação. Agora é a rua.":"Na rua principal, a cidade já não é a cidade: a massa sobre os telhados respira, os tentáculos agarram as fachadas e sobem entre as pedras. Agora é a rua."],
+   ["NARRAÇÃO",state.story.pregnancyKnown?"As cinco morrem drenadas, Helena entre elas, começando pelo que carregavam. E o que sai do portal encontra uma cidade inteira dormindo.":"As cinco morrem drenadas, Helena entre elas. E o que sai do portal encontra uma cidade inteira dormindo."],
    ["DETETIVE","Eu fugi. Eu deixei ela lá e fugi."]]),
   // Cutscene: ele atravessa a rua principal correndo para a saída da
   // cidade (esquerda), entre os tentáculos, e o fade-out o engole.
@@ -2158,7 +2207,7 @@ function inspectUvBedroom(){
  // repetir a cena. Antes disso, quem dispara é a entrada no quarto.
  const st=state.story;
  if(!st.afterFaint)return;
- say("DETETIVE",st.symbolDrawn?"Os desenhos continuam nas paredes, fracos, como tinta que só aparece com a luz certa. Abro o caderno: a minha letra continua firme, página após página. Respiro.":"Os desenhos continuam nas paredes, fracos. Ou eu parei de enxergá-los direito. Não sei mais distinguir o que vi do que a noite me mostrou.");
+ say("DETETIVE","Os desenhos continuam nas paredes, fracos, como tinta que só aparece com a luz certa. Eles estiveram aqui. Muitas vezes.");
 }
 // Cutscene do marco das 3h (direção do Rafa): ele chega ao quarto com a luz
 // negra, acende, os desenhos aparecem nas paredes, ele desmaia, fade out, e
@@ -2205,10 +2254,12 @@ function barConfrontation(){
   ["DETETIVE","Quem esteve aqui nas últimas noites? Gente estranha. Que não bebe, não conversa, não olha para ninguém."],
   ["DONO DO BAR","Já disse que não sei de—"],
   ["NARRAÇÃO","A mão dele bate no balcão com força. Copos tremem. O bar inteiro fica em silêncio."],
-  ["DETETIVE","Minha esposa foi levada esta noite. E eu ouvi, na delegacia, o que os policiais não querem que a cidade saiba: nas noites passadas, cinco mulheres sumiram da cama do mesmo jeito. Cinco."]]
+  ["DETETIVE","Minha esposa foi levada esta noite. E eu ouvi, na delegacia, o que os policiais não querem que a cidade saiba: nas noites passadas, três mulheres sumiram da cama do mesmo jeito. Três — e esta noite já são duas."]]
  if(st.tracesBar)lines.push(["DETETIVE","E o chão deste bar está coberto de marcas que só aparecem com a luz certa. Eu vi, com os meus olhos. Então não minta para mim."]);
- if(st.drawingSeen)lines.push(["DETETIVE","Há um símbolo nisto tudo: um olho cercado por cinco tentáculos. Está no desenho de uma criança e estava na parede do meu quarto. O senhor já viu esse símbolo aqui dentro, não viu?"]);
- if(!st.tracesBar&&!st.drawingSeen)lines.push(["DETETIVE","Se o senhor prefere, eu volto com os policiais que estão de plantão agora — e conto a eles onde a conversa deve começar."]);
+ if(st.drawingSeen&&st.symbolChecked)lines.push(["DETETIVE","Há um símbolo nisto tudo: um olho cercado por cinco tentáculos. Está no desenho de uma criança e estava na parede do meu quarto. O senhor já viu esse símbolo aqui dentro, não viu?"]);
+ else if(st.drawingSeen)lines.push(["DETETIVE","Há um desenho de criança nesta história: um olho cercado por cinco tentáculos. O senhor já viu esse símbolo aqui dentro, não viu?"]);
+ else if(st.symbolChecked)lines.push(["DETETIVE","Há um símbolo marcado na parede do meu quarto: um olho cercado por cinco tentáculos. O senhor já viu esse símbolo aqui dentro, não viu?"]);
+ if(!st.tracesBar&&!st.drawingSeen&&!st.symbolChecked)lines.push(["DETETIVE","Se o senhor prefere, eu volto com os policiais que estão de plantão agora — e conto a eles onde a conversa deve começar."]);
  if(st.barProofHint)lines.push(["DETETIVE","(Era isto que faltava: algo concreto. Agora ele sabe que eu sei.)"]);
  lines.push(
   ["DONO DO BAR","...Está bem. Está bem! Um grupo estranho. Capuzes, sempre em silêncio, pagando em moedas velhas. Vieram algumas noites e pararam de vir."],
@@ -2226,7 +2277,6 @@ function barConfrontation(){
 }
 function hoodedScene(){
  const st=state.story;if(st.hoodedSeen)return;
- addJournal("A figura encapuzada","Ao sair do bar com a chave, Luke viu uma figura encapuzada sair da farmácia e ir direto ao portão da casa abandonada, sumindo no escuro junto ao ferro. A inscrição no portão é o mesmo polvo gravado na chave.",null,"figura-encapuzada");save();
  // Sai da porta da farmácia (x790): caminhada curta e rápida até o portão
  // (~2s), um segundo parado junto ao ferro e fade out. Rápido de perceber,
  // sem atravessar a rua inteira vindo do nada.
@@ -2239,7 +2289,7 @@ function hoodedScene(){
   stepDialogue([
    ["DETETIVE","Ele entrou pelo portão da casa abandonada. Como quem volta para casa."],
    ["DETETIVE","E a inscrição no ferro... é o mesmo polvo da chave."]]),
-  stepDo(()=>{st.hoodedSeen=true;state.hooded=null;save();showToast("O PORTÃO, NO FIM DA RUA");
+  stepDo(()=>{st.hoodedSeen=true;state.hooded=null;addJournal("A figura encapuzada","Ao sair do bar com a chave, Luke viu uma figura encapuzada sair da farmácia e ir direto ao portão da casa abandonada, sumindo no escuro junto ao ferro. A inscrição no portão é o mesmo polvo gravado na chave.",null,"figura-encapuzada");save();showToast("O PORTÃO, NO FIM DA RUA");
    // O ritual começou. A visão da rua tomada espera a primeira aparição
    // dele na rua principal (trecho 1) — aqui no trecho 2 ela não dispara.
    if(setPieceDue(state.room))state.pendingSetPiece=state.room;})
@@ -2407,7 +2457,7 @@ function inspectWetTrail(){
  sequence(lines,()=>{addJournal("O rastro molhado","Um rastro de marcas molhadas e arrastadas vai da janela até a cama de Helena e volta da cama à janela: o que entrou, saiu pelo mesmo lugar, sem usar a porta e sem deixar pegadas humanas.",null,"rastro-molhado");save()});
 }
 // Cozinha: só vida comum, nada sobrenatural — o peso dela é ser normal.
-function kitchenWife(){return wifeInLivingRoom()}
+function kitchenWife(){return wifeInLivingRoom()&&state.story.wifeMet}
 function inspectKitchenStove(){
  if(kitchenWife()){sequence([
   ["DETETIVE","O fogão ainda está morno. O ensopado é daqui, então."],
@@ -2600,6 +2650,7 @@ for(let frame=1;frame<=4;frame++)
 const BOOK_FRAME=lazyImage("assets/runtime/detective/book-01.png?v=20261221p18",["detective"]);
 function idleImage(){
  const t=state.player.idleTime;
+ if(state.dialogue||state.panel||state.cutscene||state.atMenu)return IDLE_FRAMES[Math.floor(t/0.45)%4]||IDLE_FRAMES[0];
  // Depois de 5s parado, ele pega o livro por 2,5s e guarda; repete a cada 15s parado.
  if(t>=10&&((t-10)%10)<2.5)return BOOK_FRAME;
  return IDLE_FRAMES[Math.floor(t/0.45)%4]||IDLE_FRAMES[0];
@@ -2732,16 +2783,16 @@ function drawBasementHairlineCracks(){
 function updatePlayer(dt){
  const p=state.player;
  if(p.moving&&p.path.length){
-  const target=p.path[0],dx=target.x-p.x,dy=target.y-p.y,d=Math.hypot(dx,dy),step=p.speed*dt;
+  const target=p.path[0],dx=target.x-p.x,dy=target.y-p.y,d=Math.hypot(dx,dy),step=p.speed*(0.72+0.28*detectiveScale())*dt;
   if(d<=step+1){p.x=target.x;p.y=target.y;p.path.shift()}else{p.x+=dx/d*step;p.y+=dy/d*step}
   p.moving=p.path.length>0;
   if(!p.moving&&state.pendingRoom){const to=state.pendingRoom;state.pendingRoom=null;state.pendingRoomTarget=null;transitionRoom(to);return}
   if(!p.moving&&state.pendingObject){const targetObject=state.pendingObject;state.pendingObject=null;interact(targetObject)}
   p.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?"east":"west"):(dy>0?"south":"north");
-  if(p.moving){const frameInterval=(p.dir==="east"||p.dir==="west")?0.12:0.09;p.animElapsed+=dt;while(p.animElapsed>=frameInterval){p.animElapsed-=frameInterval;p.animFrame=(p.animFrame+1)%CHARACTER_FRAME_COUNTS.detective[p.dir];}}
+  if(p.moving){const frameInterval=((p.dir==="east"||p.dir==="west")?0.12:0.09)/Math.max(.55,detectiveScale());p.animElapsed+=dt;while(p.animElapsed>=frameInterval){p.animElapsed-=frameInterval;p.animFrame=(p.animFrame+1)%CHARACTER_FRAME_COUNTS.detective[p.dir];}}
  }
  // O tempo parado conta sempre que ele não está andando (antes, só contava dentro do passo).
- if(p.moving||p.cutsceneMoving){p.idleTime=0}else{p.animFrame=0;p.animElapsed=0;p.idleTime+=dt;}
+ if(p.moving||p.cutsceneMoving||state.dialogue||state.panel||state.cutscene||state.atMenu){p.idleTime=0}else{p.animFrame=0;p.animElapsed=0;p.idleTime+=dt;}
  if(!walkable(p.x,p.y)){
   // Bloqueio dinâmico (marido andando, poste) empurrou ele para fora da
   // faixa: reposiciona sem cancelar a travessia de cômodo pendente —
@@ -2750,8 +2801,7 @@ function updatePlayer(dt){
   if(state.pendingRoom&&state.pendingRoomTarget){
    const route=findPath(p.x,p.y,state.pendingRoomTarget.x,state.pendingRoomTarget.y);
    if(route.length){p.path=route;p.moving=true}
-   else if(Math.hypot(p.x-state.pendingRoomTarget.x,p.y-state.pendingRoomTarget.y)<70){const to=state.pendingRoom;state.pendingRoom=null;state.pendingRoomTarget=null;p.path=[];p.moving=false;transitionRoom(to)}
-   else{p.path=[];p.moving=false;state.pendingObject=null}
+   else{p.path=[];p.moving=false;state.pendingObject=null;state.pendingRoom=null;state.pendingRoomTarget=null}
   }else{p.path=[];p.moving=false;state.pendingObject=null;state.pendingRoom=null;state.pendingRoomTarget=null}
  }
 }
@@ -2810,6 +2860,7 @@ function updateCutscene(dt){
  if(step&&step(dt)){state.cutscene.index++;
   if(state.cutscene.index>=state.cutscene.steps.length){
    state.cutscene=null;
+   if(typeof noteActivity==="function")noteActivity();
    if(state.cutsceneQueue.length)runCutscene(state.cutsceneQueue.shift());
   }}
 }
@@ -2915,7 +2966,7 @@ function drawSceneEntities(t){
   // pra alinhar com o balcão): o recorte do
   // balcão inclui o tampo (desde y318), então a superfície, a caixa e o copo
   // ficam na frente da barriga dele — ele lê atrás do balcão, não na frente.
-  drawNpc(BAROWNER_IDLE,barOwnerFrame(t/1000),720,468,220,455,true);
+  drawNpc(BAROWNER_IDLE,barOwnerFrame(t/1000),720,460,232,455,true);
   entities.push({sortY:456,draw:()=>{ // tampo + frente do balcão sobre o dono
    const img=BAR_COUNTER_IMG;if(!img.complete||!img.naturalWidth)return;
    ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,470,318,490,172);ctx.restore();
@@ -2974,7 +3025,7 @@ function drawSceneEntities(t){
  if((state.casual||hasSlept())&&!state.story.dressed){
   entities.push({sortY:p.y,draw:()=>{
    let img=CASUAL_IMAGES[state.startled&&!p.moving?"startled":"idle"],flip=false;
-   if(p.moving||p.cutsceneMoving){state.startled=false;if(p.dir==="east"||p.dir==="west"){img=CASUAL_IMAGES["walk-"+(p.animFrame%4+1)];flip=p.dir==="west"}}
+   if(p.moving||p.cutsceneMoving){state.startled=false;img=CASUAL_IMAGES["walk-"+(p.animFrame%4+1)];flip=p.dir==="west"||p.dir==="north"}
    if(!img||!img.complete||!img.naturalWidth)return;
    const h=174*depth*detectiveScale(),wd=h*(img.naturalWidth/img.naturalHeight);
    ctx.save();ctx.fillStyle="#0b1010aa";ctx.beginPath();ctx.ellipse(p.x,p.y,15*depth,5*depth,0,0,Math.PI*2);ctx.fill();ctx.restore();
@@ -3568,12 +3619,8 @@ function hallucinationScene(){
   ["NARRAÇÃO","No escuro entre dois postes, algo se abre. Um olho. Grande demais, calmo demais, olhando direto para ele."],
   ["DETETIVE","...Não. Não, não."],
   ["NARRAÇÃO","Ele pisca. O escuro volta a ser só escuro."]];
- if(st.symbolDrawn)lines.push(["DETETIVE","O caderno. Confira o caderno..."],
-  ["NARRAÇÃO","Ele abre o caderno com as mãos tremendo. A capa desenhada, as páginas com a letra dele. Nada sobre um olho."],
-  ["DETETIVE","Não escrevi nada sobre um olho. ...Não escrevi."]);
- else lines.push(["DETETIVE","(Não estava lá. Não podia estar.)"],
-  ["NARRAÇÃO","Sem pensar, ele abre o caderno e passa as páginas. A letra dele, firme. Nada sobre um olho."],
-  ["DETETIVE","(Nada. Não há nada aqui sobre isso.)"]);
+ lines.push(["DETETIVE","(Não estava lá. Não podia estar.)"],
+  ["NARRAÇÃO","Ele aperta o caderno contra o peito até a respiração voltar. O escuro continua só escuro."]);
  lines.push(["DETETIVE","(A delegacia. Preciso chegar à delegacia e ouvir gente de verdade falando.)"]);
  sequence(lines,()=>{st.hallucinationSeen=true;state.hallucinationEye=false;save()},{defer:true});
 }
@@ -3610,7 +3657,7 @@ state.setPiece=null;state.pendingSetPiece=null;state.halNextRollAt={};
 function hallucinationChance(room){
  if(!state.story.afterFaint)return 0;
  const base=HAL_CHANCE[room]||0;
- return state.story.symbolDrawn?base*.55:base;
+ return state.story.symbolDrawn?base*.5:base;
 }
 function rollHallucination(room,rand){
  const chance=hallucinationChance(room);
@@ -3626,7 +3673,7 @@ const HAL_LINES={
  street:{flag:"halStreet5hSeen",once5h:true,
   first:[["NARRAÇÃO","A rua muda sem mudar de lugar. Tentáculos sobem entre as pedras da calçada, saem das janelas escuras, e sobre os telhados uma massa de carne e olhos respira devagar."],
    ["DETETIVE","(Cinco da manhã. O ritual começou — e é assim que Blackmoor fica se eles terminarem.)"],
-   ["NARRAÇÃO","Ele aperta o caderno contra o peito. A rua volta a ser só uma rua. Por enquanto, ela ainda é uma rua."]]},
+   ["NARRAÇÃO","Ele fecha os olhos com força. Quando abre, a rua volta a ser só uma rua. Por enquanto, ela ainda é uma rua."]]},
  bar:{flag:"halBar5hSeen",onceAfterFaint:true,
   first:[["NARRAÇÃO","O bar está cheio de gente caída. Corpos entre as mesas, imóveis, enquanto tentáculos descem do teto e se enrolam nas garrafas."],
    ["DETETIVE","(Ninguém se mexe. Ninguém respira. Meu Deus...)"],
@@ -3638,10 +3685,10 @@ const HAL_LINES={
   again:[["DETETIVE","(Os olhos no quadro. Eles sabem os nomes de todo mundo.)"],
    ["NARRAÇÃO","O tentáculo se recolhe para o escuro da janela. O relógio da parede continua marcando a hora errada."]]},
  kitchen:{flag:"halKitchenSeen",
-  first:[["NARRAÇÃO","Helena está junto à pia, de costas, imóvel, no vestido borgonha. Do fogão frio, um tentáculo desce devagar sobre os ombros dela."],
+  first:[["NARRAÇÃO","Helena está junto à pia, de costas, imóvel, no vestido borgonha. Atrás dela, do fogão frio, um tentáculo sobe devagar."],
    ["DETETIVE","Helena...?"],
    ["NARRAÇÃO","Ela não se vira. Ela nunca se vira. E então a cozinha está vazia, e o avental dela continua pendurado onde sempre esteve."],
-   ["DETETIVE","(Não era ela. Não escreve isso. Não era ela.)"]],
+   ["DETETIVE","(Não era ela. Não era ela.)"]],
   again:[["DETETIVE","(Não se vira. Por favor, não se vira.)"],
    ["NARRAÇÃO","A figura junto à pia some sem sair do lugar. A cozinha volta a cheirar só a lenha fria."]]}
 };
@@ -3678,12 +3725,13 @@ function startSetPiece(room){
  if(kind==="street"&&room!=="street1")return false; // rua tomada: só a principal
  if(def.once5h&&(seen||!isFiveAm()||!state.story.hoodedSeen))return false;
  if(def.onceAfterFaint&&(seen||!state.story.afterFaint))return false;
- state.story[def.flag]=true;save(); // flag no início: fechar a aba não repete a estreia
+ // Flag só no fim da cena: fechar a aba ou expirar no meio não consome
+ // a visão única — ela repete na próxima entrada, inteira.
  setExpression("fear",30);
  state.setPiece={kind,room,start:performance.now(),ending:0,kneel:false,grow:0,
   lukeX:state.player.x,layout:kind==="street"?streetVisionLayout(state.player.x):null};
  if(def.once5h||def.onceAfterFaint){halCutscene(kind,def);return true}
- sequence(seen&&def.again?def.again:def.first,()=>{if(state.setPiece)state.setPiece.ending=performance.now()},{defer:true});
+ sequence(seen&&def.again?def.again:def.first,()=>{state.story[def.flag]=true;save();if(state.setPiece)state.setPiece.ending=performance.now()},{defer:true});
  return true;
 }
 // Rua e bar às 5h são CUTSCENE (Rafael, 2026-12-22): sem jogabilidade
@@ -3697,7 +3745,8 @@ function halCutscene(kind,def){
  const p=state.player;p.path=[];p.moving=false;p.dir="south";
  const sp=state.setPiece;
  const growStep=sec=>{let t=0;return dt=>{t+=dt;sp.grow=Math.min(1,t/sec);return t>=sec}};
- const snap=()=>{sp.kneel=false;sp.grow=0;sp.ending=performance.now()-1500;setExpression("exhausted",18)};
+ const snap=()=>{sp.kneel=false;sp.grow=0;sp.ending=performance.now()-1500;setExpression("exhausted",18);
+  state.story[def.flag]=true;save()};
  if(kind==="street"){
   runCutscene([
    growStep(2.8),
@@ -3836,7 +3885,7 @@ function drawBarVision(sp,base,now){
  // Dono ATRÁS do balcão: redesenhado sobre os tentáculos de fundo, com o
  // enrolamento dele, e então o recorte silhueta do balcão OPACO por cima
  // (tampo e objetos na frente, torso/braços atrás), mais caixa e copo.
- redrawNpc(BAROWNER_IDLE,barOwnerFrame(now/1000),720,468,220);
+ redrawNpc(BAROWNER_IDLE,barOwnerFrame(now/1000),720,460,232);
  const wrap=(x,y,len,rot,phase)=>drawParaAnim("tentacle-descend",x,y,len*Math.max(.05,ease),base*.95*ease,false,rot,phase);
  wrap(720,368,340,1.32,.17);   // o dono: a ponta de baixo some atrás do tampo
  if(BAR_COUNTER_IMG.complete&&BAR_COUNTER_IMG.naturalWidth){
@@ -4069,19 +4118,19 @@ function finalSnapshot(){
   cityTaken:!!f.cityTaken};
 }
 function save(force){
- if(state.preview||state.atMenu)return; // prévia/menu: nunca grava por cima do save real
- if(state.final.phase==="smoke"||state.final.phase==="paralyzed"||state.final.phase==="light")return;
+ if(state.preview||state.atMenu)return false; // prévia/menu: nunca grava por cima do save real
+ if(state.final.phase==="smoke"||state.final.phase==="paralyzed"||state.final.phase==="light")return false;
  // Sem save no meio de cutscene (posição/flags transitórias): fechar a
  // aba aí volta ao último estado estável e a cena repete. Diálogo pode:
  // a recompensa é atômica no início dele e o estado já é consistente.
  // Exceção: epílogo (force) e final já registrado.
- if(!force&&state.cutscene&&!state.story.endingDone)return;
+ if(!force&&state.cutscene&&!state.story.endingDone)return false;
  const data={version:SAVE_VERSION,savedAt:new Date().toISOString(),room:state.room,
   player:{x:state.player.x,y:state.player.y,dir:state.player.dir},
   journal:state.journal,inventory:state.inventory,story:state.story,
   objectFlags:state.objectFlags,playerEntityFlags:state.player.entity.flags,
   final:finalSnapshot()};
- try{localStorage.setItem("osussurro-save",JSON.stringify(data))}catch(e){showToast("NÃO FOI POSSÍVEL SALVAR NESTE NAVEGADOR")}
+ try{localStorage.setItem("osussurro-save",JSON.stringify(data));return true}catch(e){showToast("NÃO FOI POSSÍVEL SALVAR NESTE NAVEGADOR");return false}
 }
 // Espia o save sem carregar (menu principal): só conta como noite salva
 // se houver progresso de verdade — um save vazio de chegada não habilita
@@ -4137,8 +4186,11 @@ function sanitizeJournal(raw){
   if(e.title==="Blackmoor, 1926")text="Luke White voltou para casa depois de mais um dia de trabalho. A luz da sala estava acesa; Helena ainda estava acordada.";
   if(e.title==="O livro de registro")text=text.replace("A letra dela, caprichada","A caligrafia, caprichada e sem pressa");
   if(e.title==="O atendente da farmácia")text=text.replace(" — coisa de marinheiro ou de circo","");
-  if(e.title==="Só mulheres grávidas")text="Ouvindo dois policiais no canto da delegacia: nos registros das noites anteriores a esta, cinco maridos relataram mulheres sumidas da cama — e as cinco estavam grávidas. O caso dele, dispensado pela atendente, nem entrou nesses registros. A esposa dele, que ele saiba, não estava grávida — e é isso que não fecha.";
-  if(e.title==="O símbolo na capa do caderno")text="O atendente da farmácia desenhou, com tinta escura e traços firmes, um símbolo na capa do caderno dele. Não quis explicar o que era. Só pediu que ele não perdesse o caderno e continuasse escrevendo nele o que visse.";
+  if(e.title==="Só mulheres grávidas")text="Ouvindo dois policiais no canto da delegacia: nos registros das noites anteriores a esta, três maridos relataram mulheres sumidas da cama — e as três estavam grávidas. A esposa dele, que ele saiba, não estava grávida — e é isso que não fecha.";
+  if(e.title==="A delegacia, por dentro")text="A atendente da noite não deu atenção ao relato e não registrou nada: mandou voltar de manhã, como se ele estivesse bêbado. Ninguém vai ajudar oficialmente.";
+  if(e.title==="O marido da pensão")text=text.replace("sete meses","oito meses");
+  if(e.title==="A lista de nomes")text="No hall da casa abandonada, uma lista manuscrita: quatro mulheres com datas — e Helena White por último, a quinta, sem data de conclusão. Ainda dá tempo.";
+  if(e.title==="O símbolo na capa do caderno")text="O atendente da farmácia desenhou, com tinta escura e traços firmes, um símbolo na capa do caderno dele. Não quis explicar o que era. Só pediu que ele não perdesse o caderno e o guardasse consigo.";
   if(e.title==="Luz negra"&&text.includes("manual de investigação dizia"))text="Ele pegou o bastão de luz negra do balcão da delegacia, à vista da atendente. Dizem que essa luz revela o que o olho não vê. A noite avançou: são 3h da manhã.";
   if(e.title==="O portão aberto")text="A chave do polvo abriu o portão da casa abandonada. São 5h da manhã, e o amanhecer ainda está longe.";
   if(e.title==="A figura encapuzada")text="Ao sair do bar com a chave, Luke viu uma figura encapuzada sair da farmácia e ir direto ao portão da casa abandonada, sumindo no escuro junto ao ferro. A inscrição no portão é o mesmo polvo gravado na chave.";
@@ -4191,8 +4243,9 @@ function migrateStory(story,room){
   addItem("Bastão de luz negra","Um bastão que emite luz negra: revela impressões digitais, fluidos e rastros invisíveis a olho nu.","assets/runtime/items/bastao_luz_negra.png?v=20261221p18",{silent:true});
   addJournal("Luz negra","Ele pegou o bastão de luz negra do balcão da delegacia, à vista da atendente. Dizem que essa luz revela o que o olho não vê. A noite avançou: são 3h da manhã.",null,"luz-negra",{silent:true});
  }
- if(st.officersHeard)addJournal("Só mulheres grávidas","Ouvindo dois policiais no canto da delegacia: nos registros das noites anteriores a esta, cinco maridos relataram mulheres sumidas da cama — e as cinco estavam grávidas. O caso dele, dispensado pela atendente, nem entrou nesses registros. A esposa dele, que ele saiba, não estava grávida — e é isso que não fecha.",null,"so-mulheres-gravidas",{silent:true});
- if(st.symbolDrawn)addJournal("O símbolo na capa do caderno","O atendente da farmácia desenhou, com tinta escura e traços firmes, um símbolo na capa do caderno dele. Não quis explicar o que era. Só pediu que ele não perdesse o caderno e continuasse escrevendo nele o que visse.",null,"simbolo-caderno",{silent:true});
+ if(st.officersHeard)addJournal("Só mulheres grávidas","Ouvindo dois policiais no canto da delegacia: nos registros das noites anteriores a esta, três maridos relataram mulheres sumidas da cama — e as três estavam grávidas."+(st.policeTalked?" O caso dele, dispensado pela atendente sem registro, nem entrou nesses registros.":"")+" A esposa dele, que ele saiba, não estava grávida — e é isso que não fecha.",null,"so-mulheres-gravidas",{silent:true});
+ if(st.enteredBasement)addJournal("O subsolo","Sob a casa abandonada: três cultistas encapuzados em volta de um círculo de ritual, cinco mulheres penduradas pelos pulsos em ordem de gestação — Helena a primeira —, uma criatura de guarda junto a uma fenda roxa que solta agulhas de luz. É aqui que eles abrem a porta.",null,"subsolo-ritual",{silent:true});
+ if(st.symbolDrawn)addJournal("O símbolo na capa do caderno","O atendente da farmácia desenhou, com tinta escura e traços firmes, um símbolo na capa do caderno dele. Não quis explicar o que era. Só pediu que ele não perdesse o caderno e o guardasse consigo.",null,"simbolo-caderno",{silent:true});
  if(st.hasKey){
   addItem("Chave do polvo","Uma chave pesada de ferro escuro, deixada no bar por um grupo estranho de capuzes. No cabo, um polvo gravado em relevo.","assets/items/chave_polvo.png?v=20261221p15",{silent:true});
   addJournal("A chave do polvo","Confrontado, o dono do Anchor entregou o que um grupo estranho de capuzes deixou no bar: uma chave de ferro escuro com um polvo gravado no cabo. A noite avançou: são 5h da manhã.",null,"chave-polvo",{silent:true});
@@ -4268,6 +4321,18 @@ function load(){
   if(state.room==="basement"&&state.story.smokeUsed&&!state.story.endingDone){
    const cp=readCheckpoint("osussurro-basement-checkpoint");
    if(cp){applySnapshot(cp);state.started=true;save();return true}
+   // Sem checkpoint (save antigo/corrompido): sintetiza o estado de
+   // antes da fumaça em vez de prender o jogador no subsolo.
+   state.story.smokeUsed=false;state.story.dynamitePlanted=true;state.story.hasSmokeBomb=true;
+   state.story.freedWoman1=state.story.freedWoman2=state.story.freedWoman3=state.story.freedWoman4=state.story.freedWoman5=false;
+   state.final=freshFinal();
+   addItem("Bomba de fumaça","Uma esfera de metal pesada. Ao cair, levanta uma nuvem de fumaça — tempo comprado, não segurança.","assets/items/bomba_fumaca.png?v=20261222p31",{silent:true});
+  }
+  if(state.room==="basement"&&state.story.chestOpened&&!state.story.hasDynamite&&!state.story.dynamitePlanted&&!state.story.hasSmokeBomb&&!state.story.symbolDrawn&&!state.story.endingDone){
+   // Baú aberto mas itens perdidos num save antigo: repõe, sem softlock.
+   state.story.hasDynamite=true;state.story.hasSmokeBomb=true;
+   addItem("Dinamite","Um feixe de dinamite com pavio, tirado do baú da biblioteca da casa abandonada.","assets/items/dinamite.png?v=20261222p31",{silent:true});
+   addItem("Bomba de fumaça","Uma esfera de metal pesada. Ao cair, levanta uma nuvem de fumaça — tempo comprado, não segurança.","assets/items/bomba_fumaca.png?v=20261222p31",{silent:true});
   }
   if(state.story.endingDone){
    const rec=endingRecord();
@@ -4437,6 +4502,16 @@ function loadGameFromMenu(){
 }
 function returnToMainMenu(){
  if(state.preview)return;
+ if(["smoke","paralyzed","light"].includes(state.final.phase)){
+  // Sair no meio da fumaça: o timer morre aqui e o Carregar volta ao
+  // checkpoint do subsolo — nenhum final dispara atrás do menu.
+  state.final=freshFinal();state.cutscene=null;state.cutsceneQueue=[];
+  state.dialogue=null;state.dialogueQueue=[];state.pendingSequences=[];
+  $("dialogue").classList.add("hidden");
+  closePanel();showMainMenu();
+  $("menu-message").textContent="A FUMAÇA SE PERDEU. CARREGUE PARA VOLTAR AO SUBSOLO.";
+  return;
+ }
  save();closePanel();showMainMenu();
 }
 // Inatividade (Rafael, 2026-12-23): 2 minutos sem interação ou em
@@ -4449,6 +4524,12 @@ let lastActivityAt=Date.now();
 function noteActivity(){lastActivityAt=Date.now()}
 function expireToMainMenu(){
  if(state.preview||state.atMenu)return false;
+ // Cena única/diálogo em andamento não é apagada pela inatividade:
+ // expira depois que ela termina (closeDialogue/fim de cutscene
+ // zeram o relógio, então o jogador lê antes de cair no menu).
+ if(state.cutscene||state.dialogue)return false;
+ save(); // estado estável gravado antes de sair: sem replay de marcos
+ state.final=freshFinal();
  state.dialogue=null;state.dialogueQueue=[];state.dialogueOnClose=null;state.pendingSequences=[];
  state.cutscene=null;state.cutsceneQueue=[];state.pendingObject=null;state.pendingRoom=null;state.pendingRoomTarget=null;
  state.pendingHooded=false;state.pendingHallucination=false;state.pendingSetPiece=null;state.pendingBedroomCutscene=false;
@@ -4461,7 +4542,7 @@ function expireToMainMenu(){
  return true;
 }
 function checkInactivity(now){
- if(state.preview||state.atMenu)return false;
+ if(state.preview||state.atMenu||state.cutscene||state.dialogue)return false;
  if((now===undefined?Date.now():now)-lastActivityAt>=INACTIVITY_LIMIT_MS)return expireToMainMenu();
  return false;
 }
@@ -4511,11 +4592,19 @@ canvas.addEventListener("pointerdown",e=>{
  if(y>=room.walk.y-4)moveTo(x,y);
 });
 canvas.addEventListener("contextmenu",e=>e.preventDefault());
-document.addEventListener("visibilitychange",()=>{if(document.hidden)save();else checkInactivity()});
+let hiddenAt=0;
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden){hiddenAt=Date.now();save()}
+ else{
+  // Segundo plano não consome a fumaça: o prazo anda junto.
+  if(hiddenAt&&state.final.phase==="smoke")state.final.smokeEndsAt+=Date.now()-hiddenAt;
+  hiddenAt=0;checkInactivity();
+ }
+});
 window.addEventListener("pagehide",save);
 window.addEventListener("keydown",e=>{if(e.key==="Escape"){if(state.panel)closePanel();else if(state.dialogue)closeDialogue()}});
 // Gancho de teste (?test=1): expõe o sistema de alucinações para o
 // harness headless conferir chances, santuários e caderno intacto.
-if(new URLSearchParams(location.search).get("test")==="1")window.__osussurroTest={state,rollHallucination,hallucinationChance,startSetPiece,changeRoom,ILLUSION_SPOTS,HAL_CHANCE,fiveAmSetPieceDue,setPieceDue,isFiveAm,streetVisionLayout,hoodedScene,updateCutscene,closeDialogue,resetPrologue,startDinner,startNight,investigateNoise,bedroomBlackLightCutscene,talkBarOwner,transitionRoom,renderFrame,sequence,save,load,interact,rooms,walkable,findPath,drawBasementTableau,cultistFrame,monsterFrame,plantDynamite,useNotebookSymbol,throwSmokeBomb,freeWoman,completeFreeWoman,updateFinal,updatePlayer,endingB,endingC,endingD,endingAExit,returnToGate,setupPharmacyMeeting,pharmacyMeetingLines,gateCollapseSteps,stepGroupToGate,stepGroupArrival,stepCollapse,drawFallSequence,COLLAPSE_BG,CULTIST_FALL,MONSTER_FALL,drawBasementHairlineCracks,freedCount,inspectBasementStairs,inspectRitualChains,openPanel,startEndingCSequence,drawFinalEffects,lightFuse,drawStreetVision,drawCityTaken,CITY_TAKEN_LAYOUT,stepCityVisionGrow,stepLukeRunCityStreet,peekSave,saveInfoText,showMainMenu,startNewGame,loadGameFromMenu,returnToMainMenu,refreshMainMenu,checkInactivity,expireToMainMenu,noteActivity,INACTIVITY_LIMIT_MS,getLastActivityAt:()=>lastActivityAt,setLastActivityAt:v=>{lastActivityAt=v}};
+if(new URLSearchParams(location.search).get("test")==="1")window.__osussurroTest={state,rollHallucination,hallucinationChance,startSetPiece,changeRoom,ILLUSION_SPOTS,HAL_CHANCE,fiveAmSetPieceDue,setPieceDue,isFiveAm,streetVisionLayout,hoodedScene,updateCutscene,closeDialogue,resetPrologue,startDinner,startNight,investigateNoise,bedroomBlackLightCutscene,talkBarOwner,transitionRoom,renderFrame,sequence,save,load,interact,rooms,walkable,findPath,drawBasementTableau,cultistFrame,monsterFrame,plantDynamite,useNotebookSymbol,throwSmokeBomb,freeWoman,completeFreeWoman,updateFinal,updatePlayer,endingB,endingC,endingD,endingAExit,returnToGate,setupPharmacyMeeting,pharmacyMeetingLines,gateCollapseSteps,stepGroupToGate,stepGroupArrival,stepCollapse,drawFallSequence,COLLAPSE_BG,CULTIST_FALL,MONSTER_FALL,drawBasementHairlineCracks,freedCount,inspectBasementStairs,inspectRitualChains,openPanel,startEndingCSequence,drawFinalEffects,lightFuse,drawStreetVision,drawCityTaken,CITY_TAKEN_LAYOUT,stepCityVisionGrow,stepLukeRunCityStreet,peekSave,saveInfoText,showMainMenu,startNewGame,loadGameFromMenu,returnToMainMenu,refreshMainMenu,checkInactivity,expireToMainMenu,noteActivity,INACTIVITY_LIMIT_MS,getLastActivityAt:()=>lastActivityAt,setLastActivityAt:v=>{lastActivityAt=v},fitScreen,getView:()=>({VIEW_W,VIEW_OFF}),portalAt,moveTo,approachPoint,nearestObject,talkAttendant,overhearOfficers,talkHusband,inspectNamesList,inspectRitualCircle,inspectRitualChains,pharmacyMeetingLines,saveBasementCheckpoint,applySnapshot,inspectMembersRegister,inspectGestationRegister,barConfrontation,throwSmokeBomb,completeFreeWoman,freeWoman};
 requestAnimationFrame(render);
 })();
