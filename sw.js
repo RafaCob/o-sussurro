@@ -2,7 +2,7 @@
 // Estratégia: rede primeiro para HTML/JS/CSS (nunca servir jogo velho),
 // cache primeiro para imagens (offline depois da primeira visita).
 // Suba CACHE_VERSION junto com o ?v= do index.html a cada publicação.
-const CACHE_VERSION = "osussurro-20261223p54";
+const CACHE_VERSION = "osussurro-20261223p55";
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE_VERSION).then((c) => c.addAll(["./index.html"])));

@@ -627,15 +627,25 @@ function render(t){
 /* --------------------------------------------------------------------------
    RENDER: ordem de desenho de um quadro
    -------------------------------------------------------------------------- */
+// Faixa de diálogo (Rafael, 23/12): com diálogo aberto a CENA sobe de leve
+// (transição suave), reservando a faixa inferior para o texto — personagem
+// nenhum fica atrás das falas. Com imagem do desenho, sobe um pouco mais.
+let dialogueSceneShift=0;
 function renderFrame(t){
  const dt=Math.min(.04,(t-state.lastTime)/1000||0);updateCutscene(dt);updateHusband(dt);updatePlayer(dt);updateFinal(dt);
- ctx.save();
+ const dialogueOpen=!!state.dialogue&&!$("dialogue").classList.contains("hidden");
+ const dialogueImageOpen=dialogueOpen&&!$("dialogue-image").classList.contains("hidden");
+ const shiftTarget=dialogueOpen?(dialogueImageOpen?96:68):0;
+ dialogueSceneShift+=(shiftTarget-dialogueSceneShift)*Math.min(1,dt*7);
+ if(Math.abs(shiftTarget-dialogueSceneShift)<0.2)dialogueSceneShift=shiftTarget;
+ ctx.fillStyle="#101718";ctx.fillRect(0,0,VIEW_W,H);
+ ctx.save();ctx.translate(0,-dialogueSceneShift);
  const tremor=Math.max(state.final.tremor||0,(state.final.shake||0)*.8);
  if(tremor>0.01)ctx.translate(Math.sin(t*.055)*7*tremor+Math.sin(t*.131)*3*tremor,Math.cos(t*.047)*5*tremor+Math.sin(t*.097)*2*tremor);
  drawRoom(t);
  ctx.save();ctx.translate(VIEW_OFF,0);drawSignAnimations(t);drawWetTrail(t);drawCityTaken(t);drawTraces(t);drawUvPoints(t);drawSceneEntities(t);drawGlows(t);drawEdgeHints(t);ctx.restore(); // rastros/glifos atrás do Luke, nunca por cima dele
- ctx.restore();
  drawPostFaintDarkness();ctx.save();ctx.translate(VIEW_OFF,0);drawIllusions(t);drawSetPiece(t);ctx.restore();drawHallucinationEye(t);drawFinalEffects(t);
+ ctx.restore();
  // Pendências só disparam com a cena aberta (fade<0.05): nada acontece
  // atrás do preto do carregamento/boot.
  if(state.fade<0.05&&state.pendingBedroomCutscene&&!state.cutscene&&!state.dialogue&&!state.panel&&state.room==="bedroom")bedroomBlackLightCutscene();

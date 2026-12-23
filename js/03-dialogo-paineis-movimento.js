@@ -54,11 +54,34 @@ function showToast(message){
  state.toastTimer=setTimeout(()=>el.classList.remove("visible"),Math.min(5200,2200+message.length*45));
 }
 function stopPlayer(){const p=state.player;p.path=[];p.moving=false;p.cutsceneMoving=false;p.idleTime=0;state.pendingObject=null;state.pendingRoom=null;state.pendingRoomTarget=null}
+// Diálogo compacto (Rafael, 23/12): no máximo DUAS linhas por vez. Falas
+// longas são paginadas por palavra — tocar avança a página antes de passar
+// para a próxima fala, sem truncar texto. O teto de caracteres é calculado
+// para a faixa inferior em qualquer formato (16:9, wide e 4:3).
+function dialoguePages(text){
+ const words=String(text).trim().split(/\s+/).filter(Boolean);
+ if(!words.length)return [""];
+ const pages=[];let page="";
+ for(const word of words){
+  const next=page?page+" "+word:word;
+  if(page&&next.length>118){pages.push(page);page=word}else page=next;
+ }
+ if(page)pages.push(page);
+ return pages;
+}
+function showDialogueLine(speaker,text){
+ const pages=dialoguePages(text);
+ state.dialogue={speaker,text,pages:pages.slice(1)};
+ $("speaker").textContent=speaker.toUpperCase();
+ $("dialogue-text").textContent=pages[0];
+ $("dialogue").classList.remove("hidden");
+}
 function say(speaker,text){
  // say() solto durante um diálogo entra na fila, nunca sobrescreve a
  // sequência atual (queue/onClose dela sobrevivem).
  if(state.dialogue){state.pendingSequences.push({lines:[[speaker,text]],onComplete:null});return}
- state.dialogue={speaker,text};$("speaker").textContent=speaker.toUpperCase();$("dialogue-text").textContent=text;$("dialogue").classList.remove("hidden")}
+ showDialogueLine(speaker,text);
+}
 // Recompensa atômica: flag/item/caderno do onComplete são entregues no
 // INÍCIO do diálogo, não no fim — fechar a aba no meio não perde nada.
 // Só transições de cômodo e o fim de passo de cutscene usam {defer:true};
@@ -80,7 +103,12 @@ function sequence(lines,onComplete=null,opts={}){
 function showDialogueImage(src){const img=$("dialogue-image");img.src=src;img.classList.remove("hidden")}
 function closeDialogue(){
  if(typeof noteActivity==="function")noteActivity();
- if(state.dialogueQueue.length){const line=state.dialogueQueue.shift();say(line[0],line[1]);return}
+ // Primeiro consome as páginas da fala atual (máx. 2 linhas por página);
+ // só depois avança para a próxima fala da sequência.
+ if(state.dialogue&&state.dialogue.pages&&state.dialogue.pages.length){
+  $("dialogue-text").textContent=state.dialogue.pages.shift();return;
+ }
+ if(state.dialogueQueue.length){const line=state.dialogueQueue.shift();showDialogueLine(line[0],line[1]);return}
  state.dialogue=null;$("dialogue").classList.add("hidden");$("dialogue-image").classList.add("hidden");
  const done=state.dialogueOnClose;state.dialogueOnClose=null;
  if(done)done();
@@ -88,13 +116,15 @@ function closeDialogue(){
   const next=state.pendingSequences.shift();
   state.dialogueQueue=next.lines.slice(1);state.dialogueOnClose=next.onComplete;
   if(next.image)showDialogueImage(next.image);
-  say(next.lines[0][0],next.lines[0][1]);
+  showDialogueLine(next.lines[0][0],next.lines[0][1]);
   return;
  }
  if(!state.dialogue&&state.pendingToast){const toast=state.pendingToast;state.pendingToast=null;showToast(toast)}
 }
-$("dialogue-next").addEventListener("click",closeDialogue);
-$("dialogue").addEventListener("click",e=>{if(e.target.id!=="dialogue-next")closeDialogue()});
+// Um único handler: tocar em qualquer ponto do bloco (inclusive no
+// CONTINUAR e no seu alvo invisível) avança uma vez só — sem avanço duplo
+// pelo clique borbulhando do botão para a faixa.
+$("dialogue").addEventListener("click",closeDialogue);
 
 
 /* --------------------------------------------------------------------------
